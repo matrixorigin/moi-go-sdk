@@ -24,6 +24,8 @@ type accountHTTPContract struct {
 	WorkspaceScope string            `json:"workspace_scope"`
 	Input          struct {
 		WorkspaceID   string          `json:"workspace_id"`
+		AccountID     string          `json:"account_id"`
+		Dimension     string          `json:"dimension"`
 		ReturnTo      string          `json:"return_to"`
 		State         string          `json:"state"`
 		Source        string          `json:"source"`
@@ -112,6 +114,10 @@ func TestAccountSharedHTTPContracts(t *testing.T) {
 			switch scenario.Operation {
 			case "current-credit":
 				result, err = service.CurrentCredit(t.Context())
+			case "list-billing-accounts":
+				rawResult, err = service.ListBillingAccounts(t.Context())
+			case "list-usage-aggregates":
+				rawResult, err = service.ListUsageAggregates(t.Context(), scenario.Input.AccountID, WithQueryParam("dimension", scenario.Input.Dimension))
 			case "db-connection":
 				result, err = service.DBConnection(t.Context(), scenario.Input.WorkspaceID)
 			case "begin-browser-login":
@@ -185,5 +191,23 @@ func TestAccountSharedHTTPContracts(t *testing.T) {
 				t.Fatalf("body=%#v want=%#v", received, accountContractJSON(scenario.Request))
 			}
 		})
+	}
+}
+
+// Adding a declared display-only role must not disable strict decoding of
+// other, undeclared account/session fields.
+func TestBrowserSessionRejectsUndeclaredRoleMetadata(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"code":"OK","data":{"uc_sub":"uc-1","uid":"user-1","uc_role":"super_admin","workspace_admin":true}}`)
+	}))
+	defer server.Close()
+	client, err := New(server.URL+"/newmoi", WithAPIKey("user-key"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.Close()
+	if _, err := client.Account().BrowserSession(t.Context()); err == nil {
+		t.Fatal("undeclared account metadata must fail strict decoding")
 	}
 }

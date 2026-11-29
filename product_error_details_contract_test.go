@@ -56,11 +56,28 @@ func TestProductErrorsMatchSharedDetailsContract(t *testing.T) {
 			received := make(chan []byte, 1)
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				method, path := http.MethodPatch, "/newmoi/data-dashboards/dashboard-1"
-				if scenario.Operation == "download-chart-result" {
+				anonymous := false
+				switch scenario.Operation {
+				case "download-chart-result":
 					method, path = http.MethodGet, path+"/charts/chart-1/result/download"
+				case "publish-data-dashboard":
+					method, path = http.MethodPost, path+"/publish"
+				case "get-public-data-dashboard":
+					method, path, anonymous = http.MethodGet, "/newmoi/public/data-dashboards/public-token-1", true
+				case "get-public-data-dashboard-chart-result":
+					method, path, anonymous = http.MethodGet, "/newmoi/public/data-dashboards/public-token-1/charts/chart-1/result", true
 				}
-				if r.Method != method || r.URL.RequestURI() != path || r.Header.Get("X-API-Key") != "synthetic-key" || r.Header.Get("X-Workspace-ID") != "workspace-1" {
+				if r.Method != method || r.URL.RequestURI() != path {
 					t.Errorf("unexpected request: %s %s", r.Method, r.URL.RequestURI())
+				}
+				if anonymous {
+					for _, header := range []string{"X-API-Key", "Authorization", "Cookie", "X-Workspace-ID", "X-MOI-Role-ID"} {
+						if got := r.Header.Get(header); got != "" {
+							t.Errorf("anonymous error request leaked %s=%q", header, got)
+						}
+					}
+				} else if r.Header.Get("X-API-Key") != "synthetic-key" || r.Header.Get("X-Workspace-ID") != "workspace-1" {
+					t.Errorf("unexpected scoped request: %s %s", r.Method, r.URL.RequestURI())
 				}
 				body, err := io.ReadAll(r.Body)
 				if err != nil {
@@ -73,20 +90,31 @@ func TestProductErrorsMatchSharedDetailsContract(t *testing.T) {
 				_, _ = w.Write(scenario.Response)
 			}))
 			t.Cleanup(server.Close)
-			client, err := New(server.URL+"/newmoi", WithAPIKey("synthetic-key"))
+			client, err := New(server.URL+"/newmoi", WithAPIKey("synthetic-key"), WithWorkspaceCurrentRoleID("workspace-1", "7"))
 			if err != nil {
 				t.Fatal(err)
 			}
 			t.Cleanup(func() { _ = client.Close() })
 			var callErr error
-			if scenario.Operation == "download-chart-result" {
+			switch scenario.Operation {
+			case "download-chart-result":
 				stream, err := client.Dashboard("workspace-1").DownloadChartResult(t.Context(), "dashboard-1", "chart-1")
 				callErr = err
 				if stream != nil {
 					_ = stream.Body.Close()
 					t.Error("error response was returned as a download")
 				}
-			} else {
+			case "publish-data-dashboard":
+				var request DataDashboardPublishRequest
+				if err := json.Unmarshal(scenario.Input, &request); err != nil {
+					t.Fatal(err)
+				}
+				_, callErr = client.Dashboard("workspace-1").PublishDataDashboard(t.Context(), "dashboard-1", &request)
+			case "get-public-data-dashboard":
+				_, callErr = client.Dashboard("workspace-1").GetPublicDataDashboard(t.Context(), "public-token-1")
+			case "get-public-data-dashboard-chart-result":
+				_, callErr = client.Dashboard("workspace-1").GetPublicDataDashboardChartResult(t.Context(), "public-token-1", "chart-1")
+			default:
 				var request DataDashboardMutationRequest
 				if err := json.Unmarshal(scenario.Input, &request); err != nil {
 					t.Fatal(err)
