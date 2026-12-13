@@ -111,12 +111,45 @@ func TestSandboxSDKPreservesUnknownUpdateAvailability(t *testing.T) {
 	}
 }
 
+func TestSandboxSDKStartAndStopUseLifecycleRoutes(t *testing.T) {
+	for _, test := range []struct {
+		name, operation, phase string
+	}{{"start", "start", "starting"}, {"stop", "stop", "stopping"}} {
+		t.Run(test.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != http.MethodPost || r.URL.Path != "/newmoi/agent-sandboxes/sandbox/"+test.operation {
+					t.Errorf("request=%s %s", r.Method, r.URL.Path)
+				}
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = w.Write([]byte(`{"code":"OK","data":{"id":"sandbox","phase":"` + test.phase + `","lifecycle_available":true}}`))
+			}))
+			t.Cleanup(server.Close)
+			client, err := New(server.URL+"/newmoi", WithAPIKey("key"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { _ = client.Close() })
+
+			service := client.Sandboxes("workspace")
+			var result *AgentSandbox
+			if test.operation == "start" {
+				result, err = service.Start(t.Context(), "sandbox")
+			} else {
+				result, err = service.Stop(t.Context(), "sandbox")
+			}
+			if err != nil || result.GetPhase() != test.phase || !result.GetLifecycleAvailable() {
+				t.Fatalf("result=%v error=%v", result, err)
+			}
+		})
+	}
+}
+
 func TestSandboxSDKPreservesServiceError(t *testing.T) {
 	for _, auth := range []Option{WithAPIKey("key"), WithToken("token")} {
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set(headerRequestID, "request")
 			w.WriteHeader(http.StatusConflict)
-			_, _ = w.Write([]byte(`{"code":"SANDBOX_QUOTA_EXCEEDED","msg":"工作区沙箱配额已满"}`))
+			_, _ = w.Write([]byte(`{"code":"ErrSandboxQuotaExceeded","msg":"工作区沙箱配额已满"}`))
 		}))
 		client, err := New(server.URL+"/newmoi", auth)
 		if err != nil {
@@ -124,7 +157,7 @@ func TestSandboxSDKPreservesServiceError(t *testing.T) {
 		}
 		_, err = client.Sandboxes("workspace").Create(t.Context(), &SandboxCreateRequest{Name: "sandbox", Spec: "small", DiskGi: 10, NetworkMode: "restricted"})
 		var public *Error
-		if !errors.As(err, &public) || public.Code != "SANDBOX_QUOTA_EXCEEDED" || public.Message != "工作区沙箱配额已满" || public.RequestID != "request" {
+		if !errors.As(err, &public) || public.Code != "ErrSandboxQuotaExceeded" || public.Message != "工作区沙箱配额已满" || public.RequestID != "request" {
 			t.Fatalf("service error changed: %v", err)
 		}
 		server.Close()

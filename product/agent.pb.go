@@ -2034,8 +2034,16 @@ type AgentSandbox struct {
 	UpdatedAt         string                   `protobuf:"bytes,14,opt,name=updated_at,proto3" json:"updated_at,omitempty"`
 	UpdateAvailable   *bool                    `protobuf:"varint,15,opt,name=update_available,proto3,oneof" json:"update_available,omitempty"`
 	Workspace         *SandboxAdminWorkspace   `protobuf:"bytes,16,opt,name=workspace,proto3" json:"workspace,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// lifecycle_available mirrors the server-side Sandbox.LifecycleAvailable flag:
+	// it tells the client whether the managed-runner lifecycle RPCs (Stop/Start,
+	// PrepareStart, etc.) are usable on this sandbox. Present in the lifecycle
+	// responses (Stop/Start/SetRunningAdmin) and list/get responses that opt in
+	// via include_lifecycle_capabilities=true. Optional for wire compatibility
+	// with older servers that do not emit it.
+	LifecycleAvailable *bool  `protobuf:"varint,17,opt,name=lifecycle_available,proto3,oneof" json:"lifecycle_available,omitempty"`
+	SpecId             string `protobuf:"bytes,18,opt,name=spec_id,proto3" json:"spec_id,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *AgentSandbox) Reset() {
@@ -2180,6 +2188,20 @@ func (x *AgentSandbox) GetWorkspace() *SandboxAdminWorkspace {
 	return nil
 }
 
+func (x *AgentSandbox) GetLifecycleAvailable() bool {
+	if x != nil && x.LifecycleAvailable != nil {
+		return *x.LifecycleAvailable
+	}
+	return false
+}
+
+func (x *AgentSandbox) GetSpecId() string {
+	if x != nil {
+		return x.SpecId
+	}
+	return ""
+}
+
 type SandboxAdminWorkspace struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -2249,16 +2271,18 @@ func (x *SandboxAdminWorkspace) GetAccountName() string {
 }
 
 type SandboxCreateRequest struct {
-	state             protoimpl.MessageState   `protogen:"open.v1"`
-	Name              string                   `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	ComputeResourceId string                   `protobuf:"bytes,2,opt,name=compute_resource_id,proto3" json:"compute_resource_id,omitempty"`
-	Spec              string                   `protobuf:"bytes,3,opt,name=spec,proto3" json:"spec,omitempty"`
-	DiskGi            int32                    `protobuf:"varint,4,opt,name=disk_gi,proto3" json:"disk_gi,omitempty"`
-	NetworkMode       string                   `protobuf:"bytes,5,opt,name=network_mode,proto3" json:"network_mode,omitempty"`
-	NetworkTools      []string                 `protobuf:"bytes,6,rep,name=network_tools,proto3" json:"network_tools,omitempty"`
-	EgressEndpoints   []*SandboxEgressEndpoint `protobuf:"bytes,7,rep,name=egress_endpoints,proto3" json:"egress_endpoints,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	state                 protoimpl.MessageState   `protogen:"open.v1"`
+	Name                  string                   `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	ComputeResourceId     string                   `protobuf:"bytes,2,opt,name=compute_resource_id,proto3" json:"compute_resource_id,omitempty"`
+	Spec                  string                   `protobuf:"bytes,3,opt,name=spec,proto3" json:"spec,omitempty"`
+	DiskGi                int32                    `protobuf:"varint,4,opt,name=disk_gi,proto3" json:"disk_gi,omitempty"`
+	NetworkMode           string                   `protobuf:"bytes,5,opt,name=network_mode,proto3" json:"network_mode,omitempty"`
+	NetworkTools          []string                 `protobuf:"bytes,6,rep,name=network_tools,proto3" json:"network_tools,omitempty"`
+	EgressEndpoints       []*SandboxEgressEndpoint `protobuf:"bytes,7,rep,name=egress_endpoints,proto3" json:"egress_endpoints,omitempty"`
+	SpecId                string                   `protobuf:"bytes,8,opt,name=spec_id,proto3" json:"spec_id,omitempty"`
+	ExpectedCreditPerHour *float64                 `protobuf:"fixed64,9,opt,name=expected_credit_per_hour,proto3,oneof" json:"expected_credit_per_hour,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *SandboxCreateRequest) Reset() {
@@ -2340,6 +2364,152 @@ func (x *SandboxCreateRequest) GetEgressEndpoints() []*SandboxEgressEndpoint {
 	return nil
 }
 
+func (x *SandboxCreateRequest) GetSpecId() string {
+	if x != nil {
+		return x.SpecId
+	}
+	return ""
+}
+
+func (x *SandboxCreateRequest) GetExpectedCreditPerHour() float64 {
+	if x != nil && x.ExpectedCreditPerHour != nil {
+		return *x.ExpectedCreditPerHour
+	}
+	return 0
+}
+
+type SandboxCatalogSpec struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	NameEn        string                 `protobuf:"bytes,3,opt,name=name_en,proto3" json:"name_en,omitempty"`
+	Description   string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
+	DescriptionEn string                 `protobuf:"bytes,5,opt,name=description_en,proto3" json:"description_en,omitempty"`
+	CpuMilli      int32                  `protobuf:"varint,6,opt,name=cpu_milli,proto3" json:"cpu_milli,omitempty"`
+	MemoryMib     int32                  `protobuf:"varint,7,opt,name=memory_mib,proto3" json:"memory_mib,omitempty"`
+	DiskDefaultGi int32                  `protobuf:"varint,8,opt,name=disk_default_gi,proto3" json:"disk_default_gi,omitempty"`
+	DiskMinGi     int32                  `protobuf:"varint,9,opt,name=disk_min_gi,proto3" json:"disk_min_gi,omitempty"`
+	DiskMaxGi     int32                  `protobuf:"varint,10,opt,name=disk_max_gi,proto3" json:"disk_max_gi,omitempty"`
+	CreditPerHour *float64               `protobuf:"fixed64,11,opt,name=credit_per_hour,proto3,oneof" json:"credit_per_hour,omitempty"`
+	Enabled       bool                   `protobuf:"varint,12,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SandboxCatalogSpec) Reset() {
+	*x = SandboxCatalogSpec{}
+	mi := &file_product_agent_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SandboxCatalogSpec) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SandboxCatalogSpec) ProtoMessage() {}
+
+func (x *SandboxCatalogSpec) ProtoReflect() protoreflect.Message {
+	mi := &file_product_agent_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SandboxCatalogSpec.ProtoReflect.Descriptor instead.
+func (*SandboxCatalogSpec) Descriptor() ([]byte, []int) {
+	return file_product_agent_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *SandboxCatalogSpec) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *SandboxCatalogSpec) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SandboxCatalogSpec) GetNameEn() string {
+	if x != nil {
+		return x.NameEn
+	}
+	return ""
+}
+
+func (x *SandboxCatalogSpec) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *SandboxCatalogSpec) GetDescriptionEn() string {
+	if x != nil {
+		return x.DescriptionEn
+	}
+	return ""
+}
+
+func (x *SandboxCatalogSpec) GetCpuMilli() int32 {
+	if x != nil {
+		return x.CpuMilli
+	}
+	return 0
+}
+
+func (x *SandboxCatalogSpec) GetMemoryMib() int32 {
+	if x != nil {
+		return x.MemoryMib
+	}
+	return 0
+}
+
+func (x *SandboxCatalogSpec) GetDiskDefaultGi() int32 {
+	if x != nil {
+		return x.DiskDefaultGi
+	}
+	return 0
+}
+
+func (x *SandboxCatalogSpec) GetDiskMinGi() int32 {
+	if x != nil {
+		return x.DiskMinGi
+	}
+	return 0
+}
+
+func (x *SandboxCatalogSpec) GetDiskMaxGi() int32 {
+	if x != nil {
+		return x.DiskMaxGi
+	}
+	return 0
+}
+
+func (x *SandboxCatalogSpec) GetCreditPerHour() float64 {
+	if x != nil && x.CreditPerHour != nil {
+		return *x.CreditPerHour
+	}
+	return 0
+}
+
+func (x *SandboxCatalogSpec) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
 type SandboxNetworkRequest struct {
 	state           protoimpl.MessageState   `protogen:"open.v1"`
 	NetworkTools    []string                 `protobuf:"bytes,1,rep,name=network_tools,proto3" json:"network_tools,omitempty"`
@@ -2350,7 +2520,7 @@ type SandboxNetworkRequest struct {
 
 func (x *SandboxNetworkRequest) Reset() {
 	*x = SandboxNetworkRequest{}
-	mi := &file_product_agent_proto_msgTypes[29]
+	mi := &file_product_agent_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2362,7 +2532,7 @@ func (x *SandboxNetworkRequest) String() string {
 func (*SandboxNetworkRequest) ProtoMessage() {}
 
 func (x *SandboxNetworkRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[29]
+	mi := &file_product_agent_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2375,7 +2545,7 @@ func (x *SandboxNetworkRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SandboxNetworkRequest.ProtoReflect.Descriptor instead.
 func (*SandboxNetworkRequest) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{29}
+	return file_product_agent_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *SandboxNetworkRequest) GetNetworkTools() []string {
@@ -2405,7 +2575,7 @@ type SandboxQuotaStatus struct {
 
 func (x *SandboxQuotaStatus) Reset() {
 	*x = SandboxQuotaStatus{}
-	mi := &file_product_agent_proto_msgTypes[30]
+	mi := &file_product_agent_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2417,7 +2587,7 @@ func (x *SandboxQuotaStatus) String() string {
 func (*SandboxQuotaStatus) ProtoMessage() {}
 
 func (x *SandboxQuotaStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[30]
+	mi := &file_product_agent_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2430,7 +2600,7 @@ func (x *SandboxQuotaStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SandboxQuotaStatus.ProtoReflect.Descriptor instead.
 func (*SandboxQuotaStatus) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{30}
+	return file_product_agent_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *SandboxQuotaStatus) GetCurrent() int32 {
@@ -2475,7 +2645,7 @@ type SandboxQuota struct {
 
 func (x *SandboxQuota) Reset() {
 	*x = SandboxQuota{}
-	mi := &file_product_agent_proto_msgTypes[31]
+	mi := &file_product_agent_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2487,7 +2657,7 @@ func (x *SandboxQuota) String() string {
 func (*SandboxQuota) ProtoMessage() {}
 
 func (x *SandboxQuota) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[31]
+	mi := &file_product_agent_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2500,7 +2670,7 @@ func (x *SandboxQuota) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SandboxQuota.ProtoReflect.Descriptor instead.
 func (*SandboxQuota) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{31}
+	return file_product_agent_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *SandboxQuota) GetWorkspaceId() string {
@@ -2556,7 +2726,7 @@ type SandboxQuotaRequest struct {
 
 func (x *SandboxQuotaRequest) Reset() {
 	*x = SandboxQuotaRequest{}
-	mi := &file_product_agent_proto_msgTypes[32]
+	mi := &file_product_agent_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2568,7 +2738,7 @@ func (x *SandboxQuotaRequest) String() string {
 func (*SandboxQuotaRequest) ProtoMessage() {}
 
 func (x *SandboxQuotaRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[32]
+	mi := &file_product_agent_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2581,7 +2751,7 @@ func (x *SandboxQuotaRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SandboxQuotaRequest.ProtoReflect.Descriptor instead.
 func (*SandboxQuotaRequest) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{32}
+	return file_product_agent_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *SandboxQuotaRequest) GetMaxManagedCount() int32 {
@@ -2617,7 +2787,7 @@ type SandboxAdminListResult struct {
 
 func (x *SandboxAdminListResult) Reset() {
 	*x = SandboxAdminListResult{}
-	mi := &file_product_agent_proto_msgTypes[33]
+	mi := &file_product_agent_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2629,7 +2799,7 @@ func (x *SandboxAdminListResult) String() string {
 func (*SandboxAdminListResult) ProtoMessage() {}
 
 func (x *SandboxAdminListResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[33]
+	mi := &file_product_agent_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2642,7 +2812,7 @@ func (x *SandboxAdminListResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SandboxAdminListResult.ProtoReflect.Descriptor instead.
 func (*SandboxAdminListResult) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{33}
+	return file_product_agent_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *SandboxAdminListResult) GetItems() []*AgentSandbox {
@@ -2687,7 +2857,7 @@ type SandboxSSHSession struct {
 
 func (x *SandboxSSHSession) Reset() {
 	*x = SandboxSSHSession{}
-	mi := &file_product_agent_proto_msgTypes[34]
+	mi := &file_product_agent_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2699,7 +2869,7 @@ func (x *SandboxSSHSession) String() string {
 func (*SandboxSSHSession) ProtoMessage() {}
 
 func (x *SandboxSSHSession) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[34]
+	mi := &file_product_agent_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2712,7 +2882,7 @@ func (x *SandboxSSHSession) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SandboxSSHSession.ProtoReflect.Descriptor instead.
 func (*SandboxSSHSession) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{34}
+	return file_product_agent_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *SandboxSSHSession) GetToken() string {
@@ -2767,7 +2937,7 @@ type SandboxTerminalToken struct {
 
 func (x *SandboxTerminalToken) Reset() {
 	*x = SandboxTerminalToken{}
-	mi := &file_product_agent_proto_msgTypes[35]
+	mi := &file_product_agent_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2779,7 +2949,7 @@ func (x *SandboxTerminalToken) String() string {
 func (*SandboxTerminalToken) ProtoMessage() {}
 
 func (x *SandboxTerminalToken) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[35]
+	mi := &file_product_agent_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2792,7 +2962,7 @@ func (x *SandboxTerminalToken) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SandboxTerminalToken.ProtoReflect.Descriptor instead.
 func (*SandboxTerminalToken) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{35}
+	return file_product_agent_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *SandboxTerminalToken) GetToken() string {
@@ -2825,7 +2995,7 @@ type ExecutorHealth struct {
 
 func (x *ExecutorHealth) Reset() {
 	*x = ExecutorHealth{}
-	mi := &file_product_agent_proto_msgTypes[36]
+	mi := &file_product_agent_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2837,7 +3007,7 @@ func (x *ExecutorHealth) String() string {
 func (*ExecutorHealth) ProtoMessage() {}
 
 func (x *ExecutorHealth) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[36]
+	mi := &file_product_agent_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2850,7 +3020,7 @@ func (x *ExecutorHealth) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecutorHealth.ProtoReflect.Descriptor instead.
 func (*ExecutorHealth) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{36}
+	return file_product_agent_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ExecutorHealth) GetId() string {
@@ -2919,7 +3089,7 @@ type ExecutorHealthResponse struct {
 
 func (x *ExecutorHealthResponse) Reset() {
 	*x = ExecutorHealthResponse{}
-	mi := &file_product_agent_proto_msgTypes[37]
+	mi := &file_product_agent_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2931,7 +3101,7 @@ func (x *ExecutorHealthResponse) String() string {
 func (*ExecutorHealthResponse) ProtoMessage() {}
 
 func (x *ExecutorHealthResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[37]
+	mi := &file_product_agent_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2944,7 +3114,7 @@ func (x *ExecutorHealthResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecutorHealthResponse.ProtoReflect.Descriptor instead.
 func (*ExecutorHealthResponse) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{37}
+	return file_product_agent_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *ExecutorHealthResponse) GetExecutors() []*ExecutorHealth {
@@ -2971,7 +3141,7 @@ type FeedbackTicketMessageInput struct {
 
 func (x *FeedbackTicketMessageInput) Reset() {
 	*x = FeedbackTicketMessageInput{}
-	mi := &file_product_agent_proto_msgTypes[38]
+	mi := &file_product_agent_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2983,7 +3153,7 @@ func (x *FeedbackTicketMessageInput) String() string {
 func (*FeedbackTicketMessageInput) ProtoMessage() {}
 
 func (x *FeedbackTicketMessageInput) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[38]
+	mi := &file_product_agent_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2996,7 +3166,7 @@ func (x *FeedbackTicketMessageInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeedbackTicketMessageInput.ProtoReflect.Descriptor instead.
 func (*FeedbackTicketMessageInput) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{38}
+	return file_product_agent_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *FeedbackTicketMessageInput) GetRole() string {
@@ -3023,7 +3193,7 @@ type FeedbackTicketAdminUpdateRequest struct {
 
 func (x *FeedbackTicketAdminUpdateRequest) Reset() {
 	*x = FeedbackTicketAdminUpdateRequest{}
-	mi := &file_product_agent_proto_msgTypes[39]
+	mi := &file_product_agent_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3035,7 +3205,7 @@ func (x *FeedbackTicketAdminUpdateRequest) String() string {
 func (*FeedbackTicketAdminUpdateRequest) ProtoMessage() {}
 
 func (x *FeedbackTicketAdminUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[39]
+	mi := &file_product_agent_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3048,7 +3218,7 @@ func (x *FeedbackTicketAdminUpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeedbackTicketAdminUpdateRequest.ProtoReflect.Descriptor instead.
 func (*FeedbackTicketAdminUpdateRequest) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{39}
+	return file_product_agent_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *FeedbackTicketAdminUpdateRequest) GetStatus() string {
@@ -3080,7 +3250,7 @@ type FeedbackTicketCreateRequest struct {
 
 func (x *FeedbackTicketCreateRequest) Reset() {
 	*x = FeedbackTicketCreateRequest{}
-	mi := &file_product_agent_proto_msgTypes[40]
+	mi := &file_product_agent_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3092,7 +3262,7 @@ func (x *FeedbackTicketCreateRequest) String() string {
 func (*FeedbackTicketCreateRequest) ProtoMessage() {}
 
 func (x *FeedbackTicketCreateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[40]
+	mi := &file_product_agent_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3105,7 +3275,7 @@ func (x *FeedbackTicketCreateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeedbackTicketCreateRequest.ProtoReflect.Descriptor instead.
 func (*FeedbackTicketCreateRequest) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{40}
+	return file_product_agent_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *FeedbackTicketCreateRequest) GetTitle() string {
@@ -3194,7 +3364,7 @@ type AgentArtifact struct {
 
 func (x *AgentArtifact) Reset() {
 	*x = AgentArtifact{}
-	mi := &file_product_agent_proto_msgTypes[41]
+	mi := &file_product_agent_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3206,7 +3376,7 @@ func (x *AgentArtifact) String() string {
 func (*AgentArtifact) ProtoMessage() {}
 
 func (x *AgentArtifact) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[41]
+	mi := &file_product_agent_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3219,7 +3389,7 @@ func (x *AgentArtifact) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentArtifact.ProtoReflect.Descriptor instead.
 func (*AgentArtifact) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{41}
+	return file_product_agent_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *AgentArtifact) GetWorkspaceId() string {
@@ -3435,7 +3605,7 @@ type AgentArtifactAgentSource struct {
 
 func (x *AgentArtifactAgentSource) Reset() {
 	*x = AgentArtifactAgentSource{}
-	mi := &file_product_agent_proto_msgTypes[42]
+	mi := &file_product_agent_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3447,7 +3617,7 @@ func (x *AgentArtifactAgentSource) String() string {
 func (*AgentArtifactAgentSource) ProtoMessage() {}
 
 func (x *AgentArtifactAgentSource) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[42]
+	mi := &file_product_agent_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3460,7 +3630,7 @@ func (x *AgentArtifactAgentSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentArtifactAgentSource.ProtoReflect.Descriptor instead.
 func (*AgentArtifactAgentSource) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{42}
+	return file_product_agent_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *AgentArtifactAgentSource) GetAgentWorkspaceId() string {
@@ -3487,7 +3657,7 @@ type AgentArtifactCreatorSource struct {
 
 func (x *AgentArtifactCreatorSource) Reset() {
 	*x = AgentArtifactCreatorSource{}
-	mi := &file_product_agent_proto_msgTypes[43]
+	mi := &file_product_agent_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3499,7 +3669,7 @@ func (x *AgentArtifactCreatorSource) String() string {
 func (*AgentArtifactCreatorSource) ProtoMessage() {}
 
 func (x *AgentArtifactCreatorSource) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[43]
+	mi := &file_product_agent_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3512,7 +3682,7 @@ func (x *AgentArtifactCreatorSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentArtifactCreatorSource.ProtoReflect.Descriptor instead.
 func (*AgentArtifactCreatorSource) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{43}
+	return file_product_agent_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *AgentArtifactCreatorSource) GetCreatedBy() string {
@@ -3544,7 +3714,7 @@ type AgentArtifactListResult struct {
 
 func (x *AgentArtifactListResult) Reset() {
 	*x = AgentArtifactListResult{}
-	mi := &file_product_agent_proto_msgTypes[44]
+	mi := &file_product_agent_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3556,7 +3726,7 @@ func (x *AgentArtifactListResult) String() string {
 func (*AgentArtifactListResult) ProtoMessage() {}
 
 func (x *AgentArtifactListResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[44]
+	mi := &file_product_agent_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3569,7 +3739,7 @@ func (x *AgentArtifactListResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentArtifactListResult.ProtoReflect.Descriptor instead.
 func (*AgentArtifactListResult) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{44}
+	return file_product_agent_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *AgentArtifactListResult) GetItems() []*AgentArtifact {
@@ -3631,7 +3801,7 @@ type AgentArtifactRef struct {
 
 func (x *AgentArtifactRef) Reset() {
 	*x = AgentArtifactRef{}
-	mi := &file_product_agent_proto_msgTypes[45]
+	mi := &file_product_agent_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3643,7 +3813,7 @@ func (x *AgentArtifactRef) String() string {
 func (*AgentArtifactRef) ProtoMessage() {}
 
 func (x *AgentArtifactRef) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[45]
+	mi := &file_product_agent_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3656,7 +3826,7 @@ func (x *AgentArtifactRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentArtifactRef.ProtoReflect.Descriptor instead.
 func (*AgentArtifactRef) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{45}
+	return file_product_agent_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *AgentArtifactRef) GetArtifactId() string {
@@ -3684,7 +3854,7 @@ type AgentArtifactFailure struct {
 
 func (x *AgentArtifactFailure) Reset() {
 	*x = AgentArtifactFailure{}
-	mi := &file_product_agent_proto_msgTypes[46]
+	mi := &file_product_agent_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3696,7 +3866,7 @@ func (x *AgentArtifactFailure) String() string {
 func (*AgentArtifactFailure) ProtoMessage() {}
 
 func (x *AgentArtifactFailure) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[46]
+	mi := &file_product_agent_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3709,7 +3879,7 @@ func (x *AgentArtifactFailure) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentArtifactFailure.ProtoReflect.Descriptor instead.
 func (*AgentArtifactFailure) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{46}
+	return file_product_agent_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *AgentArtifactFailure) GetArtifactId() string {
@@ -3742,7 +3912,7 @@ type AgentArtifactBatchRequest struct {
 
 func (x *AgentArtifactBatchRequest) Reset() {
 	*x = AgentArtifactBatchRequest{}
-	mi := &file_product_agent_proto_msgTypes[47]
+	mi := &file_product_agent_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3754,7 +3924,7 @@ func (x *AgentArtifactBatchRequest) String() string {
 func (*AgentArtifactBatchRequest) ProtoMessage() {}
 
 func (x *AgentArtifactBatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[47]
+	mi := &file_product_agent_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3767,7 +3937,7 @@ func (x *AgentArtifactBatchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentArtifactBatchRequest.ProtoReflect.Descriptor instead.
 func (*AgentArtifactBatchRequest) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{47}
+	return file_product_agent_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *AgentArtifactBatchRequest) GetItems() []*AgentArtifactRef {
@@ -3787,7 +3957,7 @@ type AgentArtifactDeleteResult struct {
 
 func (x *AgentArtifactDeleteResult) Reset() {
 	*x = AgentArtifactDeleteResult{}
-	mi := &file_product_agent_proto_msgTypes[48]
+	mi := &file_product_agent_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3799,7 +3969,7 @@ func (x *AgentArtifactDeleteResult) String() string {
 func (*AgentArtifactDeleteResult) ProtoMessage() {}
 
 func (x *AgentArtifactDeleteResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[48]
+	mi := &file_product_agent_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3812,7 +3982,7 @@ func (x *AgentArtifactDeleteResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentArtifactDeleteResult.ProtoReflect.Descriptor instead.
 func (*AgentArtifactDeleteResult) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{48}
+	return file_product_agent_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *AgentArtifactDeleteResult) GetSucceeded() []*AgentArtifactRef {
@@ -3846,7 +4016,7 @@ type AgentArtifactResolveItem struct {
 
 func (x *AgentArtifactResolveItem) Reset() {
 	*x = AgentArtifactResolveItem{}
-	mi := &file_product_agent_proto_msgTypes[49]
+	mi := &file_product_agent_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3858,7 +4028,7 @@ func (x *AgentArtifactResolveItem) String() string {
 func (*AgentArtifactResolveItem) ProtoMessage() {}
 
 func (x *AgentArtifactResolveItem) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[49]
+	mi := &file_product_agent_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3871,7 +4041,7 @@ func (x *AgentArtifactResolveItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentArtifactResolveItem.ProtoReflect.Descriptor instead.
 func (*AgentArtifactResolveItem) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{49}
+	return file_product_agent_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *AgentArtifactResolveItem) GetArtifactId() string {
@@ -3947,7 +4117,7 @@ type AgentArtifactResolveResult struct {
 
 func (x *AgentArtifactResolveResult) Reset() {
 	*x = AgentArtifactResolveResult{}
-	mi := &file_product_agent_proto_msgTypes[50]
+	mi := &file_product_agent_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3959,7 +4129,7 @@ func (x *AgentArtifactResolveResult) String() string {
 func (*AgentArtifactResolveResult) ProtoMessage() {}
 
 func (x *AgentArtifactResolveResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[50]
+	mi := &file_product_agent_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3972,7 +4142,7 @@ func (x *AgentArtifactResolveResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentArtifactResolveResult.ProtoReflect.Descriptor instead.
 func (*AgentArtifactResolveResult) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{50}
+	return file_product_agent_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *AgentArtifactResolveResult) GetItems() []*AgentArtifactResolveItem {
@@ -3999,7 +4169,7 @@ type AgentArtifactBackfillRequest struct {
 
 func (x *AgentArtifactBackfillRequest) Reset() {
 	*x = AgentArtifactBackfillRequest{}
-	mi := &file_product_agent_proto_msgTypes[51]
+	mi := &file_product_agent_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4011,7 +4181,7 @@ func (x *AgentArtifactBackfillRequest) String() string {
 func (*AgentArtifactBackfillRequest) ProtoMessage() {}
 
 func (x *AgentArtifactBackfillRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[51]
+	mi := &file_product_agent_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4024,7 +4194,7 @@ func (x *AgentArtifactBackfillRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentArtifactBackfillRequest.ProtoReflect.Descriptor instead.
 func (*AgentArtifactBackfillRequest) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{51}
+	return file_product_agent_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *AgentArtifactBackfillRequest) GetDryRun() bool {
@@ -4054,7 +4224,7 @@ type AgentArtifactBackfillResult struct {
 
 func (x *AgentArtifactBackfillResult) Reset() {
 	*x = AgentArtifactBackfillResult{}
-	mi := &file_product_agent_proto_msgTypes[52]
+	mi := &file_product_agent_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4066,7 +4236,7 @@ func (x *AgentArtifactBackfillResult) String() string {
 func (*AgentArtifactBackfillResult) ProtoMessage() {}
 
 func (x *AgentArtifactBackfillResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_agent_proto_msgTypes[52]
+	mi := &file_product_agent_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4079,7 +4249,7 @@ func (x *AgentArtifactBackfillResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentArtifactBackfillResult.ProtoReflect.Descriptor instead.
 func (*AgentArtifactBackfillResult) Descriptor() ([]byte, []int) {
-	return file_product_agent_proto_rawDescGZIP(), []int{52}
+	return file_product_agent_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *AgentArtifactBackfillResult) GetScanned() int64 {
@@ -4306,7 +4476,7 @@ const file_product_agent_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"A\n" +
 	"\x15SandboxEgressEndpoint\x12\x12\n" +
 	"\x04host\x18\x01 \x01(\tR\x04host\x12\x14\n" +
-	"\x05ports\x18\x02 \x03(\rR\x05ports\"\x84\x05\n" +
+	"\x05ports\x18\x02 \x03(\rR\x05ports\"\xed\x05\n" +
 	"\fAgentSandbox\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\"\n" +
 	"\fworkspace_id\x18\x02 \x01(\tR\fworkspace_id\x12\x18\n" +
@@ -4328,13 +4498,16 @@ const file_product_agent_proto_rawDesc = "" +
 	"updated_at\x18\x0e \x01(\tR\n" +
 	"updated_at\x12/\n" +
 	"\x10update_available\x18\x0f \x01(\bH\x00R\x10update_available\x88\x01\x01\x12K\n" +
-	"\tworkspace\x18\x10 \x01(\v2-.matrixflow.sdk.product.SandboxAdminWorkspaceR\tworkspaceB\x13\n" +
-	"\x11_update_available\"{\n" +
+	"\tworkspace\x18\x10 \x01(\v2-.matrixflow.sdk.product.SandboxAdminWorkspaceR\tworkspace\x125\n" +
+	"\x13lifecycle_available\x18\x11 \x01(\bH\x01R\x13lifecycle_available\x88\x01\x01\x12\x18\n" +
+	"\aspec_id\x18\x12 \x01(\tR\aspec_idB\x13\n" +
+	"\x11_update_availableB\x16\n" +
+	"\x14_lifecycle_available\"{\n" +
 	"\x15SandboxAdminWorkspace\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
 	"\bowner_id\x18\x03 \x01(\tR\bowner_id\x12\"\n" +
-	"\faccount_name\x18\x04 \x01(\tR\faccount_name\"\xaf\x02\n" +
+	"\faccount_name\x18\x04 \x01(\tR\faccount_name\"\xa7\x03\n" +
 	"\x14SandboxCreateRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x120\n" +
 	"\x13compute_resource_id\x18\x02 \x01(\tR\x13compute_resource_id\x12\x12\n" +
@@ -4342,7 +4515,27 @@ const file_product_agent_proto_rawDesc = "" +
 	"\adisk_gi\x18\x04 \x01(\x05R\adisk_gi\x12\"\n" +
 	"\fnetwork_mode\x18\x05 \x01(\tR\fnetwork_mode\x12$\n" +
 	"\rnetwork_tools\x18\x06 \x03(\tR\rnetwork_tools\x12Y\n" +
-	"\x10egress_endpoints\x18\a \x03(\v2-.matrixflow.sdk.product.SandboxEgressEndpointR\x10egress_endpoints\"\x98\x01\n" +
+	"\x10egress_endpoints\x18\a \x03(\v2-.matrixflow.sdk.product.SandboxEgressEndpointR\x10egress_endpoints\x12\x18\n" +
+	"\aspec_id\x18\b \x01(\tR\aspec_id\x12?\n" +
+	"\x18expected_credit_per_hour\x18\t \x01(\x01H\x00R\x18expected_credit_per_hour\x88\x01\x01B\x1b\n" +
+	"\x19_expected_credit_per_hour\"\xa5\x03\n" +
+	"\x12SandboxCatalogSpec\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x18\n" +
+	"\aname_en\x18\x03 \x01(\tR\aname_en\x12 \n" +
+	"\vdescription\x18\x04 \x01(\tR\vdescription\x12&\n" +
+	"\x0edescription_en\x18\x05 \x01(\tR\x0edescription_en\x12\x1c\n" +
+	"\tcpu_milli\x18\x06 \x01(\x05R\tcpu_milli\x12\x1e\n" +
+	"\n" +
+	"memory_mib\x18\a \x01(\x05R\n" +
+	"memory_mib\x12(\n" +
+	"\x0fdisk_default_gi\x18\b \x01(\x05R\x0fdisk_default_gi\x12 \n" +
+	"\vdisk_min_gi\x18\t \x01(\x05R\vdisk_min_gi\x12 \n" +
+	"\vdisk_max_gi\x18\n" +
+	" \x01(\x05R\vdisk_max_gi\x12-\n" +
+	"\x0fcredit_per_hour\x18\v \x01(\x01H\x00R\x0fcredit_per_hour\x88\x01\x01\x12\x18\n" +
+	"\aenabled\x18\f \x01(\bR\aenabledB\x12\n" +
+	"\x10_credit_per_hour\"\x98\x01\n" +
 	"\x15SandboxNetworkRequest\x12$\n" +
 	"\rnetwork_tools\x18\x01 \x03(\tR\rnetwork_tools\x12Y\n" +
 	"\x10egress_endpoints\x18\x02 \x03(\v2-.matrixflow.sdk.product.SandboxEgressEndpointR\x10egress_endpoints\"\x99\x02\n" +
@@ -4524,7 +4717,7 @@ func file_product_agent_proto_rawDescGZIP() []byte {
 	return file_product_agent_proto_rawDescData
 }
 
-var file_product_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 53)
+var file_product_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 54)
 var file_product_agent_proto_goTypes = []any{
 	(*AgentCardResult)(nil),                  // 0: matrixflow.sdk.product.AgentCardResult
 	(*AgentCatalogCard)(nil),                 // 1: matrixflow.sdk.product.AgentCatalogCard
@@ -4555,61 +4748,62 @@ var file_product_agent_proto_goTypes = []any{
 	(*AgentSandbox)(nil),                     // 26: matrixflow.sdk.product.AgentSandbox
 	(*SandboxAdminWorkspace)(nil),            // 27: matrixflow.sdk.product.SandboxAdminWorkspace
 	(*SandboxCreateRequest)(nil),             // 28: matrixflow.sdk.product.SandboxCreateRequest
-	(*SandboxNetworkRequest)(nil),            // 29: matrixflow.sdk.product.SandboxNetworkRequest
-	(*SandboxQuotaStatus)(nil),               // 30: matrixflow.sdk.product.SandboxQuotaStatus
-	(*SandboxQuota)(nil),                     // 31: matrixflow.sdk.product.SandboxQuota
-	(*SandboxQuotaRequest)(nil),              // 32: matrixflow.sdk.product.SandboxQuotaRequest
-	(*SandboxAdminListResult)(nil),           // 33: matrixflow.sdk.product.SandboxAdminListResult
-	(*SandboxSSHSession)(nil),                // 34: matrixflow.sdk.product.SandboxSSHSession
-	(*SandboxTerminalToken)(nil),             // 35: matrixflow.sdk.product.SandboxTerminalToken
-	(*ExecutorHealth)(nil),                   // 36: matrixflow.sdk.product.ExecutorHealth
-	(*ExecutorHealthResponse)(nil),           // 37: matrixflow.sdk.product.ExecutorHealthResponse
-	(*FeedbackTicketMessageInput)(nil),       // 38: matrixflow.sdk.product.FeedbackTicketMessageInput
-	(*FeedbackTicketAdminUpdateRequest)(nil), // 39: matrixflow.sdk.product.FeedbackTicketAdminUpdateRequest
-	(*FeedbackTicketCreateRequest)(nil),      // 40: matrixflow.sdk.product.FeedbackTicketCreateRequest
-	(*AgentArtifact)(nil),                    // 41: matrixflow.sdk.product.AgentArtifact
-	(*AgentArtifactAgentSource)(nil),         // 42: matrixflow.sdk.product.AgentArtifactAgentSource
-	(*AgentArtifactCreatorSource)(nil),       // 43: matrixflow.sdk.product.AgentArtifactCreatorSource
-	(*AgentArtifactListResult)(nil),          // 44: matrixflow.sdk.product.AgentArtifactListResult
-	(*AgentArtifactRef)(nil),                 // 45: matrixflow.sdk.product.AgentArtifactRef
-	(*AgentArtifactFailure)(nil),             // 46: matrixflow.sdk.product.AgentArtifactFailure
-	(*AgentArtifactBatchRequest)(nil),        // 47: matrixflow.sdk.product.AgentArtifactBatchRequest
-	(*AgentArtifactDeleteResult)(nil),        // 48: matrixflow.sdk.product.AgentArtifactDeleteResult
-	(*AgentArtifactResolveItem)(nil),         // 49: matrixflow.sdk.product.AgentArtifactResolveItem
-	(*AgentArtifactResolveResult)(nil),       // 50: matrixflow.sdk.product.AgentArtifactResolveResult
-	(*AgentArtifactBackfillRequest)(nil),     // 51: matrixflow.sdk.product.AgentArtifactBackfillRequest
-	(*AgentArtifactBackfillResult)(nil),      // 52: matrixflow.sdk.product.AgentArtifactBackfillResult
-	(*structpb.Struct)(nil),                  // 53: google.protobuf.Struct
+	(*SandboxCatalogSpec)(nil),               // 29: matrixflow.sdk.product.SandboxCatalogSpec
+	(*SandboxNetworkRequest)(nil),            // 30: matrixflow.sdk.product.SandboxNetworkRequest
+	(*SandboxQuotaStatus)(nil),               // 31: matrixflow.sdk.product.SandboxQuotaStatus
+	(*SandboxQuota)(nil),                     // 32: matrixflow.sdk.product.SandboxQuota
+	(*SandboxQuotaRequest)(nil),              // 33: matrixflow.sdk.product.SandboxQuotaRequest
+	(*SandboxAdminListResult)(nil),           // 34: matrixflow.sdk.product.SandboxAdminListResult
+	(*SandboxSSHSession)(nil),                // 35: matrixflow.sdk.product.SandboxSSHSession
+	(*SandboxTerminalToken)(nil),             // 36: matrixflow.sdk.product.SandboxTerminalToken
+	(*ExecutorHealth)(nil),                   // 37: matrixflow.sdk.product.ExecutorHealth
+	(*ExecutorHealthResponse)(nil),           // 38: matrixflow.sdk.product.ExecutorHealthResponse
+	(*FeedbackTicketMessageInput)(nil),       // 39: matrixflow.sdk.product.FeedbackTicketMessageInput
+	(*FeedbackTicketAdminUpdateRequest)(nil), // 40: matrixflow.sdk.product.FeedbackTicketAdminUpdateRequest
+	(*FeedbackTicketCreateRequest)(nil),      // 41: matrixflow.sdk.product.FeedbackTicketCreateRequest
+	(*AgentArtifact)(nil),                    // 42: matrixflow.sdk.product.AgentArtifact
+	(*AgentArtifactAgentSource)(nil),         // 43: matrixflow.sdk.product.AgentArtifactAgentSource
+	(*AgentArtifactCreatorSource)(nil),       // 44: matrixflow.sdk.product.AgentArtifactCreatorSource
+	(*AgentArtifactListResult)(nil),          // 45: matrixflow.sdk.product.AgentArtifactListResult
+	(*AgentArtifactRef)(nil),                 // 46: matrixflow.sdk.product.AgentArtifactRef
+	(*AgentArtifactFailure)(nil),             // 47: matrixflow.sdk.product.AgentArtifactFailure
+	(*AgentArtifactBatchRequest)(nil),        // 48: matrixflow.sdk.product.AgentArtifactBatchRequest
+	(*AgentArtifactDeleteResult)(nil),        // 49: matrixflow.sdk.product.AgentArtifactDeleteResult
+	(*AgentArtifactResolveItem)(nil),         // 50: matrixflow.sdk.product.AgentArtifactResolveItem
+	(*AgentArtifactResolveResult)(nil),       // 51: matrixflow.sdk.product.AgentArtifactResolveResult
+	(*AgentArtifactBackfillRequest)(nil),     // 52: matrixflow.sdk.product.AgentArtifactBackfillRequest
+	(*AgentArtifactBackfillResult)(nil),      // 53: matrixflow.sdk.product.AgentArtifactBackfillResult
+	(*structpb.Struct)(nil),                  // 54: google.protobuf.Struct
 }
 var file_product_agent_proto_depIdxs = []int32{
 	1,  // 0: matrixflow.sdk.product.AgentCatalogCardListResult.items:type_name -> matrixflow.sdk.product.AgentCatalogCard
 	6,  // 1: matrixflow.sdk.product.IngressConnection.target:type_name -> matrixflow.sdk.product.AgentTargetRef
-	53, // 2: matrixflow.sdk.product.IngressConnection.provider_config:type_name -> google.protobuf.Struct
+	54, // 2: matrixflow.sdk.product.IngressConnection.provider_config:type_name -> google.protobuf.Struct
 	3,  // 3: matrixflow.sdk.product.AgentTeamListResult.items:type_name -> matrixflow.sdk.product.AgentTeamRecord
 	9,  // 4: matrixflow.sdk.product.AgentTeamSessionListResult.items:type_name -> matrixflow.sdk.product.AgentTeamSession
 	5,  // 5: matrixflow.sdk.product.AgentTeamMemberList.items:type_name -> matrixflow.sdk.product.AgentTeamMember
 	7,  // 6: matrixflow.sdk.product.IngressConnectionList.items:type_name -> matrixflow.sdk.product.IngressConnection
 	14, // 7: matrixflow.sdk.product.IngressCapabilityList.items:type_name -> matrixflow.sdk.product.IngressCapability
 	4,  // 8: matrixflow.sdk.product.AgentTeamSelection.member:type_name -> matrixflow.sdk.product.AgentTeamMemberRef
-	53, // 9: matrixflow.sdk.product.AgentTeamSelection.snapshot:type_name -> google.protobuf.Struct
+	54, // 9: matrixflow.sdk.product.AgentTeamSelection.snapshot:type_name -> google.protobuf.Struct
 	16, // 10: matrixflow.sdk.product.AgentTeamSubmitResult.selection:type_name -> matrixflow.sdk.product.AgentTeamSelection
-	53, // 11: matrixflow.sdk.product.AgentTeamMessageListResult.items:type_name -> google.protobuf.Struct
+	54, // 11: matrixflow.sdk.product.AgentTeamMessageListResult.items:type_name -> google.protobuf.Struct
 	25, // 12: matrixflow.sdk.product.AgentSandbox.egress_endpoints:type_name -> matrixflow.sdk.product.SandboxEgressEndpoint
 	27, // 13: matrixflow.sdk.product.AgentSandbox.workspace:type_name -> matrixflow.sdk.product.SandboxAdminWorkspace
 	25, // 14: matrixflow.sdk.product.SandboxCreateRequest.egress_endpoints:type_name -> matrixflow.sdk.product.SandboxEgressEndpoint
 	25, // 15: matrixflow.sdk.product.SandboxNetworkRequest.egress_endpoints:type_name -> matrixflow.sdk.product.SandboxEgressEndpoint
 	25, // 16: matrixflow.sdk.product.SandboxQuotaStatus.default_egress_endpoints:type_name -> matrixflow.sdk.product.SandboxEgressEndpoint
 	26, // 17: matrixflow.sdk.product.SandboxAdminListResult.items:type_name -> matrixflow.sdk.product.AgentSandbox
-	36, // 18: matrixflow.sdk.product.ExecutorHealthResponse.executors:type_name -> matrixflow.sdk.product.ExecutorHealth
-	38, // 19: matrixflow.sdk.product.FeedbackTicketCreateRequest.messages:type_name -> matrixflow.sdk.product.FeedbackTicketMessageInput
-	41, // 20: matrixflow.sdk.product.AgentArtifactListResult.items:type_name -> matrixflow.sdk.product.AgentArtifact
-	42, // 21: matrixflow.sdk.product.AgentArtifactListResult.agent_sources:type_name -> matrixflow.sdk.product.AgentArtifactAgentSource
-	43, // 22: matrixflow.sdk.product.AgentArtifactListResult.creator_sources:type_name -> matrixflow.sdk.product.AgentArtifactCreatorSource
-	45, // 23: matrixflow.sdk.product.AgentArtifactBatchRequest.items:type_name -> matrixflow.sdk.product.AgentArtifactRef
-	45, // 24: matrixflow.sdk.product.AgentArtifactDeleteResult.succeeded:type_name -> matrixflow.sdk.product.AgentArtifactRef
-	46, // 25: matrixflow.sdk.product.AgentArtifactDeleteResult.failed:type_name -> matrixflow.sdk.product.AgentArtifactFailure
-	49, // 26: matrixflow.sdk.product.AgentArtifactResolveResult.items:type_name -> matrixflow.sdk.product.AgentArtifactResolveItem
-	46, // 27: matrixflow.sdk.product.AgentArtifactResolveResult.failed:type_name -> matrixflow.sdk.product.AgentArtifactFailure
+	37, // 18: matrixflow.sdk.product.ExecutorHealthResponse.executors:type_name -> matrixflow.sdk.product.ExecutorHealth
+	39, // 19: matrixflow.sdk.product.FeedbackTicketCreateRequest.messages:type_name -> matrixflow.sdk.product.FeedbackTicketMessageInput
+	42, // 20: matrixflow.sdk.product.AgentArtifactListResult.items:type_name -> matrixflow.sdk.product.AgentArtifact
+	43, // 21: matrixflow.sdk.product.AgentArtifactListResult.agent_sources:type_name -> matrixflow.sdk.product.AgentArtifactAgentSource
+	44, // 22: matrixflow.sdk.product.AgentArtifactListResult.creator_sources:type_name -> matrixflow.sdk.product.AgentArtifactCreatorSource
+	46, // 23: matrixflow.sdk.product.AgentArtifactBatchRequest.items:type_name -> matrixflow.sdk.product.AgentArtifactRef
+	46, // 24: matrixflow.sdk.product.AgentArtifactDeleteResult.succeeded:type_name -> matrixflow.sdk.product.AgentArtifactRef
+	47, // 25: matrixflow.sdk.product.AgentArtifactDeleteResult.failed:type_name -> matrixflow.sdk.product.AgentArtifactFailure
+	50, // 26: matrixflow.sdk.product.AgentArtifactResolveResult.items:type_name -> matrixflow.sdk.product.AgentArtifactResolveItem
+	47, // 27: matrixflow.sdk.product.AgentArtifactResolveResult.failed:type_name -> matrixflow.sdk.product.AgentArtifactFailure
 	28, // [28:28] is the sub-list for method output_type
 	28, // [28:28] is the sub-list for method input_type
 	28, // [28:28] is the sub-list for extension type_name
@@ -4627,18 +4821,20 @@ func file_product_agent_proto_init() {
 	file_product_agent_proto_msgTypes[22].OneofWrappers = []any{}
 	file_product_agent_proto_msgTypes[23].OneofWrappers = []any{}
 	file_product_agent_proto_msgTypes[26].OneofWrappers = []any{}
-	file_product_agent_proto_msgTypes[30].OneofWrappers = []any{}
-	file_product_agent_proto_msgTypes[32].OneofWrappers = []any{}
-	file_product_agent_proto_msgTypes[36].OneofWrappers = []any{}
-	file_product_agent_proto_msgTypes[39].OneofWrappers = []any{}
+	file_product_agent_proto_msgTypes[28].OneofWrappers = []any{}
+	file_product_agent_proto_msgTypes[29].OneofWrappers = []any{}
+	file_product_agent_proto_msgTypes[31].OneofWrappers = []any{}
+	file_product_agent_proto_msgTypes[33].OneofWrappers = []any{}
+	file_product_agent_proto_msgTypes[37].OneofWrappers = []any{}
 	file_product_agent_proto_msgTypes[40].OneofWrappers = []any{}
+	file_product_agent_proto_msgTypes[41].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_product_agent_proto_rawDesc), len(file_product_agent_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   53,
+			NumMessages:   54,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

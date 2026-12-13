@@ -22,6 +22,131 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// Table-level options returned to every client of connector import.
+type ConnectorImportModeCapability struct {
+	state                      protoimpl.MessageState `protogen:"open.v1"`
+	RunMode                    string                 `protobuf:"bytes,1,opt,name=run_mode,proto3" json:"run_mode,omitempty"`
+	SyncStrategy               string                 `protobuf:"bytes,2,opt,name=sync_strategy,proto3" json:"sync_strategy,omitempty"`
+	Available                  *bool                  `protobuf:"varint,3,opt,name=available,proto3,oneof" json:"available,omitempty"`
+	ReasonCodes                []string               `protobuf:"bytes,4,rep,name=reason_codes,proto3" json:"reason_codes,omitempty"`
+	RealtimeStartModes         []string               `protobuf:"bytes,5,rep,name=realtime_start_modes,proto3" json:"realtime_start_modes,omitempty"`
+	ConfigurableWatermarkOrder bool                   `protobuf:"varint,6,opt,name=configurable_watermark_order,proto3" json:"configurable_watermark_order,omitempty"`
+	LookbackWatermarkTypes     []string               `protobuf:"bytes,7,rep,name=lookback_watermark_types,proto3" json:"lookback_watermark_types,omitempty"`
+	RowLimitWithoutStableKey   bool                   `protobuf:"varint,8,opt,name=row_limit_without_stable_key,proto3" json:"row_limit_without_stable_key,omitempty"`
+	MapAllSourcePrimaryKeys    bool                   `protobuf:"varint,9,opt,name=map_all_source_primary_keys,proto3" json:"map_all_source_primary_keys,omitempty"`
+	Reader                     string                 `protobuf:"bytes,10,opt,name=reader,proto3" json:"reader,omitempty"`
+	ReaderName                 string                 `protobuf:"bytes,11,opt,name=reader_name,proto3" json:"reader_name,omitempty"`
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
+}
+
+func (x *ConnectorImportModeCapability) Reset() {
+	*x = ConnectorImportModeCapability{}
+	mi := &file_product_connector_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConnectorImportModeCapability) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConnectorImportModeCapability) ProtoMessage() {}
+
+func (x *ConnectorImportModeCapability) ProtoReflect() protoreflect.Message {
+	mi := &file_product_connector_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConnectorImportModeCapability.ProtoReflect.Descriptor instead.
+func (*ConnectorImportModeCapability) Descriptor() ([]byte, []int) {
+	return file_product_connector_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *ConnectorImportModeCapability) GetRunMode() string {
+	if x != nil {
+		return x.RunMode
+	}
+	return ""
+}
+
+func (x *ConnectorImportModeCapability) GetSyncStrategy() string {
+	if x != nil {
+		return x.SyncStrategy
+	}
+	return ""
+}
+
+func (x *ConnectorImportModeCapability) GetAvailable() bool {
+	if x != nil && x.Available != nil {
+		return *x.Available
+	}
+	return false
+}
+
+func (x *ConnectorImportModeCapability) GetReasonCodes() []string {
+	if x != nil {
+		return x.ReasonCodes
+	}
+	return nil
+}
+
+func (x *ConnectorImportModeCapability) GetRealtimeStartModes() []string {
+	if x != nil {
+		return x.RealtimeStartModes
+	}
+	return nil
+}
+
+func (x *ConnectorImportModeCapability) GetConfigurableWatermarkOrder() bool {
+	if x != nil {
+		return x.ConfigurableWatermarkOrder
+	}
+	return false
+}
+
+func (x *ConnectorImportModeCapability) GetLookbackWatermarkTypes() []string {
+	if x != nil {
+		return x.LookbackWatermarkTypes
+	}
+	return nil
+}
+
+func (x *ConnectorImportModeCapability) GetRowLimitWithoutStableKey() bool {
+	if x != nil {
+		return x.RowLimitWithoutStableKey
+	}
+	return false
+}
+
+func (x *ConnectorImportModeCapability) GetMapAllSourcePrimaryKeys() bool {
+	if x != nil {
+		return x.MapAllSourcePrimaryKeys
+	}
+	return false
+}
+
+func (x *ConnectorImportModeCapability) GetReader() string {
+	if x != nil {
+		return x.Reader
+	}
+	return ""
+}
+
+func (x *ConnectorImportModeCapability) GetReaderName() string {
+	if x != nil {
+		return x.ReaderName
+	}
+	return ""
+}
+
 type DBListDatabasesResult struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Databases     []string               `protobuf:"bytes,1,rep,name=databases,proto3" json:"databases,omitempty"`
@@ -31,7 +156,7 @@ type DBListDatabasesResult struct {
 
 func (x *DBListDatabasesResult) Reset() {
 	*x = DBListDatabasesResult{}
-	mi := &file_product_connector_proto_msgTypes[0]
+	mi := &file_product_connector_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -43,7 +168,7 @@ func (x *DBListDatabasesResult) String() string {
 func (*DBListDatabasesResult) ProtoMessage() {}
 
 func (x *DBListDatabasesResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[0]
+	mi := &file_product_connector_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -56,7 +181,7 @@ func (x *DBListDatabasesResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DBListDatabasesResult.ProtoReflect.Descriptor instead.
 func (*DBListDatabasesResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{0}
+	return file_product_connector_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *DBListDatabasesResult) GetDatabases() []string {
@@ -78,7 +203,7 @@ type ConnectorValidateResult struct {
 
 func (x *ConnectorValidateResult) Reset() {
 	*x = ConnectorValidateResult{}
-	mi := &file_product_connector_proto_msgTypes[1]
+	mi := &file_product_connector_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -90,7 +215,7 @@ func (x *ConnectorValidateResult) String() string {
 func (*ConnectorValidateResult) ProtoMessage() {}
 
 func (x *ConnectorValidateResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[1]
+	mi := &file_product_connector_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -103,7 +228,7 @@ func (x *ConnectorValidateResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectorValidateResult.ProtoReflect.Descriptor instead.
 func (*ConnectorValidateResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{1}
+	return file_product_connector_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *ConnectorValidateResult) GetValid() bool {
@@ -111,6 +236,126 @@ func (x *ConnectorValidateResult) GetValid() bool {
 		return *x.Valid
 	}
 	return false
+}
+
+type ConnectorJDBCInspectRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Catalog       string                 `protobuf:"bytes,1,opt,name=catalog,proto3" json:"catalog,omitempty"`
+	Schema        string                 `protobuf:"bytes,2,opt,name=schema,proto3" json:"schema,omitempty"`
+	Table         string                 `protobuf:"bytes,3,opt,name=table,proto3" json:"table,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConnectorJDBCInspectRequest) Reset() {
+	*x = ConnectorJDBCInspectRequest{}
+	mi := &file_product_connector_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConnectorJDBCInspectRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConnectorJDBCInspectRequest) ProtoMessage() {}
+
+func (x *ConnectorJDBCInspectRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_product_connector_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConnectorJDBCInspectRequest.ProtoReflect.Descriptor instead.
+func (*ConnectorJDBCInspectRequest) Descriptor() ([]byte, []int) {
+	return file_product_connector_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *ConnectorJDBCInspectRequest) GetCatalog() string {
+	if x != nil {
+		return x.Catalog
+	}
+	return ""
+}
+
+func (x *ConnectorJDBCInspectRequest) GetSchema() string {
+	if x != nil {
+		return x.Schema
+	}
+	return ""
+}
+
+func (x *ConnectorJDBCInspectRequest) GetTable() string {
+	if x != nil {
+		return x.Table
+	}
+	return ""
+}
+
+type ConnectorJDBCInspection struct {
+	state               protoimpl.MessageState            `protogen:"open.v1"`
+	Tables              []*ConnectorJDBCInspection_Table  `protobuf:"bytes,1,rep,name=tables,proto3" json:"tables,omitempty"`
+	Columns             []*ConnectorJDBCInspection_Column `protobuf:"bytes,2,rep,name=columns,proto3" json:"columns,omitempty"`
+	DatabaseProductName string                            `protobuf:"bytes,3,opt,name=database_product_name,proto3" json:"database_product_name,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *ConnectorJDBCInspection) Reset() {
+	*x = ConnectorJDBCInspection{}
+	mi := &file_product_connector_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConnectorJDBCInspection) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConnectorJDBCInspection) ProtoMessage() {}
+
+func (x *ConnectorJDBCInspection) ProtoReflect() protoreflect.Message {
+	mi := &file_product_connector_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConnectorJDBCInspection.ProtoReflect.Descriptor instead.
+func (*ConnectorJDBCInspection) Descriptor() ([]byte, []int) {
+	return file_product_connector_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *ConnectorJDBCInspection) GetTables() []*ConnectorJDBCInspection_Table {
+	if x != nil {
+		return x.Tables
+	}
+	return nil
+}
+
+func (x *ConnectorJDBCInspection) GetColumns() []*ConnectorJDBCInspection_Column {
+	if x != nil {
+		return x.Columns
+	}
+	return nil
+}
+
+func (x *ConnectorJDBCInspection) GetDatabaseProductName() string {
+	if x != nil {
+		return x.DatabaseProductName
+	}
+	return ""
 }
 
 type RESTSourceField struct {
@@ -127,7 +372,7 @@ type RESTSourceField struct {
 
 func (x *RESTSourceField) Reset() {
 	*x = RESTSourceField{}
-	mi := &file_product_connector_proto_msgTypes[2]
+	mi := &file_product_connector_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -139,7 +384,7 @@ func (x *RESTSourceField) String() string {
 func (*RESTSourceField) ProtoMessage() {}
 
 func (x *RESTSourceField) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[2]
+	mi := &file_product_connector_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -152,7 +397,7 @@ func (x *RESTSourceField) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RESTSourceField.ProtoReflect.Descriptor instead.
 func (*RESTSourceField) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{2}
+	return file_product_connector_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *RESTSourceField) GetName() string {
@@ -208,7 +453,7 @@ type RESTReadResult struct {
 
 func (x *RESTReadResult) Reset() {
 	*x = RESTReadResult{}
-	mi := &file_product_connector_proto_msgTypes[3]
+	mi := &file_product_connector_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -220,7 +465,7 @@ func (x *RESTReadResult) String() string {
 func (*RESTReadResult) ProtoMessage() {}
 
 func (x *RESTReadResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[3]
+	mi := &file_product_connector_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -233,7 +478,7 @@ func (x *RESTReadResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RESTReadResult.ProtoReflect.Descriptor instead.
 func (*RESTReadResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{3}
+	return file_product_connector_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *RESTReadResult) GetStatusCode() int32 {
@@ -266,7 +511,7 @@ type DBListSchemasResult struct {
 
 func (x *DBListSchemasResult) Reset() {
 	*x = DBListSchemasResult{}
-	mi := &file_product_connector_proto_msgTypes[4]
+	mi := &file_product_connector_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -278,7 +523,7 @@ func (x *DBListSchemasResult) String() string {
 func (*DBListSchemasResult) ProtoMessage() {}
 
 func (x *DBListSchemasResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[4]
+	mi := &file_product_connector_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -291,7 +536,7 @@ func (x *DBListSchemasResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DBListSchemasResult.ProtoReflect.Descriptor instead.
 func (*DBListSchemasResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{4}
+	return file_product_connector_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *DBListSchemasResult) GetSchemas() []string {
@@ -310,7 +555,7 @@ type DBListTablesResult struct {
 
 func (x *DBListTablesResult) Reset() {
 	*x = DBListTablesResult{}
-	mi := &file_product_connector_proto_msgTypes[5]
+	mi := &file_product_connector_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -322,7 +567,7 @@ func (x *DBListTablesResult) String() string {
 func (*DBListTablesResult) ProtoMessage() {}
 
 func (x *DBListTablesResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[5]
+	mi := &file_product_connector_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -335,7 +580,7 @@ func (x *DBListTablesResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DBListTablesResult.ProtoReflect.Descriptor instead.
 func (*DBListTablesResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{5}
+	return file_product_connector_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *DBListTablesResult) GetTables() []string {
@@ -359,7 +604,7 @@ type ColumnSchema struct {
 
 func (x *ColumnSchema) Reset() {
 	*x = ColumnSchema{}
-	mi := &file_product_connector_proto_msgTypes[6]
+	mi := &file_product_connector_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -371,7 +616,7 @@ func (x *ColumnSchema) String() string {
 func (*ColumnSchema) ProtoMessage() {}
 
 func (x *ColumnSchema) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[6]
+	mi := &file_product_connector_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -384,7 +629,7 @@ func (x *ColumnSchema) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ColumnSchema.ProtoReflect.Descriptor instead.
 func (*ColumnSchema) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{6}
+	return file_product_connector_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ColumnSchema) GetName() string {
@@ -438,7 +683,7 @@ type DBSourceSchemaResult struct {
 
 func (x *DBSourceSchemaResult) Reset() {
 	*x = DBSourceSchemaResult{}
-	mi := &file_product_connector_proto_msgTypes[7]
+	mi := &file_product_connector_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -450,7 +695,7 @@ func (x *DBSourceSchemaResult) String() string {
 func (*DBSourceSchemaResult) ProtoMessage() {}
 
 func (x *DBSourceSchemaResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[7]
+	mi := &file_product_connector_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -463,7 +708,7 @@ func (x *DBSourceSchemaResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DBSourceSchemaResult.ProtoReflect.Descriptor instead.
 func (*DBSourceSchemaResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{7}
+	return file_product_connector_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *DBSourceSchemaResult) GetColumns() []*ColumnSchema {
@@ -482,7 +727,7 @@ type MODatabaseListResult struct {
 
 func (x *MODatabaseListResult) Reset() {
 	*x = MODatabaseListResult{}
-	mi := &file_product_connector_proto_msgTypes[8]
+	mi := &file_product_connector_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -494,7 +739,7 @@ func (x *MODatabaseListResult) String() string {
 func (*MODatabaseListResult) ProtoMessage() {}
 
 func (x *MODatabaseListResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[8]
+	mi := &file_product_connector_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -507,7 +752,7 @@ func (x *MODatabaseListResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MODatabaseListResult.ProtoReflect.Descriptor instead.
 func (*MODatabaseListResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{8}
+	return file_product_connector_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *MODatabaseListResult) GetDatabases() []string {
@@ -526,7 +771,7 @@ type MODatabaseTableListResult struct {
 
 func (x *MODatabaseTableListResult) Reset() {
 	*x = MODatabaseTableListResult{}
-	mi := &file_product_connector_proto_msgTypes[9]
+	mi := &file_product_connector_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -538,7 +783,7 @@ func (x *MODatabaseTableListResult) String() string {
 func (*MODatabaseTableListResult) ProtoMessage() {}
 
 func (x *MODatabaseTableListResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[9]
+	mi := &file_product_connector_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -551,7 +796,7 @@ func (x *MODatabaseTableListResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MODatabaseTableListResult.ProtoReflect.Descriptor instead.
 func (*MODatabaseTableListResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{9}
+	return file_product_connector_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *MODatabaseTableListResult) GetTables() []string {
@@ -570,7 +815,7 @@ type MOCheckTableNameResult struct {
 
 func (x *MOCheckTableNameResult) Reset() {
 	*x = MOCheckTableNameResult{}
-	mi := &file_product_connector_proto_msgTypes[10]
+	mi := &file_product_connector_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -582,7 +827,7 @@ func (x *MOCheckTableNameResult) String() string {
 func (*MOCheckTableNameResult) ProtoMessage() {}
 
 func (x *MOCheckTableNameResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[10]
+	mi := &file_product_connector_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -595,7 +840,7 @@ func (x *MOCheckTableNameResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MOCheckTableNameResult.ProtoReflect.Descriptor instead.
 func (*MOCheckTableNameResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{10}
+	return file_product_connector_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *MOCheckTableNameResult) GetExists() bool {
@@ -615,7 +860,7 @@ type MOColumnMappingResult struct {
 
 func (x *MOColumnMappingResult) Reset() {
 	*x = MOColumnMappingResult{}
-	mi := &file_product_connector_proto_msgTypes[11]
+	mi := &file_product_connector_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -627,7 +872,7 @@ func (x *MOColumnMappingResult) String() string {
 func (*MOColumnMappingResult) ProtoMessage() {}
 
 func (x *MOColumnMappingResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[11]
+	mi := &file_product_connector_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -640,7 +885,7 @@ func (x *MOColumnMappingResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MOColumnMappingResult.ProtoReflect.Descriptor instead.
 func (*MOColumnMappingResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{11}
+	return file_product_connector_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *MOColumnMappingResult) GetColumnMap() map[string]*structpb.ListValue {
@@ -669,14 +914,13 @@ type Connector struct {
 	RelatedTaskIds []string               `protobuf:"bytes,8,rep,name=related_task_ids,proto3" json:"related_task_ids,omitempty"`
 	UsageType      []int32                `protobuf:"varint,9,rep,packed,name=usage_type,proto3" json:"usage_type,omitempty"`
 	Config         *structpb.Struct       `protobuf:"bytes,10,opt,name=config,proto3" json:"config,omitempty"`
-	AllowedActions []string               `protobuf:"bytes,11,rep,name=allowed_actions,proto3" json:"allowed_actions,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
 
 func (x *Connector) Reset() {
 	*x = Connector{}
-	mi := &file_product_connector_proto_msgTypes[12]
+	mi := &file_product_connector_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -688,7 +932,7 @@ func (x *Connector) String() string {
 func (*Connector) ProtoMessage() {}
 
 func (x *Connector) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[12]
+	mi := &file_product_connector_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -701,7 +945,7 @@ func (x *Connector) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Connector.ProtoReflect.Descriptor instead.
 func (*Connector) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{12}
+	return file_product_connector_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *Connector) GetId() string {
@@ -774,13 +1018,6 @@ func (x *Connector) GetConfig() *structpb.Struct {
 	return nil
 }
 
-func (x *Connector) GetAllowedActions() []string {
-	if x != nil {
-		return x.AllowedActions
-	}
-	return nil
-}
-
 type ConnectorListResult struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Connectors    []*Connector           `protobuf:"bytes,1,rep,name=connectors,proto3" json:"connectors,omitempty"`
@@ -791,7 +1028,7 @@ type ConnectorListResult struct {
 
 func (x *ConnectorListResult) Reset() {
 	*x = ConnectorListResult{}
-	mi := &file_product_connector_proto_msgTypes[13]
+	mi := &file_product_connector_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -803,7 +1040,7 @@ func (x *ConnectorListResult) String() string {
 func (*ConnectorListResult) ProtoMessage() {}
 
 func (x *ConnectorListResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[13]
+	mi := &file_product_connector_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -816,7 +1053,7 @@ func (x *ConnectorListResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectorListResult.ProtoReflect.Descriptor instead.
 func (*ConnectorListResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{13}
+	return file_product_connector_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ConnectorListResult) GetConnectors() []*Connector {
@@ -848,7 +1085,7 @@ type ConnectorFile struct {
 
 func (x *ConnectorFile) Reset() {
 	*x = ConnectorFile{}
-	mi := &file_product_connector_proto_msgTypes[14]
+	mi := &file_product_connector_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -860,7 +1097,7 @@ func (x *ConnectorFile) String() string {
 func (*ConnectorFile) ProtoMessage() {}
 
 func (x *ConnectorFile) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[14]
+	mi := &file_product_connector_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -873,7 +1110,7 @@ func (x *ConnectorFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectorFile.ProtoReflect.Descriptor instead.
 func (*ConnectorFile) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{14}
+	return file_product_connector_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ConnectorFile) GetUri() string {
@@ -936,7 +1173,7 @@ type ConnectorFileListResult struct {
 
 func (x *ConnectorFileListResult) Reset() {
 	*x = ConnectorFileListResult{}
-	mi := &file_product_connector_proto_msgTypes[15]
+	mi := &file_product_connector_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -948,7 +1185,7 @@ func (x *ConnectorFileListResult) String() string {
 func (*ConnectorFileListResult) ProtoMessage() {}
 
 func (x *ConnectorFileListResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[15]
+	mi := &file_product_connector_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -961,7 +1198,7 @@ func (x *ConnectorFileListResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectorFileListResult.ProtoReflect.Descriptor instead.
 func (*ConnectorFileListResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{15}
+	return file_product_connector_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ConnectorFileListResult) GetFiles() []*ConnectorFile {
@@ -996,7 +1233,7 @@ type UploadResult struct {
 
 func (x *UploadResult) Reset() {
 	*x = UploadResult{}
-	mi := &file_product_connector_proto_msgTypes[16]
+	mi := &file_product_connector_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1008,7 +1245,7 @@ func (x *UploadResult) String() string {
 func (*UploadResult) ProtoMessage() {}
 
 func (x *UploadResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[16]
+	mi := &file_product_connector_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1021,7 +1258,7 @@ func (x *UploadResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadResult.ProtoReflect.Descriptor instead.
 func (*UploadResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{16}
+	return file_product_connector_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *UploadResult) GetFileId() string {
@@ -1060,7 +1297,7 @@ type UploadResponse struct {
 
 func (x *UploadResponse) Reset() {
 	*x = UploadResponse{}
-	mi := &file_product_connector_proto_msgTypes[17]
+	mi := &file_product_connector_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1072,7 +1309,7 @@ func (x *UploadResponse) String() string {
 func (*UploadResponse) ProtoMessage() {}
 
 func (x *UploadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[17]
+	mi := &file_product_connector_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1085,7 +1322,7 @@ func (x *UploadResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadResponse.ProtoReflect.Descriptor instead.
 func (*UploadResponse) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{17}
+	return file_product_connector_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *UploadResponse) GetFileId() string {
@@ -1147,7 +1384,7 @@ type LocalUploadResult struct {
 
 func (x *LocalUploadResult) Reset() {
 	*x = LocalUploadResult{}
-	mi := &file_product_connector_proto_msgTypes[18]
+	mi := &file_product_connector_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1159,7 +1396,7 @@ func (x *LocalUploadResult) String() string {
 func (*LocalUploadResult) ProtoMessage() {}
 
 func (x *LocalUploadResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[18]
+	mi := &file_product_connector_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1172,7 +1409,7 @@ func (x *LocalUploadResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LocalUploadResult.ProtoReflect.Descriptor instead.
 func (*LocalUploadResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{18}
+	return file_product_connector_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *LocalUploadResult) GetConnFileIds() []string {
@@ -1190,19 +1427,22 @@ func (x *LocalUploadResult) GetFileIds() []string {
 }
 
 type PreviewRow struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	Number         int32                  `protobuf:"varint,1,opt,name=number,proto3" json:"number,omitempty"`
-	ColumnName     string                 `protobuf:"bytes,2,opt,name=column_name,json=columnName,proto3" json:"column_name,omitempty"`
-	ColumnValues   []string               `protobuf:"bytes,3,rep,name=column_values,json=columnValues,proto3" json:"column_values,omitempty"`
-	CharNumber     string                 `protobuf:"bytes,4,opt,name=char_number,json=charNumber,proto3" json:"char_number,omitempty"`
-	CharColumnName string                 `protobuf:"bytes,5,opt,name=char_column_name,json=charColumnName,proto3" json:"char_column_name,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Number             int32                  `protobuf:"varint,1,opt,name=number,proto3" json:"number,omitempty"`
+	ColumnName         string                 `protobuf:"bytes,2,opt,name=column_name,json=columnName,proto3" json:"column_name,omitempty"`
+	ColumnValues       []string               `protobuf:"bytes,3,rep,name=column_values,json=columnValues,proto3" json:"column_values,omitempty"`
+	CharNumber         string                 `protobuf:"bytes,4,opt,name=char_number,json=charNumber,proto3" json:"char_number,omitempty"`
+	CharColumnName     string                 `protobuf:"bytes,5,opt,name=char_column_name,json=charColumnName,proto3" json:"char_column_name,omitempty"`
+	SuggestedType      string                 `protobuf:"bytes,6,opt,name=suggested_type,json=suggestedType,proto3" json:"suggested_type,omitempty"`
+	SuggestedPrecision []int32                `protobuf:"varint,7,rep,packed,name=suggested_precision,json=suggestedPrecision,proto3" json:"suggested_precision,omitempty"`
+	SuggestionReason   string                 `protobuf:"bytes,8,opt,name=suggestion_reason,json=suggestionReason,proto3" json:"suggestion_reason,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *PreviewRow) Reset() {
 	*x = PreviewRow{}
-	mi := &file_product_connector_proto_msgTypes[19]
+	mi := &file_product_connector_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1214,7 +1454,7 @@ func (x *PreviewRow) String() string {
 func (*PreviewRow) ProtoMessage() {}
 
 func (x *PreviewRow) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[19]
+	mi := &file_product_connector_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1227,7 +1467,7 @@ func (x *PreviewRow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreviewRow.ProtoReflect.Descriptor instead.
 func (*PreviewRow) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{19}
+	return file_product_connector_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *PreviewRow) GetNumber() int32 {
@@ -1265,6 +1505,27 @@ func (x *PreviewRow) GetCharColumnName() string {
 	return ""
 }
 
+func (x *PreviewRow) GetSuggestedType() string {
+	if x != nil {
+		return x.SuggestedType
+	}
+	return ""
+}
+
+func (x *PreviewRow) GetSuggestedPrecision() []int32 {
+	if x != nil {
+		return x.SuggestedPrecision
+	}
+	return nil
+}
+
+func (x *PreviewRow) GetSuggestionReason() string {
+	if x != nil {
+		return x.SuggestionReason
+	}
+	return ""
+}
+
 type PreviewSheet struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -1275,7 +1536,7 @@ type PreviewSheet struct {
 
 func (x *PreviewSheet) Reset() {
 	*x = PreviewSheet{}
-	mi := &file_product_connector_proto_msgTypes[20]
+	mi := &file_product_connector_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1287,7 +1548,7 @@ func (x *PreviewSheet) String() string {
 func (*PreviewSheet) ProtoMessage() {}
 
 func (x *PreviewSheet) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[20]
+	mi := &file_product_connector_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1300,7 +1561,7 @@ func (x *PreviewSheet) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreviewSheet.ProtoReflect.Descriptor instead.
 func (*PreviewSheet) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{20}
+	return file_product_connector_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *PreviewSheet) GetName() string {
@@ -1329,7 +1590,7 @@ type PreviewFileResult struct {
 
 func (x *PreviewFileResult) Reset() {
 	*x = PreviewFileResult{}
-	mi := &file_product_connector_proto_msgTypes[21]
+	mi := &file_product_connector_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1341,7 +1602,7 @@ func (x *PreviewFileResult) String() string {
 func (*PreviewFileResult) ProtoMessage() {}
 
 func (x *PreviewFileResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[21]
+	mi := &file_product_connector_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1354,7 +1615,7 @@ func (x *PreviewFileResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreviewFileResult.ProtoReflect.Descriptor instead.
 func (*PreviewFileResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{21}
+	return file_product_connector_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *PreviewFileResult) GetConnFileId() string {
@@ -1394,7 +1655,7 @@ type FileDownloadResult struct {
 
 func (x *FileDownloadResult) Reset() {
 	*x = FileDownloadResult{}
-	mi := &file_product_connector_proto_msgTypes[22]
+	mi := &file_product_connector_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1406,7 +1667,7 @@ func (x *FileDownloadResult) String() string {
 func (*FileDownloadResult) ProtoMessage() {}
 
 func (x *FileDownloadResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[22]
+	mi := &file_product_connector_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1419,7 +1680,7 @@ func (x *FileDownloadResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FileDownloadResult.ProtoReflect.Descriptor instead.
 func (*FileDownloadResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{22}
+	return file_product_connector_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *FileDownloadResult) GetUrl() string {
@@ -1439,7 +1700,7 @@ type IDNamePath struct {
 
 func (x *IDNamePath) Reset() {
 	*x = IDNamePath{}
-	mi := &file_product_connector_proto_msgTypes[23]
+	mi := &file_product_connector_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1451,7 +1712,7 @@ func (x *IDNamePath) String() string {
 func (*IDNamePath) ProtoMessage() {}
 
 func (x *IDNamePath) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[23]
+	mi := &file_product_connector_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1464,7 +1725,7 @@ func (x *IDNamePath) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IDNamePath.ProtoReflect.Descriptor instead.
 func (*IDNamePath) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{23}
+	return file_product_connector_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *IDNamePath) GetIdList() []string {
@@ -1491,7 +1752,7 @@ type LoadResult struct {
 
 func (x *LoadResult) Reset() {
 	*x = LoadResult{}
-	mi := &file_product_connector_proto_msgTypes[24]
+	mi := &file_product_connector_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1503,7 +1764,7 @@ func (x *LoadResult) String() string {
 func (*LoadResult) ProtoMessage() {}
 
 func (x *LoadResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[24]
+	mi := &file_product_connector_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1516,7 +1777,7 @@ func (x *LoadResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoadResult.ProtoReflect.Descriptor instead.
 func (*LoadResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{24}
+	return file_product_connector_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *LoadResult) GetLines() int64 {
@@ -1546,7 +1807,7 @@ type ImportTaskRowStats struct {
 
 func (x *ImportTaskRowStats) Reset() {
 	*x = ImportTaskRowStats{}
-	mi := &file_product_connector_proto_msgTypes[25]
+	mi := &file_product_connector_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1558,7 +1819,7 @@ func (x *ImportTaskRowStats) String() string {
 func (*ImportTaskRowStats) ProtoMessage() {}
 
 func (x *ImportTaskRowStats) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[25]
+	mi := &file_product_connector_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1571,7 +1832,7 @@ func (x *ImportTaskRowStats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportTaskRowStats.ProtoReflect.Descriptor instead.
 func (*ImportTaskRowStats) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{25}
+	return file_product_connector_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *ImportTaskRowStats) GetReadRows() int64 {
@@ -1662,14 +1923,15 @@ type ImportTask struct {
 	TargetPathState        string              `protobuf:"bytes,44,opt,name=target_path_state,proto3" json:"target_path_state,omitempty"`
 	TargetPathErrorCode    string              `protobuf:"bytes,45,opt,name=target_path_error_code,proto3" json:"target_path_error_code,omitempty"`
 	TargetPathErrorSummary string              `protobuf:"bytes,46,opt,name=target_path_error_summary,proto3" json:"target_path_error_summary,omitempty"`
-	AllowedActions         []string            `protobuf:"bytes,47,rep,name=allowed_actions,proto3" json:"allowed_actions,omitempty"`
+	ConnectorEditVersion   string              `protobuf:"bytes,48,opt,name=connector_edit_version,proto3" json:"connector_edit_version,omitempty"`
+	ConnectorEditPending   bool                `protobuf:"varint,49,opt,name=connector_edit_pending,proto3" json:"connector_edit_pending,omitempty"`
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
 }
 
 func (x *ImportTask) Reset() {
 	*x = ImportTask{}
-	mi := &file_product_connector_proto_msgTypes[26]
+	mi := &file_product_connector_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1681,7 +1943,7 @@ func (x *ImportTask) String() string {
 func (*ImportTask) ProtoMessage() {}
 
 func (x *ImportTask) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[26]
+	mi := &file_product_connector_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1694,7 +1956,7 @@ func (x *ImportTask) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportTask.ProtoReflect.Descriptor instead.
 func (*ImportTask) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{26}
+	return file_product_connector_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ImportTask) GetId() string {
@@ -2019,11 +2281,18 @@ func (x *ImportTask) GetTargetPathErrorSummary() string {
 	return ""
 }
 
-func (x *ImportTask) GetAllowedActions() []string {
+func (x *ImportTask) GetConnectorEditVersion() string {
 	if x != nil {
-		return x.AllowedActions
+		return x.ConnectorEditVersion
 	}
-	return nil
+	return ""
+}
+
+func (x *ImportTask) GetConnectorEditPending() bool {
+	if x != nil {
+		return x.ConnectorEditPending
+	}
+	return false
 }
 
 // Workspace counts after data_task.read filtering, without task enrichment.
@@ -2039,7 +2308,7 @@ type ImportTaskStats struct {
 
 func (x *ImportTaskStats) Reset() {
 	*x = ImportTaskStats{}
-	mi := &file_product_connector_proto_msgTypes[27]
+	mi := &file_product_connector_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2051,7 +2320,7 @@ func (x *ImportTaskStats) String() string {
 func (*ImportTaskStats) ProtoMessage() {}
 
 func (x *ImportTaskStats) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[27]
+	mi := &file_product_connector_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2064,7 +2333,7 @@ func (x *ImportTaskStats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportTaskStats.ProtoReflect.Descriptor instead.
 func (*ImportTaskStats) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{27}
+	return file_product_connector_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *ImportTaskStats) GetTotal() int64 {
@@ -2105,7 +2374,7 @@ type ImportTaskListResult struct {
 
 func (x *ImportTaskListResult) Reset() {
 	*x = ImportTaskListResult{}
-	mi := &file_product_connector_proto_msgTypes[28]
+	mi := &file_product_connector_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2117,7 +2386,7 @@ func (x *ImportTaskListResult) String() string {
 func (*ImportTaskListResult) ProtoMessage() {}
 
 func (x *ImportTaskListResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[28]
+	mi := &file_product_connector_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2130,7 +2399,7 @@ func (x *ImportTaskListResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportTaskListResult.ProtoReflect.Descriptor instead.
 func (*ImportTaskListResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{28}
+	return file_product_connector_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *ImportTaskListResult) GetTasks() []*ImportTask {
@@ -2156,7 +2425,7 @@ type ImportTaskCreateResult struct {
 
 func (x *ImportTaskCreateResult) Reset() {
 	*x = ImportTaskCreateResult{}
-	mi := &file_product_connector_proto_msgTypes[29]
+	mi := &file_product_connector_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2168,7 +2437,7 @@ func (x *ImportTaskCreateResult) String() string {
 func (*ImportTaskCreateResult) ProtoMessage() {}
 
 func (x *ImportTaskCreateResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[29]
+	mi := &file_product_connector_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2181,7 +2450,7 @@ func (x *ImportTaskCreateResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportTaskCreateResult.ProtoReflect.Descriptor instead.
 func (*ImportTaskCreateResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{29}
+	return file_product_connector_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *ImportTaskCreateResult) GetTaskId() string {
@@ -2200,7 +2469,7 @@ type ImportTaskInfoResult struct {
 
 func (x *ImportTaskInfoResult) Reset() {
 	*x = ImportTaskInfoResult{}
-	mi := &file_product_connector_proto_msgTypes[30]
+	mi := &file_product_connector_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2212,7 +2481,7 @@ func (x *ImportTaskInfoResult) String() string {
 func (*ImportTaskInfoResult) ProtoMessage() {}
 
 func (x *ImportTaskInfoResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[30]
+	mi := &file_product_connector_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2225,7 +2494,7 @@ func (x *ImportTaskInfoResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportTaskInfoResult.ProtoReflect.Descriptor instead.
 func (*ImportTaskInfoResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{30}
+	return file_product_connector_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ImportTaskInfoResult) GetTask() *ImportTask {
@@ -2255,7 +2524,7 @@ type ImportTaskFile struct {
 
 func (x *ImportTaskFile) Reset() {
 	*x = ImportTaskFile{}
-	mi := &file_product_connector_proto_msgTypes[31]
+	mi := &file_product_connector_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2267,7 +2536,7 @@ func (x *ImportTaskFile) String() string {
 func (*ImportTaskFile) ProtoMessage() {}
 
 func (x *ImportTaskFile) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[31]
+	mi := &file_product_connector_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2280,7 +2549,7 @@ func (x *ImportTaskFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportTaskFile.ProtoReflect.Descriptor instead.
 func (*ImportTaskFile) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{31}
+	return file_product_connector_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *ImportTaskFile) GetId() string {
@@ -2380,7 +2649,7 @@ type ImportTaskFileListResult struct {
 
 func (x *ImportTaskFileListResult) Reset() {
 	*x = ImportTaskFileListResult{}
-	mi := &file_product_connector_proto_msgTypes[32]
+	mi := &file_product_connector_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2392,7 +2661,7 @@ func (x *ImportTaskFileListResult) String() string {
 func (*ImportTaskFileListResult) ProtoMessage() {}
 
 func (x *ImportTaskFileListResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[32]
+	mi := &file_product_connector_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2405,7 +2674,7 @@ func (x *ImportTaskFileListResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportTaskFileListResult.ProtoReflect.Descriptor instead.
 func (*ImportTaskFileListResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{32}
+	return file_product_connector_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ImportTaskFileListResult) GetFiles() []*ImportTaskFile {
@@ -2444,34 +2713,37 @@ func (x *ImportTaskFileListResult) GetTotalFailed() int64 {
 }
 
 type ImportTaskRun struct {
-	state               protoimpl.MessageState `protogen:"open.v1"`
-	Id                  string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	ImportTaskId        string                 `protobuf:"bytes,2,opt,name=import_task_id,proto3" json:"import_task_id,omitempty"`
-	WorkflowAppId       string                 `protobuf:"bytes,3,opt,name=workflow_app_id,proto3" json:"workflow_app_id,omitempty"`
-	WorkflowExecutionId string                 `protobuf:"bytes,4,opt,name=workflow_execution_id,proto3" json:"workflow_execution_id,omitempty"`
-	Status              int32                  `protobuf:"varint,5,opt,name=status,proto3" json:"status,omitempty"`
-	ErrorMessage        string                 `protobuf:"bytes,6,opt,name=error_message,proto3" json:"error_message,omitempty"`
-	RowCount            int64                  `protobuf:"varint,7,opt,name=row_count,proto3" json:"row_count,omitempty"`
-	FileCount           int64                  `protobuf:"varint,8,opt,name=file_count,proto3" json:"file_count,omitempty"`
-	StartedAt           string                 `protobuf:"bytes,9,opt,name=started_at,proto3" json:"started_at,omitempty"`
-	EndedAt             string                 `protobuf:"bytes,10,opt,name=ended_at,proto3" json:"ended_at,omitempty"`
-	CreatedAt           string                 `protobuf:"bytes,11,opt,name=created_at,proto3" json:"created_at,omitempty"`
-	CurrentPhase        string                 `protobuf:"bytes,12,opt,name=current_phase,proto3" json:"current_phase,omitempty"`
-	RuntimeJobId        string                 `protobuf:"bytes,13,opt,name=runtime_job_id,proto3" json:"runtime_job_id,omitempty"`
-	RuntimeJobState     string                 `protobuf:"bytes,14,opt,name=runtime_job_state,proto3" json:"runtime_job_state,omitempty"`
-	ManifestRows        int64                  `protobuf:"varint,15,opt,name=manifest_rows,proto3" json:"manifest_rows,omitempty"`
-	StagingRows         int64                  `protobuf:"varint,16,opt,name=staging_rows,proto3" json:"staging_rows,omitempty"`
-	CompressedBytes     int64                  `protobuf:"varint,17,opt,name=compressed_bytes,proto3" json:"compressed_bytes,omitempty"`
-	ManifestUri         string                 `protobuf:"bytes,18,opt,name=manifest_uri,proto3" json:"manifest_uri,omitempty"`
-	ManifestDigest      string                 `protobuf:"bytes,19,opt,name=manifest_digest,proto3" json:"manifest_digest,omitempty"`
-	CheckpointJson      string                 `protobuf:"bytes,20,opt,name=checkpoint_json,proto3" json:"checkpoint_json,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	state                   protoimpl.MessageState `protogen:"open.v1"`
+	Id                      string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	ImportTaskId            string                 `protobuf:"bytes,2,opt,name=import_task_id,proto3" json:"import_task_id,omitempty"`
+	WorkflowAppId           string                 `protobuf:"bytes,3,opt,name=workflow_app_id,proto3" json:"workflow_app_id,omitempty"`
+	WorkflowExecutionId     string                 `protobuf:"bytes,4,opt,name=workflow_execution_id,proto3" json:"workflow_execution_id,omitempty"`
+	Status                  int32                  `protobuf:"varint,5,opt,name=status,proto3" json:"status,omitempty"`
+	ErrorMessage            string                 `protobuf:"bytes,6,opt,name=error_message,proto3" json:"error_message,omitempty"`
+	RowCount                int64                  `protobuf:"varint,7,opt,name=row_count,proto3" json:"row_count,omitempty"`
+	FileCount               int64                  `protobuf:"varint,8,opt,name=file_count,proto3" json:"file_count,omitempty"`
+	StartedAt               string                 `protobuf:"bytes,9,opt,name=started_at,proto3" json:"started_at,omitempty"`
+	EndedAt                 string                 `protobuf:"bytes,10,opt,name=ended_at,proto3" json:"ended_at,omitempty"`
+	CreatedAt               string                 `protobuf:"bytes,11,opt,name=created_at,proto3" json:"created_at,omitempty"`
+	CurrentPhase            string                 `protobuf:"bytes,12,opt,name=current_phase,proto3" json:"current_phase,omitempty"`
+	RuntimeJobId            string                 `protobuf:"bytes,13,opt,name=runtime_job_id,proto3" json:"runtime_job_id,omitempty"`
+	RuntimeJobState         string                 `protobuf:"bytes,14,opt,name=runtime_job_state,proto3" json:"runtime_job_state,omitempty"`
+	ManifestRows            int64                  `protobuf:"varint,15,opt,name=manifest_rows,proto3" json:"manifest_rows,omitempty"`
+	StagingRows             int64                  `protobuf:"varint,16,opt,name=staging_rows,proto3" json:"staging_rows,omitempty"`
+	CompressedBytes         int64                  `protobuf:"varint,17,opt,name=compressed_bytes,proto3" json:"compressed_bytes,omitempty"`
+	ManifestUri             string                 `protobuf:"bytes,18,opt,name=manifest_uri,proto3" json:"manifest_uri,omitempty"`
+	ManifestDigest          string                 `protobuf:"bytes,19,opt,name=manifest_digest,proto3" json:"manifest_digest,omitempty"`
+	CheckpointJson          string                 `protobuf:"bytes,20,opt,name=checkpoint_json,proto3" json:"checkpoint_json,omitempty"`
+	FileLoadDetailAvailable bool                   `protobuf:"varint,21,opt,name=file_load_detail_available,proto3" json:"file_load_detail_available,omitempty"`
+	PublishedRows           *int64                 `protobuf:"varint,22,opt,name=published_rows,proto3,oneof" json:"published_rows,omitempty"`
+	FileLoadStatus          *string                `protobuf:"bytes,23,opt,name=file_load_status,proto3,oneof" json:"file_load_status,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *ImportTaskRun) Reset() {
 	*x = ImportTaskRun{}
-	mi := &file_product_connector_proto_msgTypes[33]
+	mi := &file_product_connector_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2483,7 +2755,7 @@ func (x *ImportTaskRun) String() string {
 func (*ImportTaskRun) ProtoMessage() {}
 
 func (x *ImportTaskRun) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[33]
+	mi := &file_product_connector_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2496,7 +2768,7 @@ func (x *ImportTaskRun) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportTaskRun.ProtoReflect.Descriptor instead.
 func (*ImportTaskRun) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{33}
+	return file_product_connector_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *ImportTaskRun) GetId() string {
@@ -2639,17 +2911,476 @@ func (x *ImportTaskRun) GetCheckpointJson() string {
 	return ""
 }
 
-type ImportTaskRunListResult struct {
+func (x *ImportTaskRun) GetFileLoadDetailAvailable() bool {
+	if x != nil {
+		return x.FileLoadDetailAvailable
+	}
+	return false
+}
+
+func (x *ImportTaskRun) GetPublishedRows() int64 {
+	if x != nil && x.PublishedRows != nil {
+		return *x.PublishedRows
+	}
+	return 0
+}
+
+func (x *ImportTaskRun) GetFileLoadStatus() string {
+	if x != nil && x.FileLoadStatus != nil {
+		return *x.FileLoadStatus
+	}
+	return ""
+}
+
+// Progress for one batch of a staged Flink connector import.
+type ConnectorImportFileStage struct {
+	state                protoimpl.MessageState `protogen:"open.v1"`
+	Status               string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
+	Files                *int64                 `protobuf:"varint,2,opt,name=files,proto3,oneof" json:"files,omitempty"`
+	Rows                 *int64                 `protobuf:"varint,3,opt,name=rows,proto3,oneof" json:"rows,omitempty"`
+	Bytes                *int64                 `protobuf:"varint,4,opt,name=bytes,proto3,oneof" json:"bytes,omitempty"`
+	SourceRows           *int64                 `protobuf:"varint,5,opt,name=source_rows,proto3,oneof" json:"source_rows,omitempty"`
+	TotalFiles           *int64                 `protobuf:"varint,6,opt,name=total_files,proto3,oneof" json:"total_files,omitempty"`
+	TotalRows            *int64                 `protobuf:"varint,7,opt,name=total_rows,proto3,oneof" json:"total_rows,omitempty"`
+	CurrentFileId        string                 `protobuf:"bytes,8,opt,name=current_file_id,proto3" json:"current_file_id,omitempty"`
+	CurrentFileNumber    *int64                 `protobuf:"varint,9,opt,name=current_file_number,proto3,oneof" json:"current_file_number,omitempty"`
+	CurrentFileStartedAt string                 `protobuf:"bytes,10,opt,name=current_file_started_at,proto3" json:"current_file_started_at,omitempty"`
+	ObservedAt           string                 `protobuf:"bytes,11,opt,name=observed_at,proto3" json:"observed_at,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *ConnectorImportFileStage) Reset() {
+	*x = ConnectorImportFileStage{}
+	mi := &file_product_connector_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConnectorImportFileStage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConnectorImportFileStage) ProtoMessage() {}
+
+func (x *ConnectorImportFileStage) ProtoReflect() protoreflect.Message {
+	mi := &file_product_connector_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConnectorImportFileStage.ProtoReflect.Descriptor instead.
+func (*ConnectorImportFileStage) Descriptor() ([]byte, []int) {
+	return file_product_connector_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *ConnectorImportFileStage) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *ConnectorImportFileStage) GetFiles() int64 {
+	if x != nil && x.Files != nil {
+		return *x.Files
+	}
+	return 0
+}
+
+func (x *ConnectorImportFileStage) GetRows() int64 {
+	if x != nil && x.Rows != nil {
+		return *x.Rows
+	}
+	return 0
+}
+
+func (x *ConnectorImportFileStage) GetBytes() int64 {
+	if x != nil && x.Bytes != nil {
+		return *x.Bytes
+	}
+	return 0
+}
+
+func (x *ConnectorImportFileStage) GetSourceRows() int64 {
+	if x != nil && x.SourceRows != nil {
+		return *x.SourceRows
+	}
+	return 0
+}
+
+func (x *ConnectorImportFileStage) GetTotalFiles() int64 {
+	if x != nil && x.TotalFiles != nil {
+		return *x.TotalFiles
+	}
+	return 0
+}
+
+func (x *ConnectorImportFileStage) GetTotalRows() int64 {
+	if x != nil && x.TotalRows != nil {
+		return *x.TotalRows
+	}
+	return 0
+}
+
+func (x *ConnectorImportFileStage) GetCurrentFileId() string {
+	if x != nil {
+		return x.CurrentFileId
+	}
+	return ""
+}
+
+func (x *ConnectorImportFileStage) GetCurrentFileNumber() int64 {
+	if x != nil && x.CurrentFileNumber != nil {
+		return *x.CurrentFileNumber
+	}
+	return 0
+}
+
+func (x *ConnectorImportFileStage) GetCurrentFileStartedAt() string {
+	if x != nil {
+		return x.CurrentFileStartedAt
+	}
+	return ""
+}
+
+func (x *ConnectorImportFileStage) GetObservedAt() string {
+	if x != nil {
+		return x.ObservedAt
+	}
+	return ""
+}
+
+type ConnectorImportFileError struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Runs          []*ImportTaskRun       `protobuf:"bytes,1,rep,name=runs,proto3" json:"runs,omitempty"`
-	Total         int64                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	Phase         string                 `protobuf:"bytes,3,opt,name=phase,proto3" json:"phase,omitempty"`
+	RequestId     string                 `protobuf:"bytes,4,opt,name=request_id,proto3" json:"request_id,omitempty"`
+	Operation     string                 `protobuf:"bytes,5,opt,name=operation,proto3" json:"operation,omitempty"`
+	FileId        string                 `protobuf:"bytes,6,opt,name=file_id,proto3" json:"file_id,omitempty"`
+	SqlState      string                 `protobuf:"bytes,7,opt,name=sql_state,proto3" json:"sql_state,omitempty"`
+	DriverCode    string                 `protobuf:"bytes,8,opt,name=driver_code,proto3" json:"driver_code,omitempty"`
+	FileOrdinal   int64                  `protobuf:"varint,9,opt,name=file_ordinal,proto3" json:"file_ordinal,omitempty"`
+	HttpStatus    int32                  `protobuf:"varint,10,opt,name=http_status,proto3" json:"http_status,omitempty"`
+	WriterSubtask *int64                 `protobuf:"varint,11,opt,name=writer_subtask,proto3,oneof" json:"writer_subtask,omitempty"`
+	FileSequence  *int64                 `protobuf:"varint,12,opt,name=file_sequence,proto3,oneof" json:"file_sequence,omitempty"`
+	ObservedAt    string                 `protobuf:"bytes,13,opt,name=observed_at,proto3" json:"observed_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
+func (x *ConnectorImportFileError) Reset() {
+	*x = ConnectorImportFileError{}
+	mi := &file_product_connector_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConnectorImportFileError) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConnectorImportFileError) ProtoMessage() {}
+
+func (x *ConnectorImportFileError) ProtoReflect() protoreflect.Message {
+	mi := &file_product_connector_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConnectorImportFileError.ProtoReflect.Descriptor instead.
+func (*ConnectorImportFileError) Descriptor() ([]byte, []int) {
+	return file_product_connector_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *ConnectorImportFileError) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *ConnectorImportFileError) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *ConnectorImportFileError) GetPhase() string {
+	if x != nil {
+		return x.Phase
+	}
+	return ""
+}
+
+func (x *ConnectorImportFileError) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *ConnectorImportFileError) GetOperation() string {
+	if x != nil {
+		return x.Operation
+	}
+	return ""
+}
+
+func (x *ConnectorImportFileError) GetFileId() string {
+	if x != nil {
+		return x.FileId
+	}
+	return ""
+}
+
+func (x *ConnectorImportFileError) GetSqlState() string {
+	if x != nil {
+		return x.SqlState
+	}
+	return ""
+}
+
+func (x *ConnectorImportFileError) GetDriverCode() string {
+	if x != nil {
+		return x.DriverCode
+	}
+	return ""
+}
+
+func (x *ConnectorImportFileError) GetFileOrdinal() int64 {
+	if x != nil {
+		return x.FileOrdinal
+	}
+	return 0
+}
+
+func (x *ConnectorImportFileError) GetHttpStatus() int32 {
+	if x != nil {
+		return x.HttpStatus
+	}
+	return 0
+}
+
+func (x *ConnectorImportFileError) GetWriterSubtask() int64 {
+	if x != nil && x.WriterSubtask != nil {
+		return *x.WriterSubtask
+	}
+	return 0
+}
+
+func (x *ConnectorImportFileError) GetFileSequence() int64 {
+	if x != nil && x.FileSequence != nil {
+		return *x.FileSequence
+	}
+	return 0
+}
+
+func (x *ConnectorImportFileError) GetObservedAt() string {
+	if x != nil {
+		return x.ObservedAt
+	}
+	return ""
+}
+
+type ConnectorImportRunDetail struct {
+	state         protoimpl.MessageState    `protogen:"open.v1"`
+	TaskId        string                    `protobuf:"bytes,1,opt,name=task_id,proto3" json:"task_id,omitempty"`
+	RunId         string                    `protobuf:"bytes,2,opt,name=run_id,proto3" json:"run_id,omitempty"`
+	ExecutionId   string                    `protobuf:"bytes,3,opt,name=execution_id,proto3" json:"execution_id,omitempty"`
+	Attempt       int64                     `protobuf:"varint,4,opt,name=attempt,proto3" json:"attempt,omitempty"`
+	BatchId       string                    `protobuf:"bytes,5,opt,name=batch_id,proto3" json:"batch_id,omitempty"`
+	BatchIds      []string                  `protobuf:"bytes,6,rep,name=batch_ids,proto3" json:"batch_ids,omitempty"`
+	Status        string                    `protobuf:"bytes,7,opt,name=status,proto3" json:"status,omitempty"`
+	CurrentPhase  string                    `protobuf:"bytes,8,opt,name=current_phase,proto3" json:"current_phase,omitempty"`
+	Source        string                    `protobuf:"bytes,9,opt,name=source,proto3" json:"source,omitempty"`
+	Target        string                    `protobuf:"bytes,10,opt,name=target,proto3" json:"target,omitempty"`
+	FileStage     *ConnectorImportFileStage `protobuf:"bytes,11,opt,name=file_stage,proto3" json:"file_stage,omitempty"`
+	LoadStage     *ConnectorImportFileStage `protobuf:"bytes,12,opt,name=load_stage,proto3" json:"load_stage,omitempty"`
+	PublishStatus string                    `protobuf:"bytes,13,opt,name=publish_status,proto3" json:"publish_status,omitempty"`
+	PublishedRows *int64                    `protobuf:"varint,14,opt,name=published_rows,proto3,oneof" json:"published_rows,omitempty"`
+	Error         *ConnectorImportFileError `protobuf:"bytes,15,opt,name=error,proto3" json:"error,omitempty"`
+	CleanupError  *ConnectorImportFileError `protobuf:"bytes,16,opt,name=cleanup_error,proto3" json:"cleanup_error,omitempty"`
+	Attempts      []int64                   `protobuf:"varint,17,rep,packed,name=attempts,proto3" json:"attempts,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConnectorImportRunDetail) Reset() {
+	*x = ConnectorImportRunDetail{}
+	mi := &file_product_connector_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConnectorImportRunDetail) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConnectorImportRunDetail) ProtoMessage() {}
+
+func (x *ConnectorImportRunDetail) ProtoReflect() protoreflect.Message {
+	mi := &file_product_connector_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConnectorImportRunDetail.ProtoReflect.Descriptor instead.
+func (*ConnectorImportRunDetail) Descriptor() ([]byte, []int) {
+	return file_product_connector_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *ConnectorImportRunDetail) GetTaskId() string {
+	if x != nil {
+		return x.TaskId
+	}
+	return ""
+}
+
+func (x *ConnectorImportRunDetail) GetRunId() string {
+	if x != nil {
+		return x.RunId
+	}
+	return ""
+}
+
+func (x *ConnectorImportRunDetail) GetExecutionId() string {
+	if x != nil {
+		return x.ExecutionId
+	}
+	return ""
+}
+
+func (x *ConnectorImportRunDetail) GetAttempt() int64 {
+	if x != nil {
+		return x.Attempt
+	}
+	return 0
+}
+
+func (x *ConnectorImportRunDetail) GetBatchId() string {
+	if x != nil {
+		return x.BatchId
+	}
+	return ""
+}
+
+func (x *ConnectorImportRunDetail) GetBatchIds() []string {
+	if x != nil {
+		return x.BatchIds
+	}
+	return nil
+}
+
+func (x *ConnectorImportRunDetail) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *ConnectorImportRunDetail) GetCurrentPhase() string {
+	if x != nil {
+		return x.CurrentPhase
+	}
+	return ""
+}
+
+func (x *ConnectorImportRunDetail) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
+}
+
+func (x *ConnectorImportRunDetail) GetTarget() string {
+	if x != nil {
+		return x.Target
+	}
+	return ""
+}
+
+func (x *ConnectorImportRunDetail) GetFileStage() *ConnectorImportFileStage {
+	if x != nil {
+		return x.FileStage
+	}
+	return nil
+}
+
+func (x *ConnectorImportRunDetail) GetLoadStage() *ConnectorImportFileStage {
+	if x != nil {
+		return x.LoadStage
+	}
+	return nil
+}
+
+func (x *ConnectorImportRunDetail) GetPublishStatus() string {
+	if x != nil {
+		return x.PublishStatus
+	}
+	return ""
+}
+
+func (x *ConnectorImportRunDetail) GetPublishedRows() int64 {
+	if x != nil && x.PublishedRows != nil {
+		return *x.PublishedRows
+	}
+	return 0
+}
+
+func (x *ConnectorImportRunDetail) GetError() *ConnectorImportFileError {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *ConnectorImportRunDetail) GetCleanupError() *ConnectorImportFileError {
+	if x != nil {
+		return x.CleanupError
+	}
+	return nil
+}
+
+func (x *ConnectorImportRunDetail) GetAttempts() []int64 {
+	if x != nil {
+		return x.Attempts
+	}
+	return nil
+}
+
+type ImportTaskRunListResult struct {
+	state          protoimpl.MessageState    `protogen:"open.v1"`
+	Runs           []*ImportTaskRun          `protobuf:"bytes,1,rep,name=runs,proto3" json:"runs,omitempty"`
+	Total          int64                     `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	FileLoadDetail *ConnectorImportRunDetail `protobuf:"bytes,3,opt,name=file_load_detail,proto3" json:"file_load_detail,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
 func (x *ImportTaskRunListResult) Reset() {
 	*x = ImportTaskRunListResult{}
-	mi := &file_product_connector_proto_msgTypes[34]
+	mi := &file_product_connector_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2661,7 +3392,7 @@ func (x *ImportTaskRunListResult) String() string {
 func (*ImportTaskRunListResult) ProtoMessage() {}
 
 func (x *ImportTaskRunListResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[34]
+	mi := &file_product_connector_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2674,7 +3405,7 @@ func (x *ImportTaskRunListResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportTaskRunListResult.ProtoReflect.Descriptor instead.
 func (*ImportTaskRunListResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{34}
+	return file_product_connector_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *ImportTaskRunListResult) GetRuns() []*ImportTaskRun {
@@ -2691,16 +3422,22 @@ func (x *ImportTaskRunListResult) GetTotal() int64 {
 	return 0
 }
 
+func (x *ImportTaskRunListResult) GetFileLoadDetail() *ConnectorImportRunDetail {
+	if x != nil {
+		return x.FileLoadDetail
+	}
+	return nil
+}
+
 // Wire SoT: moi-backend dataconn.ExportTaskItem (create + list row).
 // Create/list responses do not include creator/config/file_stats.
 type ExportTask struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	AllowedActions []string               `protobuf:"bytes,11,rep,name=allowed_actions,proto3" json:"allowed_actions,omitempty"`
-	Id             string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name           string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	ConnectorName  string                 `protobuf:"bytes,3,opt,name=connector_name,proto3" json:"connector_name,omitempty"`
-	Type           int32                  `protobuf:"varint,4,opt,name=type,proto3" json:"type,omitempty"`
-	Status         int32                  `protobuf:"varint,5,opt,name=status,proto3" json:"status,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	ConnectorName string                 `protobuf:"bytes,3,opt,name=connector_name,proto3" json:"connector_name,omitempty"`
+	Type          int32                  `protobuf:"varint,4,opt,name=type,proto3" json:"type,omitempty"`
+	Status        int32                  `protobuf:"varint,5,opt,name=status,proto3" json:"status,omitempty"`
 	// Backend returns export_source as JSON [][]string (array of path arrays).
 	// Model as nested ListValue so protojson accepts [["a","b"],["c"]].
 	ExportSource  *structpb.ListValue `protobuf:"bytes,6,opt,name=export_source,proto3" json:"export_source,omitempty"`
@@ -2714,7 +3451,7 @@ type ExportTask struct {
 
 func (x *ExportTask) Reset() {
 	*x = ExportTask{}
-	mi := &file_product_connector_proto_msgTypes[35]
+	mi := &file_product_connector_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2726,7 +3463,7 @@ func (x *ExportTask) String() string {
 func (*ExportTask) ProtoMessage() {}
 
 func (x *ExportTask) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[35]
+	mi := &file_product_connector_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2739,14 +3476,7 @@ func (x *ExportTask) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportTask.ProtoReflect.Descriptor instead.
 func (*ExportTask) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{35}
-}
-
-func (x *ExportTask) GetAllowedActions() []string {
-	if x != nil {
-		return x.AllowedActions
-	}
-	return nil
+	return file_product_connector_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *ExportTask) GetId() string {
@@ -2830,7 +3560,7 @@ type ExportTaskTerminalEvent struct {
 
 func (x *ExportTaskTerminalEvent) Reset() {
 	*x = ExportTaskTerminalEvent{}
-	mi := &file_product_connector_proto_msgTypes[36]
+	mi := &file_product_connector_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2842,7 +3572,7 @@ func (x *ExportTaskTerminalEvent) String() string {
 func (*ExportTaskTerminalEvent) ProtoMessage() {}
 
 func (x *ExportTaskTerminalEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[36]
+	mi := &file_product_connector_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2855,7 +3585,7 @@ func (x *ExportTaskTerminalEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportTaskTerminalEvent.ProtoReflect.Descriptor instead.
 func (*ExportTaskTerminalEvent) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{36}
+	return file_product_connector_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *ExportTaskTerminalEvent) GetEventType() string {
@@ -2882,28 +3612,27 @@ func (x *ExportTaskTerminalEvent) GetEndedAt() string {
 // Wire SoT: moi-backend dataconn.ExportTaskInfo (task/info detail).
 // Info response has creator/config/file_stats and no export_source.
 type ExportTaskInfo struct {
-	state          protoimpl.MessageState   `protogen:"open.v1"`
-	AllowedActions []string                 `protobuf:"bytes,13,rep,name=allowed_actions,proto3" json:"allowed_actions,omitempty"`
-	Id             string                   `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name           string                   `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Creator        string                   `protobuf:"bytes,3,opt,name=creator,proto3" json:"creator,omitempty"`
-	ConnectorName  string                   `protobuf:"bytes,4,opt,name=connector_name,proto3" json:"connector_name,omitempty"`
-	Type           int32                    `protobuf:"varint,5,opt,name=type,proto3" json:"type,omitempty"`
-	Status         int32                    `protobuf:"varint,6,opt,name=status,proto3" json:"status,omitempty"`
-	Config         *structpb.Struct         `protobuf:"bytes,7,opt,name=config,proto3" json:"config,omitempty"`
-	CreateTime     string                   `protobuf:"bytes,8,opt,name=create_time,proto3" json:"create_time,omitempty"`
-	EndTime        string                   `protobuf:"bytes,9,opt,name=end_time,proto3" json:"end_time,omitempty"`
-	FileStats      *ExportTaskFileStats     `protobuf:"bytes,10,opt,name=file_stats,proto3" json:"file_stats,omitempty"`
-	FileSuccess    int64                    `protobuf:"varint,11,opt,name=file_success,json=fileSuccess,proto3" json:"file_success,omitempty"`
-	FileFail       int64                    `protobuf:"varint,12,opt,name=file_fail,json=fileFail,proto3" json:"file_fail,omitempty"`
-	TerminalEvent  *ExportTaskTerminalEvent `protobuf:"bytes,14,opt,name=terminal_event,proto3" json:"terminal_event,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	state         protoimpl.MessageState   `protogen:"open.v1"`
+	Id            string                   `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                   `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Creator       string                   `protobuf:"bytes,3,opt,name=creator,proto3" json:"creator,omitempty"`
+	ConnectorName string                   `protobuf:"bytes,4,opt,name=connector_name,proto3" json:"connector_name,omitempty"`
+	Type          int32                    `protobuf:"varint,5,opt,name=type,proto3" json:"type,omitempty"`
+	Status        int32                    `protobuf:"varint,6,opt,name=status,proto3" json:"status,omitempty"`
+	Config        *structpb.Struct         `protobuf:"bytes,7,opt,name=config,proto3" json:"config,omitempty"`
+	CreateTime    string                   `protobuf:"bytes,8,opt,name=create_time,proto3" json:"create_time,omitempty"`
+	EndTime       string                   `protobuf:"bytes,9,opt,name=end_time,proto3" json:"end_time,omitempty"`
+	FileStats     *ExportTaskFileStats     `protobuf:"bytes,10,opt,name=file_stats,proto3" json:"file_stats,omitempty"`
+	FileSuccess   int64                    `protobuf:"varint,11,opt,name=file_success,json=fileSuccess,proto3" json:"file_success,omitempty"`
+	FileFail      int64                    `protobuf:"varint,12,opt,name=file_fail,json=fileFail,proto3" json:"file_fail,omitempty"`
+	TerminalEvent *ExportTaskTerminalEvent `protobuf:"bytes,14,opt,name=terminal_event,proto3" json:"terminal_event,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ExportTaskInfo) Reset() {
 	*x = ExportTaskInfo{}
-	mi := &file_product_connector_proto_msgTypes[37]
+	mi := &file_product_connector_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2915,7 +3644,7 @@ func (x *ExportTaskInfo) String() string {
 func (*ExportTaskInfo) ProtoMessage() {}
 
 func (x *ExportTaskInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[37]
+	mi := &file_product_connector_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2928,14 +3657,7 @@ func (x *ExportTaskInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportTaskInfo.ProtoReflect.Descriptor instead.
 func (*ExportTaskInfo) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{37}
-}
-
-func (x *ExportTaskInfo) GetAllowedActions() []string {
-	if x != nil {
-		return x.AllowedActions
-	}
-	return nil
+	return file_product_connector_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *ExportTaskInfo) GetId() string {
@@ -3041,7 +3763,7 @@ type ExportTaskStats struct {
 
 func (x *ExportTaskStats) Reset() {
 	*x = ExportTaskStats{}
-	mi := &file_product_connector_proto_msgTypes[38]
+	mi := &file_product_connector_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3053,7 +3775,7 @@ func (x *ExportTaskStats) String() string {
 func (*ExportTaskStats) ProtoMessage() {}
 
 func (x *ExportTaskStats) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[38]
+	mi := &file_product_connector_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3066,7 +3788,7 @@ func (x *ExportTaskStats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportTaskStats.ProtoReflect.Descriptor instead.
 func (*ExportTaskStats) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{38}
+	return file_product_connector_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *ExportTaskStats) GetTotal() int64 {
@@ -3107,7 +3829,7 @@ type ExportTaskListResult struct {
 
 func (x *ExportTaskListResult) Reset() {
 	*x = ExportTaskListResult{}
-	mi := &file_product_connector_proto_msgTypes[39]
+	mi := &file_product_connector_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3119,7 +3841,7 @@ func (x *ExportTaskListResult) String() string {
 func (*ExportTaskListResult) ProtoMessage() {}
 
 func (x *ExportTaskListResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[39]
+	mi := &file_product_connector_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3132,7 +3854,7 @@ func (x *ExportTaskListResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportTaskListResult.ProtoReflect.Descriptor instead.
 func (*ExportTaskListResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{39}
+	return file_product_connector_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *ExportTaskListResult) GetTasks() []*ExportTask {
@@ -3162,7 +3884,7 @@ type ExportTaskFileStats struct {
 
 func (x *ExportTaskFileStats) Reset() {
 	*x = ExportTaskFileStats{}
-	mi := &file_product_connector_proto_msgTypes[40]
+	mi := &file_product_connector_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3174,7 +3896,7 @@ func (x *ExportTaskFileStats) String() string {
 func (*ExportTaskFileStats) ProtoMessage() {}
 
 func (x *ExportTaskFileStats) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[40]
+	mi := &file_product_connector_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3187,7 +3909,7 @@ func (x *ExportTaskFileStats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportTaskFileStats.ProtoReflect.Descriptor instead.
 func (*ExportTaskFileStats) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{40}
+	return file_product_connector_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *ExportTaskFileStats) GetTotal() int64 {
@@ -3242,7 +3964,7 @@ type ExportTaskFile struct {
 
 func (x *ExportTaskFile) Reset() {
 	*x = ExportTaskFile{}
-	mi := &file_product_connector_proto_msgTypes[41]
+	mi := &file_product_connector_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3254,7 +3976,7 @@ func (x *ExportTaskFile) String() string {
 func (*ExportTaskFile) ProtoMessage() {}
 
 func (x *ExportTaskFile) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[41]
+	mi := &file_product_connector_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3267,7 +3989,7 @@ func (x *ExportTaskFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportTaskFile.ProtoReflect.Descriptor instead.
 func (*ExportTaskFile) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{41}
+	return file_product_connector_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *ExportTaskFile) GetId() string {
@@ -3346,7 +4068,7 @@ type ExportTaskFilesResult struct {
 
 func (x *ExportTaskFilesResult) Reset() {
 	*x = ExportTaskFilesResult{}
-	mi := &file_product_connector_proto_msgTypes[42]
+	mi := &file_product_connector_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3358,7 +4080,7 @@ func (x *ExportTaskFilesResult) String() string {
 func (*ExportTaskFilesResult) ProtoMessage() {}
 
 func (x *ExportTaskFilesResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[42]
+	mi := &file_product_connector_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3371,7 +4093,7 @@ func (x *ExportTaskFilesResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportTaskFilesResult.ProtoReflect.Descriptor instead.
 func (*ExportTaskFilesResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{42}
+	return file_product_connector_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *ExportTaskFilesResult) GetFiles() []*ExportTaskFile {
@@ -3422,7 +4144,7 @@ type ExportTaskStateResult struct {
 
 func (x *ExportTaskStateResult) Reset() {
 	*x = ExportTaskStateResult{}
-	mi := &file_product_connector_proto_msgTypes[43]
+	mi := &file_product_connector_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3434,7 +4156,7 @@ func (x *ExportTaskStateResult) String() string {
 func (*ExportTaskStateResult) ProtoMessage() {}
 
 func (x *ExportTaskStateResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_connector_proto_msgTypes[43]
+	mi := &file_product_connector_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3447,7 +4169,7 @@ func (x *ExportTaskStateResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportTaskStateResult.ProtoReflect.Descriptor instead.
 func (*ExportTaskStateResult) Descriptor() ([]byte, []int) {
-	return file_product_connector_proto_rawDescGZIP(), []int{43}
+	return file_product_connector_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *ExportTaskStateResult) GetTotal() int64 {
@@ -3485,16 +4207,203 @@ func (x *ExportTaskStateResult) GetCompleted() int64 {
 	return 0
 }
 
+type ConnectorJDBCInspection_Table struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Catalog       string                 `protobuf:"bytes,1,opt,name=catalog,proto3" json:"catalog,omitempty"`
+	Schema        string                 `protobuf:"bytes,2,opt,name=schema,proto3" json:"schema,omitempty"`
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	Kind          string                 `protobuf:"bytes,4,opt,name=kind,proto3" json:"kind,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConnectorJDBCInspection_Table) Reset() {
+	*x = ConnectorJDBCInspection_Table{}
+	mi := &file_product_connector_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConnectorJDBCInspection_Table) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConnectorJDBCInspection_Table) ProtoMessage() {}
+
+func (x *ConnectorJDBCInspection_Table) ProtoReflect() protoreflect.Message {
+	mi := &file_product_connector_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConnectorJDBCInspection_Table.ProtoReflect.Descriptor instead.
+func (*ConnectorJDBCInspection_Table) Descriptor() ([]byte, []int) {
+	return file_product_connector_proto_rawDescGZIP(), []int{4, 0}
+}
+
+func (x *ConnectorJDBCInspection_Table) GetCatalog() string {
+	if x != nil {
+		return x.Catalog
+	}
+	return ""
+}
+
+func (x *ConnectorJDBCInspection_Table) GetSchema() string {
+	if x != nil {
+		return x.Schema
+	}
+	return ""
+}
+
+func (x *ConnectorJDBCInspection_Table) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ConnectorJDBCInspection_Table) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+type ConnectorJDBCInspection_Column struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Table         string                 `protobuf:"bytes,1,opt,name=table,proto3" json:"table,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	JdbcType      int32                  `protobuf:"varint,3,opt,name=jdbc_type,proto3" json:"jdbc_type,omitempty"`
+	NativeType    string                 `protobuf:"bytes,4,opt,name=native_type,proto3" json:"native_type,omitempty"`
+	Precision     int32                  `protobuf:"varint,5,opt,name=precision,proto3" json:"precision,omitempty"`
+	Scale         int32                  `protobuf:"varint,6,opt,name=scale,proto3" json:"scale,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConnectorJDBCInspection_Column) Reset() {
+	*x = ConnectorJDBCInspection_Column{}
+	mi := &file_product_connector_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConnectorJDBCInspection_Column) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConnectorJDBCInspection_Column) ProtoMessage() {}
+
+func (x *ConnectorJDBCInspection_Column) ProtoReflect() protoreflect.Message {
+	mi := &file_product_connector_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConnectorJDBCInspection_Column.ProtoReflect.Descriptor instead.
+func (*ConnectorJDBCInspection_Column) Descriptor() ([]byte, []int) {
+	return file_product_connector_proto_rawDescGZIP(), []int{4, 1}
+}
+
+func (x *ConnectorJDBCInspection_Column) GetTable() string {
+	if x != nil {
+		return x.Table
+	}
+	return ""
+}
+
+func (x *ConnectorJDBCInspection_Column) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ConnectorJDBCInspection_Column) GetJdbcType() int32 {
+	if x != nil {
+		return x.JdbcType
+	}
+	return 0
+}
+
+func (x *ConnectorJDBCInspection_Column) GetNativeType() string {
+	if x != nil {
+		return x.NativeType
+	}
+	return ""
+}
+
+func (x *ConnectorJDBCInspection_Column) GetPrecision() int32 {
+	if x != nil {
+		return x.Precision
+	}
+	return 0
+}
+
+func (x *ConnectorJDBCInspection_Column) GetScale() int32 {
+	if x != nil {
+		return x.Scale
+	}
+	return 0
+}
+
 var File_product_connector_proto protoreflect.FileDescriptor
 
 const file_product_connector_proto_rawDesc = "" +
 	"\n" +
-	"\x17product/connector.proto\x12\x16matrixflow.sdk.product\x1a\x1cgoogle/protobuf/struct.proto\"5\n" +
+	"\x17product/connector.proto\x12\x16matrixflow.sdk.product\x1a\x1cgoogle/protobuf/struct.proto\"\xaa\x04\n" +
+	"\x1dConnectorImportModeCapability\x12\x1a\n" +
+	"\brun_mode\x18\x01 \x01(\tR\brun_mode\x12$\n" +
+	"\rsync_strategy\x18\x02 \x01(\tR\rsync_strategy\x12!\n" +
+	"\tavailable\x18\x03 \x01(\bH\x00R\tavailable\x88\x01\x01\x12\"\n" +
+	"\freason_codes\x18\x04 \x03(\tR\freason_codes\x122\n" +
+	"\x14realtime_start_modes\x18\x05 \x03(\tR\x14realtime_start_modes\x12B\n" +
+	"\x1cconfigurable_watermark_order\x18\x06 \x01(\bR\x1cconfigurable_watermark_order\x12:\n" +
+	"\x18lookback_watermark_types\x18\a \x03(\tR\x18lookback_watermark_types\x12B\n" +
+	"\x1crow_limit_without_stable_key\x18\b \x01(\bR\x1crow_limit_without_stable_key\x12@\n" +
+	"\x1bmap_all_source_primary_keys\x18\t \x01(\bR\x1bmap_all_source_primary_keys\x12\x16\n" +
+	"\x06reader\x18\n" +
+	" \x01(\tR\x06reader\x12 \n" +
+	"\vreader_name\x18\v \x01(\tR\vreader_nameB\f\n" +
+	"\n" +
+	"_available\"5\n" +
 	"\x15DBListDatabasesResult\x12\x1c\n" +
 	"\tdatabases\x18\x01 \x03(\tR\tdatabases\">\n" +
 	"\x17ConnectorValidateResult\x12\x19\n" +
 	"\x05valid\x18\x01 \x01(\bH\x00R\x05valid\x88\x01\x01B\b\n" +
-	"\x06_valid\"\xc9\x01\n" +
+	"\x06_valid\"e\n" +
+	"\x1bConnectorJDBCInspectRequest\x12\x18\n" +
+	"\acatalog\x18\x01 \x01(\tR\acatalog\x12\x16\n" +
+	"\x06schema\x18\x02 \x01(\tR\x06schema\x12\x14\n" +
+	"\x05table\x18\x03 \x01(\tR\x05table\"\xfc\x03\n" +
+	"\x17ConnectorJDBCInspection\x12M\n" +
+	"\x06tables\x18\x01 \x03(\v25.matrixflow.sdk.product.ConnectorJDBCInspection.TableR\x06tables\x12P\n" +
+	"\acolumns\x18\x02 \x03(\v26.matrixflow.sdk.product.ConnectorJDBCInspection.ColumnR\acolumns\x124\n" +
+	"\x15database_product_name\x18\x03 \x01(\tR\x15database_product_name\x1aa\n" +
+	"\x05Table\x12\x18\n" +
+	"\acatalog\x18\x01 \x01(\tR\acatalog\x12\x16\n" +
+	"\x06schema\x18\x02 \x01(\tR\x06schema\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12\x12\n" +
+	"\x04kind\x18\x04 \x01(\tR\x04kind\x1a\xa6\x01\n" +
+	"\x06Column\x12\x14\n" +
+	"\x05table\x18\x01 \x01(\tR\x05table\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1c\n" +
+	"\tjdbc_type\x18\x03 \x01(\x05R\tjdbc_type\x12 \n" +
+	"\vnative_type\x18\x04 \x01(\tR\vnative_type\x12\x1c\n" +
+	"\tprecision\x18\x05 \x01(\x05R\tprecision\x12\x14\n" +
+	"\x05scale\x18\x06 \x01(\x05R\x05scale\"\xc9\x01\n" +
 	"\x0fRESTSourceField\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
 	"\x04path\x18\x02 \x01(\tR\x04path\x12 \n" +
@@ -3532,7 +4441,7 @@ const file_product_connector_proto_rawDesc = "" +
 	"\x14need_mapping_columns\x18\x02 \x03(\tR\x14need_mapping_columns\x1aX\n" +
 	"\x0eColumnMapEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x120\n" +
-	"\x05value\x18\x02 \x01(\v2\x1a.google.protobuf.ListValueR\x05value:\x028\x01\"\xec\x02\n" +
+	"\x05value\x18\x02 \x01(\v2\x1a.google.protobuf.ListValueR\x05value:\x028\x01\"\xd9\x02\n" +
 	"\tConnector\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -3550,8 +4459,7 @@ const file_product_connector_proto_rawDesc = "" +
 	"usage_type\x18\t \x03(\x05R\n" +
 	"usage_type\x12/\n" +
 	"\x06config\x18\n" +
-	" \x01(\v2\x17.google.protobuf.StructR\x06config\x12(\n" +
-	"\x0fallowed_actions\x18\v \x03(\tR\x0fallowed_actions\"n\n" +
+	" \x01(\v2\x17.google.protobuf.StructR\x06configJ\x04\b\v\x10\fR\x0fallowed_actions\"n\n" +
 	"\x13ConnectorListResult\x12A\n" +
 	"\n" +
 	"connectors\x18\x01 \x03(\v2!.matrixflow.sdk.product.ConnectorR\n" +
@@ -3583,7 +4491,7 @@ const file_product_connector_proto_rawDesc = "" +
 	"\x11acceptance_status\x18\a \x01(\tR\x11acceptance_status\"U\n" +
 	"\x11LocalUploadResult\x12$\n" +
 	"\rconn_file_ids\x18\x01 \x03(\tR\rconn_file_ids\x12\x1a\n" +
-	"\bfile_ids\x18\x02 \x03(\tR\bfile_ids\"\xb5\x01\n" +
+	"\bfile_ids\x18\x02 \x03(\tR\bfile_ids\"\xba\x02\n" +
 	"\n" +
 	"PreviewRow\x12\x16\n" +
 	"\x06number\x18\x01 \x01(\x05R\x06number\x12\x1f\n" +
@@ -3592,7 +4500,10 @@ const file_product_connector_proto_rawDesc = "" +
 	"\rcolumn_values\x18\x03 \x03(\tR\fcolumnValues\x12\x1f\n" +
 	"\vchar_number\x18\x04 \x01(\tR\n" +
 	"charNumber\x12(\n" +
-	"\x10char_column_name\x18\x05 \x01(\tR\x0echarColumnName\"@\n" +
+	"\x10char_column_name\x18\x05 \x01(\tR\x0echarColumnName\x12%\n" +
+	"\x0esuggested_type\x18\x06 \x01(\tR\rsuggestedType\x12/\n" +
+	"\x13suggested_precision\x18\a \x03(\x05R\x12suggestedPrecision\x12+\n" +
+	"\x11suggestion_reason\x18\b \x01(\tR\x10suggestionReason\"@\n" +
 	"\fPreviewSheet\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1c\n" +
 	"\trow_count\x18\x02 \x01(\x05R\trow_count\"\xcb\x01\n" +
@@ -3621,7 +4532,7 @@ const file_product_connector_proto_rawDesc = "" +
 	"_read_rowsB\x11\n" +
 	"\x0f_succeeded_rowsB\x0e\n" +
 	"\f_failed_rowsB\x0f\n" +
-	"\r_skipped_rows\"\xb1\x11\n" +
+	"\r_skipped_rows\"\x8e\x12\n" +
 	"\n" +
 	"ImportTask\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
@@ -3684,8 +4595,9 @@ const file_product_connector_proto_rawDesc = "" +
 	"\rerror_summary\x18+ \x01(\tR\rerror_summary\x12,\n" +
 	"\x11target_path_state\x18, \x01(\tR\x11target_path_state\x126\n" +
 	"\x16target_path_error_code\x18- \x01(\tR\x16target_path_error_code\x12<\n" +
-	"\x19target_path_error_summary\x18. \x01(\tR\x19target_path_error_summary\x12(\n" +
-	"\x0fallowed_actions\x18/ \x03(\tR\x0fallowed_actions\"s\n" +
+	"\x19target_path_error_summary\x18. \x01(\tR\x19target_path_error_summary\x126\n" +
+	"\x16connector_edit_version\x180 \x01(\tR\x16connector_edit_version\x126\n" +
+	"\x16connector_edit_pending\x181 \x01(\bR\x16connector_edit_pendingJ\x04\b/\x100R\x0fallowed_actions\"s\n" +
 	"\x0fImportTaskStats\x12\x14\n" +
 	"\x05total\x18\x01 \x01(\x03R\x05total\x12\x18\n" +
 	"\arunning\x18\x02 \x01(\x03R\arunning\x12\x18\n" +
@@ -3719,7 +4631,7 @@ const file_product_connector_proto_rawDesc = "" +
 	"\x05total\x18\x02 \x01(\x03R\x05total\x12\x1c\n" +
 	"\ttotal_sum\x18\x03 \x01(\x03R\ttotal_sum\x12$\n" +
 	"\rtotal_success\x18\x04 \x01(\x03R\rtotal_success\x12\"\n" +
-	"\ftotal_failed\x18\x05 \x01(\x03R\ftotal_failed\"\xe9\x05\n" +
+	"\ftotal_failed\x18\x05 \x01(\x03R\ftotal_failed\"\xaf\a\n" +
 	"\rImportTaskRun\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12&\n" +
 	"\x0eimport_task_id\x18\x02 \x01(\tR\x0eimport_task_id\x12(\n" +
@@ -3747,13 +4659,83 @@ const file_product_connector_proto_rawDesc = "" +
 	"\x10compressed_bytes\x18\x11 \x01(\x03R\x10compressed_bytes\x12\"\n" +
 	"\fmanifest_uri\x18\x12 \x01(\tR\fmanifest_uri\x12(\n" +
 	"\x0fmanifest_digest\x18\x13 \x01(\tR\x0fmanifest_digest\x12(\n" +
-	"\x0fcheckpoint_json\x18\x14 \x01(\tR\x0fcheckpoint_json\"j\n" +
+	"\x0fcheckpoint_json\x18\x14 \x01(\tR\x0fcheckpoint_json\x12>\n" +
+	"\x1afile_load_detail_available\x18\x15 \x01(\bR\x1afile_load_detail_available\x12+\n" +
+	"\x0epublished_rows\x18\x16 \x01(\x03H\x00R\x0epublished_rows\x88\x01\x01\x12/\n" +
+	"\x10file_load_status\x18\x17 \x01(\tH\x01R\x10file_load_status\x88\x01\x01B\x11\n" +
+	"\x0f_published_rowsB\x13\n" +
+	"\x11_file_load_status\"\x95\x04\n" +
+	"\x18ConnectorImportFileStage\x12\x16\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status\x12\x19\n" +
+	"\x05files\x18\x02 \x01(\x03H\x00R\x05files\x88\x01\x01\x12\x17\n" +
+	"\x04rows\x18\x03 \x01(\x03H\x01R\x04rows\x88\x01\x01\x12\x19\n" +
+	"\x05bytes\x18\x04 \x01(\x03H\x02R\x05bytes\x88\x01\x01\x12%\n" +
+	"\vsource_rows\x18\x05 \x01(\x03H\x03R\vsource_rows\x88\x01\x01\x12%\n" +
+	"\vtotal_files\x18\x06 \x01(\x03H\x04R\vtotal_files\x88\x01\x01\x12#\n" +
+	"\n" +
+	"total_rows\x18\a \x01(\x03H\x05R\n" +
+	"total_rows\x88\x01\x01\x12(\n" +
+	"\x0fcurrent_file_id\x18\b \x01(\tR\x0fcurrent_file_id\x125\n" +
+	"\x13current_file_number\x18\t \x01(\x03H\x06R\x13current_file_number\x88\x01\x01\x128\n" +
+	"\x17current_file_started_at\x18\n" +
+	" \x01(\tR\x17current_file_started_at\x12 \n" +
+	"\vobserved_at\x18\v \x01(\tR\vobserved_atB\b\n" +
+	"\x06_filesB\a\n" +
+	"\x05_rowsB\b\n" +
+	"\x06_bytesB\x0e\n" +
+	"\f_source_rowsB\x0e\n" +
+	"\f_total_filesB\r\n" +
+	"\v_total_rowsB\x16\n" +
+	"\x14_current_file_number\"\xdb\x03\n" +
+	"\x18ConnectorImportFileError\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12\x14\n" +
+	"\x05phase\x18\x03 \x01(\tR\x05phase\x12\x1e\n" +
+	"\n" +
+	"request_id\x18\x04 \x01(\tR\n" +
+	"request_id\x12\x1c\n" +
+	"\toperation\x18\x05 \x01(\tR\toperation\x12\x18\n" +
+	"\afile_id\x18\x06 \x01(\tR\afile_id\x12\x1c\n" +
+	"\tsql_state\x18\a \x01(\tR\tsql_state\x12 \n" +
+	"\vdriver_code\x18\b \x01(\tR\vdriver_code\x12\"\n" +
+	"\ffile_ordinal\x18\t \x01(\x03R\ffile_ordinal\x12 \n" +
+	"\vhttp_status\x18\n" +
+	" \x01(\x05R\vhttp_status\x12+\n" +
+	"\x0ewriter_subtask\x18\v \x01(\x03H\x00R\x0ewriter_subtask\x88\x01\x01\x12)\n" +
+	"\rfile_sequence\x18\f \x01(\x03H\x01R\rfile_sequence\x88\x01\x01\x12 \n" +
+	"\vobserved_at\x18\r \x01(\tR\vobserved_atB\x11\n" +
+	"\x0f_writer_subtaskB\x10\n" +
+	"\x0e_file_sequence\"\xfa\x05\n" +
+	"\x18ConnectorImportRunDetail\x12\x18\n" +
+	"\atask_id\x18\x01 \x01(\tR\atask_id\x12\x16\n" +
+	"\x06run_id\x18\x02 \x01(\tR\x06run_id\x12\"\n" +
+	"\fexecution_id\x18\x03 \x01(\tR\fexecution_id\x12\x18\n" +
+	"\aattempt\x18\x04 \x01(\x03R\aattempt\x12\x1a\n" +
+	"\bbatch_id\x18\x05 \x01(\tR\bbatch_id\x12\x1c\n" +
+	"\tbatch_ids\x18\x06 \x03(\tR\tbatch_ids\x12\x16\n" +
+	"\x06status\x18\a \x01(\tR\x06status\x12$\n" +
+	"\rcurrent_phase\x18\b \x01(\tR\rcurrent_phase\x12\x16\n" +
+	"\x06source\x18\t \x01(\tR\x06source\x12\x16\n" +
+	"\x06target\x18\n" +
+	" \x01(\tR\x06target\x12P\n" +
+	"\n" +
+	"file_stage\x18\v \x01(\v20.matrixflow.sdk.product.ConnectorImportFileStageR\n" +
+	"file_stage\x12P\n" +
+	"\n" +
+	"load_stage\x18\f \x01(\v20.matrixflow.sdk.product.ConnectorImportFileStageR\n" +
+	"load_stage\x12&\n" +
+	"\x0epublish_status\x18\r \x01(\tR\x0epublish_status\x12+\n" +
+	"\x0epublished_rows\x18\x0e \x01(\x03H\x00R\x0epublished_rows\x88\x01\x01\x12F\n" +
+	"\x05error\x18\x0f \x01(\v20.matrixflow.sdk.product.ConnectorImportFileErrorR\x05error\x12V\n" +
+	"\rcleanup_error\x18\x10 \x01(\v20.matrixflow.sdk.product.ConnectorImportFileErrorR\rcleanup_error\x12\x1a\n" +
+	"\battempts\x18\x11 \x03(\x03R\battemptsB\x11\n" +
+	"\x0f_published_rows\"\xc8\x01\n" +
 	"\x17ImportTaskRunListResult\x129\n" +
 	"\x04runs\x18\x01 \x03(\v2%.matrixflow.sdk.product.ImportTaskRunR\x04runs\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x03R\x05total\"\xee\x02\n" +
+	"\x05total\x18\x02 \x01(\x03R\x05total\x12\\\n" +
+	"\x10file_load_detail\x18\x03 \x01(\v20.matrixflow.sdk.product.ConnectorImportRunDetailR\x10file_load_detail\"\xdb\x02\n" +
 	"\n" +
-	"ExportTask\x12(\n" +
-	"\x0fallowed_actions\x18\v \x03(\tR\x0fallowed_actions\x12\x0e\n" +
+	"ExportTask\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12&\n" +
 	"\x0econnector_name\x18\x03 \x01(\tR\x0econnector_name\x12\x12\n" +
@@ -3764,15 +4746,14 @@ const file_product_connector_proto_rawDesc = "" +
 	"\bend_time\x18\b \x01(\tR\bend_time\x12!\n" +
 	"\ffile_success\x18\t \x01(\x03R\vfileSuccess\x12\x1b\n" +
 	"\tfile_fail\x18\n" +
-	" \x01(\x03R\bfileFail\"m\n" +
+	" \x01(\x03R\bfileFailJ\x04\b\v\x10\fR\x0fallowed_actions\"m\n" +
 	"\x17ExportTaskTerminalEvent\x12\x1e\n" +
 	"\n" +
 	"event_type\x18\x01 \x01(\tR\n" +
 	"event_type\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\tR\x06status\x12\x1a\n" +
-	"\bended_at\x18\x03 \x01(\tR\bended_at\"\xa1\x04\n" +
-	"\x0eExportTaskInfo\x12(\n" +
-	"\x0fallowed_actions\x18\r \x03(\tR\x0fallowed_actions\x12\x0e\n" +
+	"\bended_at\x18\x03 \x01(\tR\bended_at\"\x8e\x04\n" +
+	"\x0eExportTaskInfo\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x18\n" +
 	"\acreator\x18\x03 \x01(\tR\acreator\x12&\n" +
@@ -3788,7 +4769,7 @@ const file_product_connector_proto_rawDesc = "" +
 	"file_stats\x12!\n" +
 	"\ffile_success\x18\v \x01(\x03R\vfileSuccess\x12\x1b\n" +
 	"\tfile_fail\x18\f \x01(\x03R\bfileFail\x12W\n" +
-	"\x0eterminal_event\x18\x0e \x01(\v2/.matrixflow.sdk.product.ExportTaskTerminalEventR\x0eterminal_event\"s\n" +
+	"\x0eterminal_event\x18\x0e \x01(\v2/.matrixflow.sdk.product.ExportTaskTerminalEventR\x0eterminal_eventJ\x04\b\r\x10\x0eR\x0fallowed_actions\"s\n" +
 	"\x0fExportTaskStats\x12\x14\n" +
 	"\x05total\x18\x01 \x01(\x03R\x05total\x12\x18\n" +
 	"\arunning\x18\x02 \x01(\x03R\arunning\x12\x18\n" +
@@ -3840,99 +4821,114 @@ func file_product_connector_proto_rawDescGZIP() []byte {
 	return file_product_connector_proto_rawDescData
 }
 
-var file_product_connector_proto_msgTypes = make([]protoimpl.MessageInfo, 45)
+var file_product_connector_proto_msgTypes = make([]protoimpl.MessageInfo, 53)
 var file_product_connector_proto_goTypes = []any{
-	(*DBListDatabasesResult)(nil),     // 0: matrixflow.sdk.product.DBListDatabasesResult
-	(*ConnectorValidateResult)(nil),   // 1: matrixflow.sdk.product.ConnectorValidateResult
-	(*RESTSourceField)(nil),           // 2: matrixflow.sdk.product.RESTSourceField
-	(*RESTReadResult)(nil),            // 3: matrixflow.sdk.product.RESTReadResult
-	(*DBListSchemasResult)(nil),       // 4: matrixflow.sdk.product.DBListSchemasResult
-	(*DBListTablesResult)(nil),        // 5: matrixflow.sdk.product.DBListTablesResult
-	(*ColumnSchema)(nil),              // 6: matrixflow.sdk.product.ColumnSchema
-	(*DBSourceSchemaResult)(nil),      // 7: matrixflow.sdk.product.DBSourceSchemaResult
-	(*MODatabaseListResult)(nil),      // 8: matrixflow.sdk.product.MODatabaseListResult
-	(*MODatabaseTableListResult)(nil), // 9: matrixflow.sdk.product.MODatabaseTableListResult
-	(*MOCheckTableNameResult)(nil),    // 10: matrixflow.sdk.product.MOCheckTableNameResult
-	(*MOColumnMappingResult)(nil),     // 11: matrixflow.sdk.product.MOColumnMappingResult
-	(*Connector)(nil),                 // 12: matrixflow.sdk.product.Connector
-	(*ConnectorListResult)(nil),       // 13: matrixflow.sdk.product.ConnectorListResult
-	(*ConnectorFile)(nil),             // 14: matrixflow.sdk.product.ConnectorFile
-	(*ConnectorFileListResult)(nil),   // 15: matrixflow.sdk.product.ConnectorFileListResult
-	(*UploadResult)(nil),              // 16: matrixflow.sdk.product.UploadResult
-	(*UploadResponse)(nil),            // 17: matrixflow.sdk.product.UploadResponse
-	(*LocalUploadResult)(nil),         // 18: matrixflow.sdk.product.LocalUploadResult
-	(*PreviewRow)(nil),                // 19: matrixflow.sdk.product.PreviewRow
-	(*PreviewSheet)(nil),              // 20: matrixflow.sdk.product.PreviewSheet
-	(*PreviewFileResult)(nil),         // 21: matrixflow.sdk.product.PreviewFileResult
-	(*FileDownloadResult)(nil),        // 22: matrixflow.sdk.product.FileDownloadResult
-	(*IDNamePath)(nil),                // 23: matrixflow.sdk.product.IDNamePath
-	(*LoadResult)(nil),                // 24: matrixflow.sdk.product.LoadResult
-	(*ImportTaskRowStats)(nil),        // 25: matrixflow.sdk.product.ImportTaskRowStats
-	(*ImportTask)(nil),                // 26: matrixflow.sdk.product.ImportTask
-	(*ImportTaskStats)(nil),           // 27: matrixflow.sdk.product.ImportTaskStats
-	(*ImportTaskListResult)(nil),      // 28: matrixflow.sdk.product.ImportTaskListResult
-	(*ImportTaskCreateResult)(nil),    // 29: matrixflow.sdk.product.ImportTaskCreateResult
-	(*ImportTaskInfoResult)(nil),      // 30: matrixflow.sdk.product.ImportTaskInfoResult
-	(*ImportTaskFile)(nil),            // 31: matrixflow.sdk.product.ImportTaskFile
-	(*ImportTaskFileListResult)(nil),  // 32: matrixflow.sdk.product.ImportTaskFileListResult
-	(*ImportTaskRun)(nil),             // 33: matrixflow.sdk.product.ImportTaskRun
-	(*ImportTaskRunListResult)(nil),   // 34: matrixflow.sdk.product.ImportTaskRunListResult
-	(*ExportTask)(nil),                // 35: matrixflow.sdk.product.ExportTask
-	(*ExportTaskTerminalEvent)(nil),   // 36: matrixflow.sdk.product.ExportTaskTerminalEvent
-	(*ExportTaskInfo)(nil),            // 37: matrixflow.sdk.product.ExportTaskInfo
-	(*ExportTaskStats)(nil),           // 38: matrixflow.sdk.product.ExportTaskStats
-	(*ExportTaskListResult)(nil),      // 39: matrixflow.sdk.product.ExportTaskListResult
-	(*ExportTaskFileStats)(nil),       // 40: matrixflow.sdk.product.ExportTaskFileStats
-	(*ExportTaskFile)(nil),            // 41: matrixflow.sdk.product.ExportTaskFile
-	(*ExportTaskFilesResult)(nil),     // 42: matrixflow.sdk.product.ExportTaskFilesResult
-	(*ExportTaskStateResult)(nil),     // 43: matrixflow.sdk.product.ExportTaskStateResult
-	nil,                               // 44: matrixflow.sdk.product.MOColumnMappingResult.ColumnMapEntry
-	(*structpb.Value)(nil),            // 45: google.protobuf.Value
-	(*structpb.Struct)(nil),           // 46: google.protobuf.Struct
-	(*structpb.ListValue)(nil),        // 47: google.protobuf.ListValue
+	(*ConnectorImportModeCapability)(nil),  // 0: matrixflow.sdk.product.ConnectorImportModeCapability
+	(*DBListDatabasesResult)(nil),          // 1: matrixflow.sdk.product.DBListDatabasesResult
+	(*ConnectorValidateResult)(nil),        // 2: matrixflow.sdk.product.ConnectorValidateResult
+	(*ConnectorJDBCInspectRequest)(nil),    // 3: matrixflow.sdk.product.ConnectorJDBCInspectRequest
+	(*ConnectorJDBCInspection)(nil),        // 4: matrixflow.sdk.product.ConnectorJDBCInspection
+	(*RESTSourceField)(nil),                // 5: matrixflow.sdk.product.RESTSourceField
+	(*RESTReadResult)(nil),                 // 6: matrixflow.sdk.product.RESTReadResult
+	(*DBListSchemasResult)(nil),            // 7: matrixflow.sdk.product.DBListSchemasResult
+	(*DBListTablesResult)(nil),             // 8: matrixflow.sdk.product.DBListTablesResult
+	(*ColumnSchema)(nil),                   // 9: matrixflow.sdk.product.ColumnSchema
+	(*DBSourceSchemaResult)(nil),           // 10: matrixflow.sdk.product.DBSourceSchemaResult
+	(*MODatabaseListResult)(nil),           // 11: matrixflow.sdk.product.MODatabaseListResult
+	(*MODatabaseTableListResult)(nil),      // 12: matrixflow.sdk.product.MODatabaseTableListResult
+	(*MOCheckTableNameResult)(nil),         // 13: matrixflow.sdk.product.MOCheckTableNameResult
+	(*MOColumnMappingResult)(nil),          // 14: matrixflow.sdk.product.MOColumnMappingResult
+	(*Connector)(nil),                      // 15: matrixflow.sdk.product.Connector
+	(*ConnectorListResult)(nil),            // 16: matrixflow.sdk.product.ConnectorListResult
+	(*ConnectorFile)(nil),                  // 17: matrixflow.sdk.product.ConnectorFile
+	(*ConnectorFileListResult)(nil),        // 18: matrixflow.sdk.product.ConnectorFileListResult
+	(*UploadResult)(nil),                   // 19: matrixflow.sdk.product.UploadResult
+	(*UploadResponse)(nil),                 // 20: matrixflow.sdk.product.UploadResponse
+	(*LocalUploadResult)(nil),              // 21: matrixflow.sdk.product.LocalUploadResult
+	(*PreviewRow)(nil),                     // 22: matrixflow.sdk.product.PreviewRow
+	(*PreviewSheet)(nil),                   // 23: matrixflow.sdk.product.PreviewSheet
+	(*PreviewFileResult)(nil),              // 24: matrixflow.sdk.product.PreviewFileResult
+	(*FileDownloadResult)(nil),             // 25: matrixflow.sdk.product.FileDownloadResult
+	(*IDNamePath)(nil),                     // 26: matrixflow.sdk.product.IDNamePath
+	(*LoadResult)(nil),                     // 27: matrixflow.sdk.product.LoadResult
+	(*ImportTaskRowStats)(nil),             // 28: matrixflow.sdk.product.ImportTaskRowStats
+	(*ImportTask)(nil),                     // 29: matrixflow.sdk.product.ImportTask
+	(*ImportTaskStats)(nil),                // 30: matrixflow.sdk.product.ImportTaskStats
+	(*ImportTaskListResult)(nil),           // 31: matrixflow.sdk.product.ImportTaskListResult
+	(*ImportTaskCreateResult)(nil),         // 32: matrixflow.sdk.product.ImportTaskCreateResult
+	(*ImportTaskInfoResult)(nil),           // 33: matrixflow.sdk.product.ImportTaskInfoResult
+	(*ImportTaskFile)(nil),                 // 34: matrixflow.sdk.product.ImportTaskFile
+	(*ImportTaskFileListResult)(nil),       // 35: matrixflow.sdk.product.ImportTaskFileListResult
+	(*ImportTaskRun)(nil),                  // 36: matrixflow.sdk.product.ImportTaskRun
+	(*ConnectorImportFileStage)(nil),       // 37: matrixflow.sdk.product.ConnectorImportFileStage
+	(*ConnectorImportFileError)(nil),       // 38: matrixflow.sdk.product.ConnectorImportFileError
+	(*ConnectorImportRunDetail)(nil),       // 39: matrixflow.sdk.product.ConnectorImportRunDetail
+	(*ImportTaskRunListResult)(nil),        // 40: matrixflow.sdk.product.ImportTaskRunListResult
+	(*ExportTask)(nil),                     // 41: matrixflow.sdk.product.ExportTask
+	(*ExportTaskTerminalEvent)(nil),        // 42: matrixflow.sdk.product.ExportTaskTerminalEvent
+	(*ExportTaskInfo)(nil),                 // 43: matrixflow.sdk.product.ExportTaskInfo
+	(*ExportTaskStats)(nil),                // 44: matrixflow.sdk.product.ExportTaskStats
+	(*ExportTaskListResult)(nil),           // 45: matrixflow.sdk.product.ExportTaskListResult
+	(*ExportTaskFileStats)(nil),            // 46: matrixflow.sdk.product.ExportTaskFileStats
+	(*ExportTaskFile)(nil),                 // 47: matrixflow.sdk.product.ExportTaskFile
+	(*ExportTaskFilesResult)(nil),          // 48: matrixflow.sdk.product.ExportTaskFilesResult
+	(*ExportTaskStateResult)(nil),          // 49: matrixflow.sdk.product.ExportTaskStateResult
+	(*ConnectorJDBCInspection_Table)(nil),  // 50: matrixflow.sdk.product.ConnectorJDBCInspection.Table
+	(*ConnectorJDBCInspection_Column)(nil), // 51: matrixflow.sdk.product.ConnectorJDBCInspection.Column
+	nil,                                    // 52: matrixflow.sdk.product.MOColumnMappingResult.ColumnMapEntry
+	(*structpb.Value)(nil),                 // 53: google.protobuf.Value
+	(*structpb.Struct)(nil),                // 54: google.protobuf.Struct
+	(*structpb.ListValue)(nil),             // 55: google.protobuf.ListValue
 }
 var file_product_connector_proto_depIdxs = []int32{
-	45, // 0: matrixflow.sdk.product.RESTReadResult.records:type_name -> google.protobuf.Value
-	2,  // 1: matrixflow.sdk.product.RESTReadResult.fields:type_name -> matrixflow.sdk.product.RESTSourceField
-	6,  // 2: matrixflow.sdk.product.DBSourceSchemaResult.columns:type_name -> matrixflow.sdk.product.ColumnSchema
-	44, // 3: matrixflow.sdk.product.MOColumnMappingResult.column_map:type_name -> matrixflow.sdk.product.MOColumnMappingResult.ColumnMapEntry
-	46, // 4: matrixflow.sdk.product.Connector.config:type_name -> google.protobuf.Struct
-	12, // 5: matrixflow.sdk.product.ConnectorListResult.connectors:type_name -> matrixflow.sdk.product.Connector
-	14, // 6: matrixflow.sdk.product.ConnectorFileListResult.files:type_name -> matrixflow.sdk.product.ConnectorFile
-	16, // 7: matrixflow.sdk.product.UploadResponse.results:type_name -> matrixflow.sdk.product.UploadResult
-	19, // 8: matrixflow.sdk.product.PreviewFileResult.rows:type_name -> matrixflow.sdk.product.PreviewRow
-	20, // 9: matrixflow.sdk.product.PreviewFileResult.sheets:type_name -> matrixflow.sdk.product.PreviewSheet
-	23, // 10: matrixflow.sdk.product.ImportTask.volume_path:type_name -> matrixflow.sdk.product.IDNamePath
-	46, // 11: matrixflow.sdk.product.ImportTask.source_config:type_name -> google.protobuf.Struct
-	46, // 12: matrixflow.sdk.product.ImportTask.dedup:type_name -> google.protobuf.Struct
-	23, // 13: matrixflow.sdk.product.ImportTask.table_path:type_name -> matrixflow.sdk.product.IDNamePath
-	24, // 14: matrixflow.sdk.product.ImportTask.load_results:type_name -> matrixflow.sdk.product.LoadResult
-	47, // 15: matrixflow.sdk.product.ImportTask.source_files:type_name -> google.protobuf.ListValue
-	23, // 16: matrixflow.sdk.product.ImportTask.table_paths:type_name -> matrixflow.sdk.product.IDNamePath
-	46, // 17: matrixflow.sdk.product.ImportTask.structured_load_summary:type_name -> google.protobuf.Struct
-	46, // 18: matrixflow.sdk.product.ImportTask.structured_runtime:type_name -> google.protobuf.Struct
-	46, // 19: matrixflow.sdk.product.ImportTask.structured_load_config:type_name -> google.protobuf.Struct
-	47, // 20: matrixflow.sdk.product.ImportTask.mapping:type_name -> google.protobuf.ListValue
-	46, // 21: matrixflow.sdk.product.ImportTask.schedule:type_name -> google.protobuf.Struct
-	46, // 22: matrixflow.sdk.product.ImportTask.backfill:type_name -> google.protobuf.Struct
-	25, // 23: matrixflow.sdk.product.ImportTask.latest_rows:type_name -> matrixflow.sdk.product.ImportTaskRowStats
-	25, // 24: matrixflow.sdk.product.ImportTask.cumulative_rows:type_name -> matrixflow.sdk.product.ImportTaskRowStats
-	26, // 25: matrixflow.sdk.product.ImportTaskListResult.tasks:type_name -> matrixflow.sdk.product.ImportTask
-	26, // 26: matrixflow.sdk.product.ImportTaskInfoResult.task:type_name -> matrixflow.sdk.product.ImportTask
-	31, // 27: matrixflow.sdk.product.ImportTaskFileListResult.files:type_name -> matrixflow.sdk.product.ImportTaskFile
-	33, // 28: matrixflow.sdk.product.ImportTaskRunListResult.runs:type_name -> matrixflow.sdk.product.ImportTaskRun
-	47, // 29: matrixflow.sdk.product.ExportTask.export_source:type_name -> google.protobuf.ListValue
-	46, // 30: matrixflow.sdk.product.ExportTaskInfo.config:type_name -> google.protobuf.Struct
-	40, // 31: matrixflow.sdk.product.ExportTaskInfo.file_stats:type_name -> matrixflow.sdk.product.ExportTaskFileStats
-	36, // 32: matrixflow.sdk.product.ExportTaskInfo.terminal_event:type_name -> matrixflow.sdk.product.ExportTaskTerminalEvent
-	35, // 33: matrixflow.sdk.product.ExportTaskListResult.tasks:type_name -> matrixflow.sdk.product.ExportTask
-	41, // 34: matrixflow.sdk.product.ExportTaskFilesResult.files:type_name -> matrixflow.sdk.product.ExportTaskFile
-	47, // 35: matrixflow.sdk.product.MOColumnMappingResult.ColumnMapEntry.value:type_name -> google.protobuf.ListValue
-	36, // [36:36] is the sub-list for method output_type
-	36, // [36:36] is the sub-list for method input_type
-	36, // [36:36] is the sub-list for extension type_name
-	36, // [36:36] is the sub-list for extension extendee
-	0,  // [0:36] is the sub-list for field type_name
+	50, // 0: matrixflow.sdk.product.ConnectorJDBCInspection.tables:type_name -> matrixflow.sdk.product.ConnectorJDBCInspection.Table
+	51, // 1: matrixflow.sdk.product.ConnectorJDBCInspection.columns:type_name -> matrixflow.sdk.product.ConnectorJDBCInspection.Column
+	53, // 2: matrixflow.sdk.product.RESTReadResult.records:type_name -> google.protobuf.Value
+	5,  // 3: matrixflow.sdk.product.RESTReadResult.fields:type_name -> matrixflow.sdk.product.RESTSourceField
+	9,  // 4: matrixflow.sdk.product.DBSourceSchemaResult.columns:type_name -> matrixflow.sdk.product.ColumnSchema
+	52, // 5: matrixflow.sdk.product.MOColumnMappingResult.column_map:type_name -> matrixflow.sdk.product.MOColumnMappingResult.ColumnMapEntry
+	54, // 6: matrixflow.sdk.product.Connector.config:type_name -> google.protobuf.Struct
+	15, // 7: matrixflow.sdk.product.ConnectorListResult.connectors:type_name -> matrixflow.sdk.product.Connector
+	17, // 8: matrixflow.sdk.product.ConnectorFileListResult.files:type_name -> matrixflow.sdk.product.ConnectorFile
+	19, // 9: matrixflow.sdk.product.UploadResponse.results:type_name -> matrixflow.sdk.product.UploadResult
+	22, // 10: matrixflow.sdk.product.PreviewFileResult.rows:type_name -> matrixflow.sdk.product.PreviewRow
+	23, // 11: matrixflow.sdk.product.PreviewFileResult.sheets:type_name -> matrixflow.sdk.product.PreviewSheet
+	26, // 12: matrixflow.sdk.product.ImportTask.volume_path:type_name -> matrixflow.sdk.product.IDNamePath
+	54, // 13: matrixflow.sdk.product.ImportTask.source_config:type_name -> google.protobuf.Struct
+	54, // 14: matrixflow.sdk.product.ImportTask.dedup:type_name -> google.protobuf.Struct
+	26, // 15: matrixflow.sdk.product.ImportTask.table_path:type_name -> matrixflow.sdk.product.IDNamePath
+	27, // 16: matrixflow.sdk.product.ImportTask.load_results:type_name -> matrixflow.sdk.product.LoadResult
+	55, // 17: matrixflow.sdk.product.ImportTask.source_files:type_name -> google.protobuf.ListValue
+	26, // 18: matrixflow.sdk.product.ImportTask.table_paths:type_name -> matrixflow.sdk.product.IDNamePath
+	54, // 19: matrixflow.sdk.product.ImportTask.structured_load_summary:type_name -> google.protobuf.Struct
+	54, // 20: matrixflow.sdk.product.ImportTask.structured_runtime:type_name -> google.protobuf.Struct
+	54, // 21: matrixflow.sdk.product.ImportTask.structured_load_config:type_name -> google.protobuf.Struct
+	55, // 22: matrixflow.sdk.product.ImportTask.mapping:type_name -> google.protobuf.ListValue
+	54, // 23: matrixflow.sdk.product.ImportTask.schedule:type_name -> google.protobuf.Struct
+	54, // 24: matrixflow.sdk.product.ImportTask.backfill:type_name -> google.protobuf.Struct
+	28, // 25: matrixflow.sdk.product.ImportTask.latest_rows:type_name -> matrixflow.sdk.product.ImportTaskRowStats
+	28, // 26: matrixflow.sdk.product.ImportTask.cumulative_rows:type_name -> matrixflow.sdk.product.ImportTaskRowStats
+	29, // 27: matrixflow.sdk.product.ImportTaskListResult.tasks:type_name -> matrixflow.sdk.product.ImportTask
+	29, // 28: matrixflow.sdk.product.ImportTaskInfoResult.task:type_name -> matrixflow.sdk.product.ImportTask
+	34, // 29: matrixflow.sdk.product.ImportTaskFileListResult.files:type_name -> matrixflow.sdk.product.ImportTaskFile
+	37, // 30: matrixflow.sdk.product.ConnectorImportRunDetail.file_stage:type_name -> matrixflow.sdk.product.ConnectorImportFileStage
+	37, // 31: matrixflow.sdk.product.ConnectorImportRunDetail.load_stage:type_name -> matrixflow.sdk.product.ConnectorImportFileStage
+	38, // 32: matrixflow.sdk.product.ConnectorImportRunDetail.error:type_name -> matrixflow.sdk.product.ConnectorImportFileError
+	38, // 33: matrixflow.sdk.product.ConnectorImportRunDetail.cleanup_error:type_name -> matrixflow.sdk.product.ConnectorImportFileError
+	36, // 34: matrixflow.sdk.product.ImportTaskRunListResult.runs:type_name -> matrixflow.sdk.product.ImportTaskRun
+	39, // 35: matrixflow.sdk.product.ImportTaskRunListResult.file_load_detail:type_name -> matrixflow.sdk.product.ConnectorImportRunDetail
+	55, // 36: matrixflow.sdk.product.ExportTask.export_source:type_name -> google.protobuf.ListValue
+	54, // 37: matrixflow.sdk.product.ExportTaskInfo.config:type_name -> google.protobuf.Struct
+	46, // 38: matrixflow.sdk.product.ExportTaskInfo.file_stats:type_name -> matrixflow.sdk.product.ExportTaskFileStats
+	42, // 39: matrixflow.sdk.product.ExportTaskInfo.terminal_event:type_name -> matrixflow.sdk.product.ExportTaskTerminalEvent
+	41, // 40: matrixflow.sdk.product.ExportTaskListResult.tasks:type_name -> matrixflow.sdk.product.ExportTask
+	47, // 41: matrixflow.sdk.product.ExportTaskFilesResult.files:type_name -> matrixflow.sdk.product.ExportTaskFile
+	55, // 42: matrixflow.sdk.product.MOColumnMappingResult.ColumnMapEntry.value:type_name -> google.protobuf.ListValue
+	43, // [43:43] is the sub-list for method output_type
+	43, // [43:43] is the sub-list for method input_type
+	43, // [43:43] is the sub-list for extension type_name
+	43, // [43:43] is the sub-list for extension extendee
+	0,  // [0:43] is the sub-list for field type_name
 }
 
 func init() { file_product_connector_proto_init() }
@@ -3940,15 +4936,20 @@ func file_product_connector_proto_init() {
 	if File_product_connector_proto != nil {
 		return
 	}
-	file_product_connector_proto_msgTypes[1].OneofWrappers = []any{}
-	file_product_connector_proto_msgTypes[25].OneofWrappers = []any{}
+	file_product_connector_proto_msgTypes[0].OneofWrappers = []any{}
+	file_product_connector_proto_msgTypes[2].OneofWrappers = []any{}
+	file_product_connector_proto_msgTypes[28].OneofWrappers = []any{}
+	file_product_connector_proto_msgTypes[36].OneofWrappers = []any{}
+	file_product_connector_proto_msgTypes[37].OneofWrappers = []any{}
+	file_product_connector_proto_msgTypes[38].OneofWrappers = []any{}
+	file_product_connector_proto_msgTypes[39].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_product_connector_proto_rawDesc), len(file_product_connector_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   45,
+			NumMessages:   53,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

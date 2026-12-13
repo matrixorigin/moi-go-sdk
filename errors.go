@@ -48,20 +48,27 @@ type Error struct {
 
 func (e *Error) Unwrap() error { return e.cause }
 
+func productRequestCancelledError(cause error) *Error {
+	return &Error{Code: CodeErrRequestCancelled, Message: "request cancelled", cause: cause}
+}
+
 func productTransportError(ctx context.Context, err error) error {
 	if failure := productDeadlineError(ctx, err); failure != nil {
 		return failure
 	}
-	return &Error{Code: "ErrTransportUnavailable", Message: "no response was received from the service", cause: err}
+	return &Error{Code: CodeErrTransportUnavailable, Message: "no response was received from the service", cause: err}
 }
 
 func productDeadlineError(ctx context.Context, err error) error {
+	if errors.Is(err, context.Canceled) {
+		return productRequestCancelledError(err)
+	}
 	if errors.Is(ctx.Err(), context.Canceled) {
-		return ctx.Err()
+		return productRequestCancelledError(ctx.Err())
 	}
 	var networkError net.Error
 	if errors.Is(err, context.DeadlineExceeded) || errors.Is(ctx.Err(), context.DeadlineExceeded) || errors.As(err, &networkError) && networkError.Timeout() {
-		return &Error{Code: "ErrTimeout", Message: "request timeout", cause: err}
+		return &Error{Code: CodeErrTimeout, Message: "request timeout", cause: err}
 	}
 	return nil
 }
@@ -73,7 +80,7 @@ func productResponseReadError(ctx context.Context, status int, requestID string,
 		}
 		return failure
 	}
-	return &Error{Code: "ErrResponseInvalid", Message: "service response could not be read", Status: status, RequestID: requestID, cause: err}
+	return &Error{Code: CodeErrResponseInvalid, Message: "service response could not be read", Status: status, RequestID: requestID, cause: err}
 }
 
 func (e *Error) Error() string {
@@ -119,6 +126,7 @@ var (
 	ErrInvitationContactConflict       = &Error{Code: "ErrInvitationContactConflict", Message: "email, mobile number, and github login cannot be combined"}
 	ErrInvitationGitHubLoginInvalid    = &Error{Code: "ErrInvitationGitHubLoginInvalid", Message: "github login must be 1-39 letters, digits, or hyphens and cannot start or end with a hyphen"}
 	ErrInvitationMobileNumberInvalid   = &Error{Code: "ErrInvitationMobileNumberInvalid", Message: "invitation mobile number must be an 11-digit mainland China number"}
+	ErrInvitationAccountInvalid        = &Error{Code: "ErrInvitationAccountInvalid", Message: "invitation account must be a non-blank single-line value without padded or embedded whitespace"}
 	ErrDefaultRoleRequired             = &Error{Code: "ErrDefaultRoleRequired", Message: "default role id is required"}
 	ErrDefaultRoleNotAssigned          = &Error{Code: "ErrDefaultRoleNotAssigned", Message: "default role must be included in assigned roles"}
 	ErrFileIDRequired                  = &Error{Code: "ErrFileIDRequired", Message: "file id is required"}
@@ -173,7 +181,6 @@ var (
 	ErrKeyRequired                     = &Error{Code: "ErrKeyRequired", Message: "key is required"}
 	ErrSpecRequired                    = &Error{Code: "ErrSpecRequired", Message: "spec is required"}
 	ErrEntriesRequired                 = &Error{Code: "ErrEntriesRequired", Message: "entries are required"}
-	ErrKnowledgeBaseIDRequired         = &Error{Code: "ErrKnowledgeBaseIDRequired", Message: "knowledge_base_id is required"}
 	ErrConfigRequired                  = &Error{Code: "ErrConfigRequired", Message: "config is required"}
 	ErrTypeRequired                    = &Error{Code: "ErrTypeRequired", Message: "type is required"}
 	ErrSessionIDRequired               = &Error{Code: "ErrSessionIDRequired", Message: "session_id is required"}

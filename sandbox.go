@@ -79,6 +79,32 @@ func (s *SandboxService) AdminUpdateNetwork(ctx context.Context, id string, requ
 	return &out, err
 }
 
+// AdminStop stops a managed Runner on behalf of its owning workspace under
+// spec-administrator admission. The lifecycle wiring (including Compute binding
+// Pause) is identical to the workspace-scoped stop.
+func (s *SandboxService) AdminStop(ctx context.Context, id string) (*AgentSandbox, error) {
+	path, err := pathID(id)
+	if err != nil {
+		return nil, err
+	}
+	var out AgentSandbox
+	err = s.do(ctx, http.MethodPost, "/admin/agent-sandboxes/"+path+"/stop", nil, &out)
+	return &out, err
+}
+
+// AdminStart starts a managed Runner on behalf of its owning workspace under
+// spec-administrator admission. The lifecycle wiring (including Compute binding
+// Resume) is identical to the workspace-scoped start.
+func (s *SandboxService) AdminStart(ctx context.Context, id string) (*AgentSandbox, error) {
+	path, err := pathID(id)
+	if err != nil {
+		return nil, err
+	}
+	var out AgentSandbox
+	err = s.do(ctx, http.MethodPost, "/admin/agent-sandboxes/"+path+"/start", nil, &out)
+	return &out, err
+}
+
 // TerminalToken obtains the short-lived token used by the terminal WebSocket.
 func (s *SandboxService) TerminalToken(ctx context.Context, id string) (*SandboxTerminalToken, error) {
 	path, err := pathID(id)
@@ -88,6 +114,13 @@ func (s *SandboxService) TerminalToken(ctx context.Context, id string) (*Sandbox
 	var out SandboxTerminalToken
 	err = s.do(ctx, http.MethodGet, "/agent-sandboxes/"+path+"/terminal", nil, &out)
 	return &out, err
+}
+
+// Specifications lists the enabled entries in the workspace sandbox catalog.
+func (s *SandboxService) Specifications(ctx context.Context) ([]*SandboxCatalogSpec, error) {
+	var out []*SandboxCatalogSpec
+	err := s.do(ctx, http.MethodGet, "/agent-sandboxes/specs", nil, &out)
+	return out, err
 }
 
 func (s *SandboxService) Create(ctx context.Context, request *SandboxCreateRequest) (*AgentSandbox, error) {
@@ -109,6 +142,28 @@ func (s *SandboxService) Get(ctx context.Context, id string) (*AgentSandbox, err
 	}
 	var out AgentSandbox
 	err = s.do(ctx, http.MethodGet, "/agent-sandboxes/"+path, nil, &out)
+	return &out, err
+}
+
+// Start resumes a stopped managed sandbox.
+func (s *SandboxService) Start(ctx context.Context, id string) (*AgentSandbox, error) {
+	path, err := pathID(id)
+	if err != nil {
+		return nil, err
+	}
+	var out AgentSandbox
+	err = s.do(ctx, http.MethodPost, "/agent-sandboxes/"+path+"/start", nil, &out)
+	return &out, err
+}
+
+// Stop pauses a running managed sandbox without deleting its workspace data.
+func (s *SandboxService) Stop(ctx context.Context, id string) (*AgentSandbox, error) {
+	path, err := pathID(id)
+	if err != nil {
+		return nil, err
+	}
+	var out AgentSandbox
+	err = s.do(ctx, http.MethodPost, "/agent-sandboxes/"+path+"/stop", nil, &out)
 	return &out, err
 }
 

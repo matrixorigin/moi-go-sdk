@@ -76,8 +76,8 @@ func (s *SystemService) RouteCoverage(ctx context.Context) (*SystemRouteCoverage
 type ServiceAccountWorkspaceList = product.ServiceAccountWorkspaceList
 type ServiceAccountRoleList = product.ServiceAccountRoleList
 
-// ServiceAccountWorkspaces requires provisioner bearer, actor assertion and
-// contract-version headers; ordinary product identities cannot use this API.
+// ServiceAccountWorkspaces accepts a user PAT or a provisioner bearer and
+// actor assertion. Both use the service-account contract-version header.
 func (s *SystemService) ServiceAccountWorkspaces(ctx context.Context) (*ServiceAccountWorkspaceList, error) {
 	endpoint, err := s.client.nativeURL("/api/v1/service-accounts/workspaces")
 	if err != nil {

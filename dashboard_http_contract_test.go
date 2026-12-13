@@ -20,7 +20,9 @@ func TestDashboardMatchesSharedHTTPContract(t *testing.T) {
 	var cases []struct {
 		Name, Operation, Method, Path, CSV string
 		DashboardID                        string `json:"dashboard_id"`
+		PublicToken                        string `json:"public_token"`
 		ChartID                            string `json:"chart_id"`
+		Anonymous                          bool   `json:"anonymous"`
 		Input, Request, Response           json.RawMessage
 		Query                              map[string]string
 		Status                             int
@@ -53,7 +55,16 @@ func TestDashboardMatchesSharedHTTPContract(t *testing.T) {
 			}
 			received := make(chan any, 1)
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				if r.Method != scenario.Method || r.URL.Path != scenario.Path || !reflect.DeepEqual(r.URL.Query(), query) || r.Header.Get("X-API-Key") != "synthetic-key" || r.Header.Get("X-Workspace-ID") != "workspace-1" {
+				if r.Method != scenario.Method || r.URL.Path != scenario.Path || !reflect.DeepEqual(r.URL.Query(), query) {
+					t.Errorf("unexpected request: %s %s", r.Method, r.URL.RequestURI())
+				}
+				if scenario.Anonymous {
+					for _, header := range []string{"X-API-Key", "Authorization", "Cookie", "X-Workspace-ID", "X-MOI-Role-ID"} {
+						if got := r.Header.Get(header); got != "" {
+							t.Errorf("anonymous request leaked %s=%q", header, got)
+						}
+					}
+				} else if r.Header.Get("X-API-Key") != "synthetic-key" || r.Header.Get("X-Workspace-ID") != "workspace-1" {
 					t.Errorf("unexpected scoped request: %s %s", r.Method, r.URL.RequestURI())
 				}
 				raw, err := io.ReadAll(r.Body)
@@ -79,7 +90,13 @@ func TestDashboardMatchesSharedHTTPContract(t *testing.T) {
 				}
 			}))
 			t.Cleanup(server.Close)
-			client, err := New(server.URL+"/newmoi", WithAPIKey("synthetic-key"))
+			client, err := New(
+				server.URL+"/newmoi",
+				WithAPIKey("synthetic-key"),
+				WithToken("synthetic-bearer"),
+				WithSessionCookie("moi_session=synthetic"),
+				WithWorkspaceCurrentRoleID("workspace-1", "7"),
+			)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -112,6 +129,16 @@ func TestDashboardMatchesSharedHTTPContract(t *testing.T) {
 				result, callErr = service.Get(t.Context(), scenario.DashboardID)
 			case "delete":
 				result, callErr = service.Delete(t.Context(), scenario.DashboardID)
+			case "get-data-dashboard-publication":
+				result, callErr = service.GetDataDashboardPublication(t.Context(), scenario.DashboardID)
+			case "publish-data-dashboard":
+				request := &DataDashboardPublishRequest{}
+				decode(request)
+				result, callErr = service.PublishDataDashboard(t.Context(), scenario.DashboardID, request)
+			case "get-public-data-dashboard":
+				result, callErr = service.GetPublicDataDashboard(t.Context(), scenario.PublicToken)
+			case "get-public-data-dashboard-chart-result":
+				result, callErr = service.GetPublicDataDashboardChartResult(t.Context(), scenario.PublicToken, scenario.ChartID, options...)
 			case "create-chart", "update-chart":
 				request := &DataDashboardChartMutationRequest{}
 				decode(request)
@@ -214,5 +241,58 @@ func TestDashboardMatchesSharedHTTPContract(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestPublicDashboardAnonymousAndValidationBoundaries(t *testing.T) {
+	t.Parallel()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		for _, header := range []string{"X-API-Key", "Authorization", "Cookie", "X-Workspace-ID", "X-MOI-Role-ID"} {
+			if got := r.Header.Get(header); got != "" {
+				t.Errorf("anonymous request sent %s=%q", header, got)
+			}
+		}
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path == "/newmoi/public/data-dashboards/leaked-token" {
+			_, _ = io.WriteString(w, `{"code":"OK","msg":"ok","data":{"name":"board","published_at":"2026-11-16T04:00:00Z","charts":[{"ID":"c1","Name":"Chart","ChartType":"line","SQLText":"SELECT secret"}]}}`)
+			return
+		}
+		_, _ = io.WriteString(w, `{"code":"OK","msg":"ok","data":{"name":"board","published_at":"2026-11-16T04:00:00Z","charts":[]}}`)
+	}))
+	t.Cleanup(server.Close)
+
+	unauthClient, err := New(server.URL+"/newmoi", WithUnauthenticated())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = unauthClient.Close() })
+
+	board, err := unauthClient.Dashboard("").GetPublicDataDashboard(t.Context(), "clean-token")
+	if err != nil || board.GetName() != "board" {
+		t.Fatalf("unauthenticated public read failed: board=%+v err=%v", board, err)
+	}
+	if _, err := unauthClient.Dashboard("").GetPublicDataDashboard(t.Context(), "leaked-token"); err == nil {
+		t.Fatal("expected unknown SQLText field on PublicDataDashboardChart to fail strict decode")
+	}
+	if _, err := unauthClient.Dashboard("").GetDataDashboardPublication(t.Context(), "d-1"); !IsCode(err, ErrWorkspaceRequired.Code) {
+		t.Fatalf("expected ErrWorkspaceRequired, got %v", err)
+	}
+	if _, err := unauthClient.Dashboard("ws-1").PublishDataDashboard(t.Context(), "d-1", nil); !IsCode(err, "ErrRequestRequired") {
+		t.Fatalf("expected ErrRequestRequired, got %v", err)
+	}
+	if _, err := unauthClient.Dashboard("").GetPublicDataDashboard(t.Context(), ""); !IsCode(err, ErrIDRequired.Code) {
+		t.Fatalf("expected ErrIDRequired for empty token, got %v", err)
+	}
+
+	closedServer := httptest.NewServer(http.NotFoundHandler())
+	closedURL := closedServer.URL
+	closedServer.Close()
+	offlineClient, err := New(closedURL+"/newmoi", WithUnauthenticated())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = offlineClient.Close() })
+	if _, err := offlineClient.Dashboard("").GetPublicDataDashboard(t.Context(), "tok-1"); !IsCode(err, "ErrTransportUnavailable") {
+		t.Fatalf("expected ErrTransportUnavailable when service is unreachable, got %v", err)
 	}
 }

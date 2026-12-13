@@ -499,15 +499,14 @@ type WorkspaceMember struct {
 	Name        string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Description string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
 	// enabled, disabled, pending, or deletion_incomplete (retained during deletion).
-	Status         string                 `protobuf:"bytes,4,opt,name=status,proto3" json:"status,omitempty"`
-	CreatedAt      string                 `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt      string                 `protobuf:"bytes,6,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	Reserved       bool                   `protobuf:"varint,7,opt,name=reserved,proto3" json:"reserved,omitempty"`
-	RoleList       []*WorkspaceMemberRole `protobuf:"bytes,8,rep,name=role_list,json=roleList,proto3" json:"role_list,omitempty"`
-	TagList        []*WorkspaceMemberTag  `protobuf:"bytes,9,rep,name=tag_list,json=tagList,proto3" json:"tag_list,omitempty"`
-	IamUserId      string                 `protobuf:"bytes,10,opt,name=iam_user_id,proto3" json:"iam_user_id,omitempty"`
-	GithubLogin    string                 `protobuf:"bytes,11,opt,name=github_login,proto3" json:"github_login,omitempty"`
-	AllowedActions []string               `protobuf:"bytes,12,rep,name=allowed_actions,proto3" json:"allowed_actions,omitempty"`
+	Status      string                 `protobuf:"bytes,4,opt,name=status,proto3" json:"status,omitempty"`
+	CreatedAt   string                 `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt   string                 `protobuf:"bytes,6,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Reserved    bool                   `protobuf:"varint,7,opt,name=reserved,proto3" json:"reserved,omitempty"`
+	RoleList    []*WorkspaceMemberRole `protobuf:"bytes,8,rep,name=role_list,json=roleList,proto3" json:"role_list,omitempty"`
+	TagList     []*WorkspaceMemberTag  `protobuf:"bytes,9,rep,name=tag_list,json=tagList,proto3" json:"tag_list,omitempty"`
+	IamUserId   string                 `protobuf:"bytes,10,opt,name=iam_user_id,proto3" json:"iam_user_id,omitempty"`
+	GithubLogin string                 `protobuf:"bytes,11,opt,name=github_login,proto3" json:"github_login,omitempty"`
 	// Present only for deletion_incomplete rows in the member management list.
 	Deletion      *WorkspaceMemberDeletion `protobuf:"bytes,13,opt,name=deletion,proto3" json:"deletion,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -621,13 +620,6 @@ func (x *WorkspaceMember) GetGithubLogin() string {
 	return ""
 }
 
-func (x *WorkspaceMember) GetAllowedActions() []string {
-	if x != nil {
-		return x.AllowedActions
-	}
-	return nil
-}
-
 func (x *WorkspaceMember) GetDeletion() *WorkspaceMemberDeletion {
 	if x != nil {
 		return x.Deletion
@@ -679,6 +671,61 @@ func (x *WorkspaceMemberInviteResult) GetId() string {
 	return ""
 }
 
+// Read-only enterprise SSO invitation account resolution: POST /user/resolve.
+// Only an existing active UC identity is required; no canonical user ID is
+// included because the search deliberately creates no identity or membership.
+type WorkspaceMemberResolveResult struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Account       string                 `protobuf:"bytes,1,opt,name=account,proto3" json:"account,omitempty"`
+	DisplayName   string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WorkspaceMemberResolveResult) Reset() {
+	*x = WorkspaceMemberResolveResult{}
+	mi := &file_product_workspace_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WorkspaceMemberResolveResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WorkspaceMemberResolveResult) ProtoMessage() {}
+
+func (x *WorkspaceMemberResolveResult) ProtoReflect() protoreflect.Message {
+	mi := &file_product_workspace_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WorkspaceMemberResolveResult.ProtoReflect.Descriptor instead.
+func (*WorkspaceMemberResolveResult) Descriptor() ([]byte, []int) {
+	return file_product_workspace_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *WorkspaceMemberResolveResult) GetAccount() string {
+	if x != nil {
+		return x.Account
+	}
+	return ""
+}
+
+func (x *WorkspaceMemberResolveResult) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
 type WorkspaceInvitationAcceptResult struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Accepted      bool                   `protobuf:"varint,1,opt,name=accepted,proto3" json:"accepted,omitempty"`
@@ -688,7 +735,7 @@ type WorkspaceInvitationAcceptResult struct {
 
 func (x *WorkspaceInvitationAcceptResult) Reset() {
 	*x = WorkspaceInvitationAcceptResult{}
-	mi := &file_product_workspace_proto_msgTypes[9]
+	mi := &file_product_workspace_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -700,7 +747,7 @@ func (x *WorkspaceInvitationAcceptResult) String() string {
 func (*WorkspaceInvitationAcceptResult) ProtoMessage() {}
 
 func (x *WorkspaceInvitationAcceptResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_workspace_proto_msgTypes[9]
+	mi := &file_product_workspace_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -713,7 +760,7 @@ func (x *WorkspaceInvitationAcceptResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceInvitationAcceptResult.ProtoReflect.Descriptor instead.
 func (*WorkspaceInvitationAcceptResult) Descriptor() ([]byte, []int) {
-	return file_product_workspace_proto_rawDescGZIP(), []int{9}
+	return file_product_workspace_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *WorkspaceInvitationAcceptResult) GetAccepted() bool {
@@ -733,7 +780,7 @@ type WorkspaceMemberListResult struct {
 
 func (x *WorkspaceMemberListResult) Reset() {
 	*x = WorkspaceMemberListResult{}
-	mi := &file_product_workspace_proto_msgTypes[10]
+	mi := &file_product_workspace_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -745,7 +792,7 @@ func (x *WorkspaceMemberListResult) String() string {
 func (*WorkspaceMemberListResult) ProtoMessage() {}
 
 func (x *WorkspaceMemberListResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_workspace_proto_msgTypes[10]
+	mi := &file_product_workspace_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -758,7 +805,7 @@ func (x *WorkspaceMemberListResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceMemberListResult.ProtoReflect.Descriptor instead.
 func (*WorkspaceMemberListResult) Descriptor() ([]byte, []int) {
-	return file_product_workspace_proto_rawDescGZIP(), []int{10}
+	return file_product_workspace_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *WorkspaceMemberListResult) GetTotal() int32 {
@@ -776,18 +823,22 @@ func (x *WorkspaceMemberListResult) GetUserList() []*WorkspaceMember {
 }
 
 type CurrentWorkspaceMember struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Status        string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
-	Reserved      bool                   `protobuf:"varint,4,opt,name=reserved,proto3" json:"reserved,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Id       string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name     string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Status   string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
+	Reserved bool                   `protobuf:"varint,4,opt,name=reserved,proto3" json:"reserved,omitempty"`
+	// UC account contact attributes; empty when the account does not provide them.
+	Email         string `protobuf:"bytes,5,opt,name=email,proto3" json:"email,omitempty"`
+	MobileNumber  string `protobuf:"bytes,6,opt,name=mobile_number,json=mobileNumber,proto3" json:"mobile_number,omitempty"`
+	EmailVerified bool   `protobuf:"varint,7,opt,name=email_verified,json=emailVerified,proto3" json:"email_verified,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CurrentWorkspaceMember) Reset() {
 	*x = CurrentWorkspaceMember{}
-	mi := &file_product_workspace_proto_msgTypes[11]
+	mi := &file_product_workspace_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -799,7 +850,7 @@ func (x *CurrentWorkspaceMember) String() string {
 func (*CurrentWorkspaceMember) ProtoMessage() {}
 
 func (x *CurrentWorkspaceMember) ProtoReflect() protoreflect.Message {
-	mi := &file_product_workspace_proto_msgTypes[11]
+	mi := &file_product_workspace_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -812,7 +863,7 @@ func (x *CurrentWorkspaceMember) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CurrentWorkspaceMember.ProtoReflect.Descriptor instead.
 func (*CurrentWorkspaceMember) Descriptor() ([]byte, []int) {
-	return file_product_workspace_proto_rawDescGZIP(), []int{11}
+	return file_product_workspace_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *CurrentWorkspaceMember) GetId() string {
@@ -843,6 +894,27 @@ func (x *CurrentWorkspaceMember) GetReserved() bool {
 	return false
 }
 
+func (x *CurrentWorkspaceMember) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *CurrentWorkspaceMember) GetMobileNumber() string {
+	if x != nil {
+		return x.MobileNumber
+	}
+	return ""
+}
+
+func (x *CurrentWorkspaceMember) GetEmailVerified() bool {
+	if x != nil {
+		return x.EmailVerified
+	}
+	return false
+}
+
 type WorkspaceIAMRoleOption struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	RoleId           string                 `protobuf:"bytes,1,opt,name=role_id,json=roleId,proto3" json:"role_id,omitempty"`
@@ -858,7 +930,7 @@ type WorkspaceIAMRoleOption struct {
 
 func (x *WorkspaceIAMRoleOption) Reset() {
 	*x = WorkspaceIAMRoleOption{}
-	mi := &file_product_workspace_proto_msgTypes[12]
+	mi := &file_product_workspace_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -870,7 +942,7 @@ func (x *WorkspaceIAMRoleOption) String() string {
 func (*WorkspaceIAMRoleOption) ProtoMessage() {}
 
 func (x *WorkspaceIAMRoleOption) ProtoReflect() protoreflect.Message {
-	mi := &file_product_workspace_proto_msgTypes[12]
+	mi := &file_product_workspace_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -883,7 +955,7 @@ func (x *WorkspaceIAMRoleOption) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceIAMRoleOption.ProtoReflect.Descriptor instead.
 func (*WorkspaceIAMRoleOption) Descriptor() ([]byte, []int) {
-	return file_product_workspace_proto_rawDescGZIP(), []int{12}
+	return file_product_workspace_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *WorkspaceIAMRoleOption) GetRoleId() string {
@@ -953,7 +1025,7 @@ type WorkspaceIAMPrincipalContext struct {
 
 func (x *WorkspaceIAMPrincipalContext) Reset() {
 	*x = WorkspaceIAMPrincipalContext{}
-	mi := &file_product_workspace_proto_msgTypes[13]
+	mi := &file_product_workspace_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -965,7 +1037,7 @@ func (x *WorkspaceIAMPrincipalContext) String() string {
 func (*WorkspaceIAMPrincipalContext) ProtoMessage() {}
 
 func (x *WorkspaceIAMPrincipalContext) ProtoReflect() protoreflect.Message {
-	mi := &file_product_workspace_proto_msgTypes[13]
+	mi := &file_product_workspace_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -978,7 +1050,7 @@ func (x *WorkspaceIAMPrincipalContext) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceIAMPrincipalContext.ProtoReflect.Descriptor instead.
 func (*WorkspaceIAMPrincipalContext) Descriptor() ([]byte, []int) {
-	return file_product_workspace_proto_rawDescGZIP(), []int{13}
+	return file_product_workspace_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *WorkspaceIAMPrincipalContext) GetRoles() []*WorkspaceIAMRoleOption {
@@ -1066,7 +1138,7 @@ type WorkspaceIAMCapability struct {
 
 func (x *WorkspaceIAMCapability) Reset() {
 	*x = WorkspaceIAMCapability{}
-	mi := &file_product_workspace_proto_msgTypes[14]
+	mi := &file_product_workspace_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1078,7 +1150,7 @@ func (x *WorkspaceIAMCapability) String() string {
 func (*WorkspaceIAMCapability) ProtoMessage() {}
 
 func (x *WorkspaceIAMCapability) ProtoReflect() protoreflect.Message {
-	mi := &file_product_workspace_proto_msgTypes[14]
+	mi := &file_product_workspace_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1091,7 +1163,7 @@ func (x *WorkspaceIAMCapability) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceIAMCapability.ProtoReflect.Descriptor instead.
 func (*WorkspaceIAMCapability) Descriptor() ([]byte, []int) {
-	return file_product_workspace_proto_rawDescGZIP(), []int{14}
+	return file_product_workspace_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *WorkspaceIAMCapability) GetCapabilityId() string {
@@ -1157,7 +1229,7 @@ type WorkspaceIAMCapabilities struct {
 
 func (x *WorkspaceIAMCapabilities) Reset() {
 	*x = WorkspaceIAMCapabilities{}
-	mi := &file_product_workspace_proto_msgTypes[15]
+	mi := &file_product_workspace_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1169,7 +1241,7 @@ func (x *WorkspaceIAMCapabilities) String() string {
 func (*WorkspaceIAMCapabilities) ProtoMessage() {}
 
 func (x *WorkspaceIAMCapabilities) ProtoReflect() protoreflect.Message {
-	mi := &file_product_workspace_proto_msgTypes[15]
+	mi := &file_product_workspace_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1182,7 +1254,7 @@ func (x *WorkspaceIAMCapabilities) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceIAMCapabilities.ProtoReflect.Descriptor instead.
 func (*WorkspaceIAMCapabilities) Descriptor() ([]byte, []int) {
-	return file_product_workspace_proto_rawDescGZIP(), []int{15}
+	return file_product_workspace_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *WorkspaceIAMCapabilities) GetEffectiveRoleId() string {
@@ -1227,93 +1299,14 @@ func (x *WorkspaceIAMCapabilities) GetUnsupportedCapabilityIds() []string {
 	return nil
 }
 
-// Compact /user/info projection. Field numbers retain the original nested wire contract.
-type WorkspaceIAMBootstrapRoleOption struct {
-	state            protoimpl.MessageState `protogen:"open.v1"`
-	RoleId           string                 `protobuf:"bytes,1,opt,name=role_id,json=roleId,proto3" json:"role_id,omitempty"`
-	RoleName         string                 `protobuf:"bytes,2,opt,name=role_name,json=roleName,proto3" json:"role_name,omitempty"`
-	LifecycleVersion int64                  `protobuf:"varint,4,opt,name=lifecycle_version,json=lifecycleVersion,proto3" json:"lifecycle_version,omitempty"`
-	Selectable       bool                   `protobuf:"varint,6,opt,name=selectable,proto3" json:"selectable,omitempty"`
-	DisabledReason   string                 `protobuf:"bytes,7,opt,name=disabled_reason,json=disabledReason,proto3" json:"disabled_reason,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *WorkspaceIAMBootstrapRoleOption) Reset() {
-	*x = WorkspaceIAMBootstrapRoleOption{}
-	mi := &file_product_workspace_proto_msgTypes[16]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkspaceIAMBootstrapRoleOption) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkspaceIAMBootstrapRoleOption) ProtoMessage() {}
-
-func (x *WorkspaceIAMBootstrapRoleOption) ProtoReflect() protoreflect.Message {
-	mi := &file_product_workspace_proto_msgTypes[16]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkspaceIAMBootstrapRoleOption.ProtoReflect.Descriptor instead.
-func (*WorkspaceIAMBootstrapRoleOption) Descriptor() ([]byte, []int) {
-	return file_product_workspace_proto_rawDescGZIP(), []int{16}
-}
-
-func (x *WorkspaceIAMBootstrapRoleOption) GetRoleId() string {
-	if x != nil {
-		return x.RoleId
-	}
-	return ""
-}
-
-func (x *WorkspaceIAMBootstrapRoleOption) GetRoleName() string {
-	if x != nil {
-		return x.RoleName
-	}
-	return ""
-}
-
-func (x *WorkspaceIAMBootstrapRoleOption) GetLifecycleVersion() int64 {
-	if x != nil {
-		return x.LifecycleVersion
-	}
-	return 0
-}
-
-func (x *WorkspaceIAMBootstrapRoleOption) GetSelectable() bool {
-	if x != nil {
-		return x.Selectable
-	}
-	return false
-}
-
-func (x *WorkspaceIAMBootstrapRoleOption) GetDisabledReason() string {
-	if x != nil {
-		return x.DisabledReason
-	}
-	return ""
-}
-
+// /user/info returns the role used by the session. Role choices are read via /iam/me/roles.
 type WorkspaceIAMBootstrapPrincipalContext struct {
-	state              protoimpl.MessageState             `protogen:"open.v1"`
-	Roles              []*WorkspaceIAMBootstrapRoleOption `protobuf:"bytes,1,rep,name=roles,proto3" json:"roles,omitempty"`
-	DefaultRoleId      string                             `protobuf:"bytes,2,opt,name=default_role_id,json=defaultRoleId,proto3" json:"default_role_id,omitempty"`
-	DefaultRoleVersion int64                              `protobuf:"varint,3,opt,name=default_role_version,json=defaultRoleVersion,proto3" json:"default_role_version,omitempty"`
-	ExplicitRoleId     string                             `protobuf:"bytes,4,opt,name=explicit_role_id,json=explicitRoleId,proto3" json:"explicit_role_id,omitempty"`
-	EffectiveRoleId    string                             `protobuf:"bytes,5,opt,name=effective_role_id,json=effectiveRoleId,proto3" json:"effective_role_id,omitempty"`
-	RoleContextStatus  string                             `protobuf:"bytes,6,opt,name=role_context_status,json=roleContextStatus,proto3" json:"role_context_status,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	ExplicitRoleId    string                 `protobuf:"bytes,4,opt,name=explicit_role_id,json=explicitRoleId,proto3" json:"explicit_role_id,omitempty"`
+	EffectiveRoleId   string                 `protobuf:"bytes,5,opt,name=effective_role_id,json=effectiveRoleId,proto3" json:"effective_role_id,omitempty"`
+	RoleContextStatus string                 `protobuf:"bytes,6,opt,name=role_context_status,json=roleContextStatus,proto3" json:"role_context_status,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *WorkspaceIAMBootstrapPrincipalContext) Reset() {
@@ -1346,27 +1339,6 @@ func (*WorkspaceIAMBootstrapPrincipalContext) Descriptor() ([]byte, []int) {
 	return file_product_workspace_proto_rawDescGZIP(), []int{17}
 }
 
-func (x *WorkspaceIAMBootstrapPrincipalContext) GetRoles() []*WorkspaceIAMBootstrapRoleOption {
-	if x != nil {
-		return x.Roles
-	}
-	return nil
-}
-
-func (x *WorkspaceIAMBootstrapPrincipalContext) GetDefaultRoleId() string {
-	if x != nil {
-		return x.DefaultRoleId
-	}
-	return ""
-}
-
-func (x *WorkspaceIAMBootstrapPrincipalContext) GetDefaultRoleVersion() int64 {
-	if x != nil {
-		return x.DefaultRoleVersion
-	}
-	return 0
-}
-
 func (x *WorkspaceIAMBootstrapPrincipalContext) GetExplicitRoleId() string {
 	if x != nil {
 		return x.ExplicitRoleId
@@ -1388,150 +1360,6 @@ func (x *WorkspaceIAMBootstrapPrincipalContext) GetRoleContextStatus() string {
 	return ""
 }
 
-type WorkspaceIAMBootstrapCapability struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	CapabilityId  string                 `protobuf:"bytes,1,opt,name=capability_id,json=capabilityId,proto3" json:"capability_id,omitempty"`
-	ReasonCode    string                 `protobuf:"bytes,4,opt,name=reason_code,json=reasonCode,proto3" json:"reason_code,omitempty"`
-	Allowed       bool                   `protobuf:"varint,5,opt,name=allowed,proto3" json:"allowed,omitempty"`
-	AllResources  bool                   `protobuf:"varint,6,opt,name=all_resources,json=allResources,proto3" json:"all_resources,omitempty"`
-	ResourceIds   []string               `protobuf:"bytes,7,rep,name=resource_ids,json=resourceIds,proto3" json:"resource_ids,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *WorkspaceIAMBootstrapCapability) Reset() {
-	*x = WorkspaceIAMBootstrapCapability{}
-	mi := &file_product_workspace_proto_msgTypes[18]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkspaceIAMBootstrapCapability) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkspaceIAMBootstrapCapability) ProtoMessage() {}
-
-func (x *WorkspaceIAMBootstrapCapability) ProtoReflect() protoreflect.Message {
-	mi := &file_product_workspace_proto_msgTypes[18]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkspaceIAMBootstrapCapability.ProtoReflect.Descriptor instead.
-func (*WorkspaceIAMBootstrapCapability) Descriptor() ([]byte, []int) {
-	return file_product_workspace_proto_rawDescGZIP(), []int{18}
-}
-
-func (x *WorkspaceIAMBootstrapCapability) GetCapabilityId() string {
-	if x != nil {
-		return x.CapabilityId
-	}
-	return ""
-}
-
-func (x *WorkspaceIAMBootstrapCapability) GetReasonCode() string {
-	if x != nil {
-		return x.ReasonCode
-	}
-	return ""
-}
-
-func (x *WorkspaceIAMBootstrapCapability) GetAllowed() bool {
-	if x != nil {
-		return x.Allowed
-	}
-	return false
-}
-
-func (x *WorkspaceIAMBootstrapCapability) GetAllResources() bool {
-	if x != nil {
-		return x.AllResources
-	}
-	return false
-}
-
-func (x *WorkspaceIAMBootstrapCapability) GetResourceIds() []string {
-	if x != nil {
-		return x.ResourceIds
-	}
-	return nil
-}
-
-type WorkspaceIAMBootstrapCapabilities struct {
-	state           protoimpl.MessageState             `protogen:"open.v1"`
-	EffectiveRoleId string                             `protobuf:"bytes,1,opt,name=effective_role_id,json=effectiveRoleId,proto3" json:"effective_role_id,omitempty"`
-	RequestId       string                             `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
-	TraceId         string                             `protobuf:"bytes,4,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
-	Items           []*WorkspaceIAMBootstrapCapability `protobuf:"bytes,5,rep,name=items,proto3" json:"items,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
-}
-
-func (x *WorkspaceIAMBootstrapCapabilities) Reset() {
-	*x = WorkspaceIAMBootstrapCapabilities{}
-	mi := &file_product_workspace_proto_msgTypes[19]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkspaceIAMBootstrapCapabilities) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkspaceIAMBootstrapCapabilities) ProtoMessage() {}
-
-func (x *WorkspaceIAMBootstrapCapabilities) ProtoReflect() protoreflect.Message {
-	mi := &file_product_workspace_proto_msgTypes[19]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkspaceIAMBootstrapCapabilities.ProtoReflect.Descriptor instead.
-func (*WorkspaceIAMBootstrapCapabilities) Descriptor() ([]byte, []int) {
-	return file_product_workspace_proto_rawDescGZIP(), []int{19}
-}
-
-func (x *WorkspaceIAMBootstrapCapabilities) GetEffectiveRoleId() string {
-	if x != nil {
-		return x.EffectiveRoleId
-	}
-	return ""
-}
-
-func (x *WorkspaceIAMBootstrapCapabilities) GetRequestId() string {
-	if x != nil {
-		return x.RequestId
-	}
-	return ""
-}
-
-func (x *WorkspaceIAMBootstrapCapabilities) GetTraceId() string {
-	if x != nil {
-		return x.TraceId
-	}
-	return ""
-}
-
-func (x *WorkspaceIAMBootstrapCapabilities) GetItems() []*WorkspaceIAMBootstrapCapability {
-	if x != nil {
-		return x.Items
-	}
-	return nil
-}
-
 type CurrentWorkspacePrincipalResult struct {
 	state              protoimpl.MessageState                 `protogen:"open.v1"`
 	User               string                                 `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
@@ -1539,7 +1367,6 @@ type CurrentWorkspacePrincipalResult struct {
 	IsAdmin            bool                                   `protobuf:"varint,3,opt,name=is_admin,json=isAdmin,proto3" json:"is_admin,omitempty"`
 	UserInfo           *CurrentWorkspaceMember                `protobuf:"bytes,4,opt,name=user_info,json=userInfo,proto3" json:"user_info,omitempty"`
 	IamContext         *WorkspaceIAMBootstrapPrincipalContext `protobuf:"bytes,5,opt,name=iam_context,json=iamContext,proto3" json:"iam_context,omitempty"`
-	IamCapabilities    *WorkspaceIAMBootstrapCapabilities     `protobuf:"bytes,6,opt,name=iam_capabilities,json=iamCapabilities,proto3" json:"iam_capabilities,omitempty"`
 	IamSnapshotVersion string                                 `protobuf:"bytes,7,opt,name=iam_snapshot_version,json=iamSnapshotVersion,proto3" json:"iam_snapshot_version,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
@@ -1547,7 +1374,7 @@ type CurrentWorkspacePrincipalResult struct {
 
 func (x *CurrentWorkspacePrincipalResult) Reset() {
 	*x = CurrentWorkspacePrincipalResult{}
-	mi := &file_product_workspace_proto_msgTypes[20]
+	mi := &file_product_workspace_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1559,7 +1386,7 @@ func (x *CurrentWorkspacePrincipalResult) String() string {
 func (*CurrentWorkspacePrincipalResult) ProtoMessage() {}
 
 func (x *CurrentWorkspacePrincipalResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_workspace_proto_msgTypes[20]
+	mi := &file_product_workspace_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1572,7 +1399,7 @@ func (x *CurrentWorkspacePrincipalResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CurrentWorkspacePrincipalResult.ProtoReflect.Descriptor instead.
 func (*CurrentWorkspacePrincipalResult) Descriptor() ([]byte, []int) {
-	return file_product_workspace_proto_rawDescGZIP(), []int{20}
+	return file_product_workspace_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *CurrentWorkspacePrincipalResult) GetUser() string {
@@ -1610,13 +1437,6 @@ func (x *CurrentWorkspacePrincipalResult) GetIamContext() *WorkspaceIAMBootstrap
 	return nil
 }
 
-func (x *CurrentWorkspacePrincipalResult) GetIamCapabilities() *WorkspaceIAMBootstrapCapabilities {
-	if x != nil {
-		return x.IamCapabilities
-	}
-	return nil
-}
-
 func (x *CurrentWorkspacePrincipalResult) GetIamSnapshotVersion() string {
 	if x != nil {
 		return x.IamSnapshotVersion
@@ -1641,7 +1461,7 @@ type WorkspaceCreationJob struct {
 
 func (x *WorkspaceCreationJob) Reset() {
 	*x = WorkspaceCreationJob{}
-	mi := &file_product_workspace_proto_msgTypes[21]
+	mi := &file_product_workspace_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1653,7 +1473,7 @@ func (x *WorkspaceCreationJob) String() string {
 func (*WorkspaceCreationJob) ProtoMessage() {}
 
 func (x *WorkspaceCreationJob) ProtoReflect() protoreflect.Message {
-	mi := &file_product_workspace_proto_msgTypes[21]
+	mi := &file_product_workspace_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1666,7 +1486,7 @@ func (x *WorkspaceCreationJob) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceCreationJob.ProtoReflect.Descriptor instead.
 func (*WorkspaceCreationJob) Descriptor() ([]byte, []int) {
-	return file_product_workspace_proto_rawDescGZIP(), []int{21}
+	return file_product_workspace_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *WorkspaceCreationJob) GetId() string {
@@ -1741,7 +1561,7 @@ type WorkspaceCreationsResult struct {
 
 func (x *WorkspaceCreationsResult) Reset() {
 	*x = WorkspaceCreationsResult{}
-	mi := &file_product_workspace_proto_msgTypes[22]
+	mi := &file_product_workspace_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1753,7 +1573,7 @@ func (x *WorkspaceCreationsResult) String() string {
 func (*WorkspaceCreationsResult) ProtoMessage() {}
 
 func (x *WorkspaceCreationsResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_workspace_proto_msgTypes[22]
+	mi := &file_product_workspace_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1766,12 +1586,157 @@ func (x *WorkspaceCreationsResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceCreationsResult.ProtoReflect.Descriptor instead.
 func (*WorkspaceCreationsResult) Descriptor() ([]byte, []int) {
-	return file_product_workspace_proto_rawDescGZIP(), []int{22}
+	return file_product_workspace_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *WorkspaceCreationsResult) GetCreations() []*WorkspaceCreationJob {
 	if x != nil {
 		return x.Creations
+	}
+	return nil
+}
+
+// Page-level decisions for the explicit decisions view of /iam/me/capabilities.
+type WorkspaceIAMCapabilityDecision struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CapabilityId  string                 `protobuf:"bytes,1,opt,name=capability_id,json=capabilityId,proto3" json:"capability_id,omitempty"`
+	ReasonCode    string                 `protobuf:"bytes,4,opt,name=reason_code,json=reasonCode,proto3" json:"reason_code,omitempty"`
+	Allowed       bool                   `protobuf:"varint,5,opt,name=allowed,proto3" json:"allowed,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WorkspaceIAMCapabilityDecision) Reset() {
+	*x = WorkspaceIAMCapabilityDecision{}
+	mi := &file_product_workspace_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WorkspaceIAMCapabilityDecision) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WorkspaceIAMCapabilityDecision) ProtoMessage() {}
+
+func (x *WorkspaceIAMCapabilityDecision) ProtoReflect() protoreflect.Message {
+	mi := &file_product_workspace_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WorkspaceIAMCapabilityDecision.ProtoReflect.Descriptor instead.
+func (*WorkspaceIAMCapabilityDecision) Descriptor() ([]byte, []int) {
+	return file_product_workspace_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *WorkspaceIAMCapabilityDecision) GetCapabilityId() string {
+	if x != nil {
+		return x.CapabilityId
+	}
+	return ""
+}
+
+func (x *WorkspaceIAMCapabilityDecision) GetReasonCode() string {
+	if x != nil {
+		return x.ReasonCode
+	}
+	return ""
+}
+
+func (x *WorkspaceIAMCapabilityDecision) GetAllowed() bool {
+	if x != nil {
+		return x.Allowed
+	}
+	return false
+}
+
+type WorkspaceIAMCapabilityDecisions struct {
+	state                    protoimpl.MessageState            `protogen:"open.v1"`
+	EffectiveRoleId          string                            `protobuf:"bytes,1,opt,name=effective_role_id,json=effectiveRoleId,proto3" json:"effective_role_id,omitempty"`
+	CapabilityVersion        string                            `protobuf:"bytes,2,opt,name=capability_version,json=capabilityVersion,proto3" json:"capability_version,omitempty"`
+	RequestId                string                            `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	TraceId                  string                            `protobuf:"bytes,4,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Items                    []*WorkspaceIAMCapabilityDecision `protobuf:"bytes,5,rep,name=items,proto3" json:"items,omitempty"`
+	UnsupportedCapabilityIds []string                          `protobuf:"bytes,6,rep,name=unsupported_capability_ids,json=unsupportedCapabilityIds,proto3" json:"unsupported_capability_ids,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *WorkspaceIAMCapabilityDecisions) Reset() {
+	*x = WorkspaceIAMCapabilityDecisions{}
+	mi := &file_product_workspace_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WorkspaceIAMCapabilityDecisions) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WorkspaceIAMCapabilityDecisions) ProtoMessage() {}
+
+func (x *WorkspaceIAMCapabilityDecisions) ProtoReflect() protoreflect.Message {
+	mi := &file_product_workspace_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WorkspaceIAMCapabilityDecisions.ProtoReflect.Descriptor instead.
+func (*WorkspaceIAMCapabilityDecisions) Descriptor() ([]byte, []int) {
+	return file_product_workspace_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *WorkspaceIAMCapabilityDecisions) GetEffectiveRoleId() string {
+	if x != nil {
+		return x.EffectiveRoleId
+	}
+	return ""
+}
+
+func (x *WorkspaceIAMCapabilityDecisions) GetCapabilityVersion() string {
+	if x != nil {
+		return x.CapabilityVersion
+	}
+	return ""
+}
+
+func (x *WorkspaceIAMCapabilityDecisions) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *WorkspaceIAMCapabilityDecisions) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *WorkspaceIAMCapabilityDecisions) GetItems() []*WorkspaceIAMCapabilityDecision {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *WorkspaceIAMCapabilityDecisions) GetUnsupportedCapabilityIds() []string {
+	if x != nil {
+		return x.UnsupportedCapabilityIds
 	}
 	return nil
 }
@@ -1823,7 +1788,7 @@ const file_product_workspace_proto_rawDesc = "" +
 	"\btrace_id\x18\x06 \x01(\tR\btrace_id\x12\x1e\n" +
 	"\n" +
 	"updated_at\x18\a \x01(\tR\n" +
-	"updated_at\"\x97\x04\n" +
+	"updated_at\"\x84\x04\n" +
 	"\x0fWorkspaceMember\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -1838,21 +1803,26 @@ const file_product_workspace_proto_rawDesc = "" +
 	"\btag_list\x18\t \x03(\v2*.matrixflow.sdk.product.WorkspaceMemberTagR\atagList\x12 \n" +
 	"\viam_user_id\x18\n" +
 	" \x01(\tR\viam_user_id\x12\"\n" +
-	"\fgithub_login\x18\v \x01(\tR\fgithub_login\x12(\n" +
-	"\x0fallowed_actions\x18\f \x03(\tR\x0fallowed_actions\x12K\n" +
-	"\bdeletion\x18\r \x01(\v2/.matrixflow.sdk.product.WorkspaceMemberDeletionR\bdeletion\"-\n" +
+	"\fgithub_login\x18\v \x01(\tR\fgithub_login\x12K\n" +
+	"\bdeletion\x18\r \x01(\v2/.matrixflow.sdk.product.WorkspaceMemberDeletionR\bdeletionJ\x04\b\f\x10\rR\x0fallowed_actions\"-\n" +
 	"\x1bWorkspaceMemberInviteResult\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"=\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"[\n" +
+	"\x1cWorkspaceMemberResolveResult\x12\x18\n" +
+	"\aaccount\x18\x01 \x01(\tR\aaccount\x12!\n" +
+	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\"=\n" +
 	"\x1fWorkspaceInvitationAcceptResult\x12\x1a\n" +
 	"\baccepted\x18\x01 \x01(\bR\baccepted\"w\n" +
 	"\x19WorkspaceMemberListResult\x12\x14\n" +
 	"\x05total\x18\x01 \x01(\x05R\x05total\x12D\n" +
-	"\tuser_list\x18\x02 \x03(\v2'.matrixflow.sdk.product.WorkspaceMemberR\buserList\"p\n" +
+	"\tuser_list\x18\x02 \x03(\v2'.matrixflow.sdk.product.WorkspaceMemberR\buserList\"\xd2\x01\n" +
 	"\x16CurrentWorkspaceMember\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
 	"\x06status\x18\x03 \x01(\tR\x06status\x12\x1a\n" +
-	"\breserved\x18\x04 \x01(\bR\breserved\"\x8e\x02\n" +
+	"\breserved\x18\x04 \x01(\bR\breserved\x12\x14\n" +
+	"\x05email\x18\x05 \x01(\tR\x05email\x12#\n" +
+	"\rmobile_number\x18\x06 \x01(\tR\fmobileNumber\x12%\n" +
+	"\x0eemail_verified\x18\a \x01(\bR\remailVerified\"\x8e\x02\n" +
 	"\x16WorkspaceIAMRoleOption\x12\x17\n" +
 	"\arole_id\x18\x01 \x01(\tR\x06roleId\x12\x1b\n" +
 	"\trole_name\x18\x02 \x01(\tR\broleName\x12'\n" +
@@ -1893,45 +1863,20 @@ const file_product_workspace_proto_rawDesc = "" +
 	"request_id\x18\x03 \x01(\tR\trequestId\x12\x19\n" +
 	"\btrace_id\x18\x04 \x01(\tR\atraceId\x12D\n" +
 	"\x05items\x18\x05 \x03(\v2..matrixflow.sdk.product.WorkspaceIAMCapabilityR\x05items\x12<\n" +
-	"\x1aunsupported_capability_ids\x18\x06 \x03(\tR\x18unsupportedCapabilityIds\"\xf7\x01\n" +
-	"\x1fWorkspaceIAMBootstrapRoleOption\x12\x17\n" +
-	"\arole_id\x18\x01 \x01(\tR\x06roleId\x12\x1b\n" +
-	"\trole_name\x18\x02 \x01(\tR\broleName\x12+\n" +
-	"\x11lifecycle_version\x18\x04 \x01(\x03R\x10lifecycleVersion\x12\x1e\n" +
-	"\n" +
-	"selectable\x18\x06 \x01(\bR\n" +
-	"selectable\x12'\n" +
-	"\x0fdisabled_reason\x18\a \x01(\tR\x0edisabledReasonJ\x04\b\x03\x10\x04J\x04\b\x05\x10\x06R\x0flifecycle_stateR\vsystem_role\"\x96\x03\n" +
-	"%WorkspaceIAMBootstrapPrincipalContext\x12M\n" +
-	"\x05roles\x18\x01 \x03(\v27.matrixflow.sdk.product.WorkspaceIAMBootstrapRoleOptionR\x05roles\x12&\n" +
-	"\x0fdefault_role_id\x18\x02 \x01(\tR\rdefaultRoleId\x120\n" +
-	"\x14default_role_version\x18\x03 \x01(\x03R\x12defaultRoleVersion\x12(\n" +
+	"\x1aunsupported_capability_ids\x18\x06 \x03(\tR\x18unsupportedCapabilityIds\"\xa1\x02\n" +
+	"%WorkspaceIAMBootstrapPrincipalContext\x12(\n" +
 	"\x10explicit_role_id\x18\x04 \x01(\tR\x0eexplicitRoleId\x12*\n" +
 	"\x11effective_role_id\x18\x05 \x01(\tR\x0feffectiveRoleId\x12.\n" +
-	"\x13role_context_status\x18\x06 \x01(\tR\x11roleContextStatusJ\x04\b\a\x10\vR\x0eschema_versionR\x12capability_versionR\n" +
-	"request_idR\btrace_id\"\xef\x01\n" +
-	"\x1fWorkspaceIAMBootstrapCapability\x12#\n" +
-	"\rcapability_id\x18\x01 \x01(\tR\fcapabilityId\x12\x1f\n" +
-	"\vreason_code\x18\x04 \x01(\tR\n" +
-	"reasonCode\x12\x18\n" +
-	"\aallowed\x18\x05 \x01(\bR\aallowed\x12#\n" +
-	"\rall_resources\x18\x06 \x01(\bR\fallResources\x12!\n" +
-	"\fresource_ids\x18\a \x03(\tR\vresourceIdsJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\taction_idR\rresource_type\"\xf2\x01\n" +
-	"!WorkspaceIAMBootstrapCapabilities\x12*\n" +
-	"\x11effective_role_id\x18\x01 \x01(\tR\x0feffectiveRoleId\x12\x1d\n" +
-	"\n" +
-	"request_id\x18\x03 \x01(\tR\trequestId\x12\x19\n" +
-	"\btrace_id\x18\x04 \x01(\tR\atraceId\x12M\n" +
-	"\x05items\x18\x05 \x03(\v27.matrixflow.sdk.product.WorkspaceIAMBootstrapCapabilityR\x05itemsJ\x04\b\x02\x10\x03R\x12capability_version\"\xa9\x03\n" +
+	"\x13role_context_status\x18\x06 \x01(\tR\x11roleContextStatusJ\x04\b\x01\x10\x04J\x04\b\a\x10\vR\x05rolesR\x0fdefault_role_idR\x14default_role_versionR\x0eschema_versionR\x12capability_versionR\n" +
+	"request_idR\btrace_id\"\xdb\x02\n" +
 	"\x1fCurrentWorkspacePrincipalResult\x12\x12\n" +
 	"\x04user\x18\x01 \x01(\tR\x04user\x12\x12\n" +
 	"\x04role\x18\x02 \x01(\tR\x04role\x12\x19\n" +
 	"\bis_admin\x18\x03 \x01(\bR\aisAdmin\x12K\n" +
 	"\tuser_info\x18\x04 \x01(\v2..matrixflow.sdk.product.CurrentWorkspaceMemberR\buserInfo\x12^\n" +
 	"\viam_context\x18\x05 \x01(\v2=.matrixflow.sdk.product.WorkspaceIAMBootstrapPrincipalContextR\n" +
-	"iamContext\x12d\n" +
-	"\x10iam_capabilities\x18\x06 \x01(\v29.matrixflow.sdk.product.WorkspaceIAMBootstrapCapabilitiesR\x0fiamCapabilities\x120\n" +
-	"\x14iam_snapshot_version\x18\a \x01(\tR\x12iamSnapshotVersion\"\x94\x02\n" +
+	"iamContext\x120\n" +
+	"\x14iam_snapshot_version\x18\a \x01(\tR\x12iamSnapshotVersionJ\x04\b\x06\x10\aR\x10iam_capabilities\"\x94\x02\n" +
 	"\x14WorkspaceCreationJob\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
@@ -1947,7 +1892,20 @@ const file_product_workspace_proto_rawDesc = "" +
 	"\n" +
 	"request_id\x18\t \x01(\tR\trequestId\"f\n" +
 	"\x18WorkspaceCreationsResult\x12J\n" +
-	"\tcreations\x18\x01 \x03(\v2,.matrixflow.sdk.product.WorkspaceCreationJobR\tcreationsB/Z-github.com/matrixorigin/moi-go-sdk/v5/productb\x06proto3"
+	"\tcreations\x18\x01 \x03(\v2,.matrixflow.sdk.product.WorkspaceCreationJobR\tcreations\"\x80\x01\n" +
+	"\x1eWorkspaceIAMCapabilityDecision\x12#\n" +
+	"\rcapability_id\x18\x01 \x01(\tR\fcapabilityId\x12\x1f\n" +
+	"\vreason_code\x18\x04 \x01(\tR\n" +
+	"reasonCode\x12\x18\n" +
+	"\aallowed\x18\x05 \x01(\bR\aallowed\"\xc2\x02\n" +
+	"\x1fWorkspaceIAMCapabilityDecisions\x12*\n" +
+	"\x11effective_role_id\x18\x01 \x01(\tR\x0feffectiveRoleId\x12-\n" +
+	"\x12capability_version\x18\x02 \x01(\tR\x11capabilityVersion\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tR\trequestId\x12\x19\n" +
+	"\btrace_id\x18\x04 \x01(\tR\atraceId\x12L\n" +
+	"\x05items\x18\x05 \x03(\v26.matrixflow.sdk.product.WorkspaceIAMCapabilityDecisionR\x05items\x12<\n" +
+	"\x1aunsupported_capability_ids\x18\x06 \x03(\tR\x18unsupportedCapabilityIdsB/Z-github.com/matrixorigin/moi-go-sdk/v5/productb\x06proto3"
 
 var (
 	file_product_workspace_proto_rawDescOnce sync.Once
@@ -1972,20 +1930,20 @@ var file_product_workspace_proto_goTypes = []any{
 	(*WorkspaceMemberDeletion)(nil),               // 6: matrixflow.sdk.product.WorkspaceMemberDeletion
 	(*WorkspaceMember)(nil),                       // 7: matrixflow.sdk.product.WorkspaceMember
 	(*WorkspaceMemberInviteResult)(nil),           // 8: matrixflow.sdk.product.WorkspaceMemberInviteResult
-	(*WorkspaceInvitationAcceptResult)(nil),       // 9: matrixflow.sdk.product.WorkspaceInvitationAcceptResult
-	(*WorkspaceMemberListResult)(nil),             // 10: matrixflow.sdk.product.WorkspaceMemberListResult
-	(*CurrentWorkspaceMember)(nil),                // 11: matrixflow.sdk.product.CurrentWorkspaceMember
-	(*WorkspaceIAMRoleOption)(nil),                // 12: matrixflow.sdk.product.WorkspaceIAMRoleOption
-	(*WorkspaceIAMPrincipalContext)(nil),          // 13: matrixflow.sdk.product.WorkspaceIAMPrincipalContext
-	(*WorkspaceIAMCapability)(nil),                // 14: matrixflow.sdk.product.WorkspaceIAMCapability
-	(*WorkspaceIAMCapabilities)(nil),              // 15: matrixflow.sdk.product.WorkspaceIAMCapabilities
-	(*WorkspaceIAMBootstrapRoleOption)(nil),       // 16: matrixflow.sdk.product.WorkspaceIAMBootstrapRoleOption
+	(*WorkspaceMemberResolveResult)(nil),          // 9: matrixflow.sdk.product.WorkspaceMemberResolveResult
+	(*WorkspaceInvitationAcceptResult)(nil),       // 10: matrixflow.sdk.product.WorkspaceInvitationAcceptResult
+	(*WorkspaceMemberListResult)(nil),             // 11: matrixflow.sdk.product.WorkspaceMemberListResult
+	(*CurrentWorkspaceMember)(nil),                // 12: matrixflow.sdk.product.CurrentWorkspaceMember
+	(*WorkspaceIAMRoleOption)(nil),                // 13: matrixflow.sdk.product.WorkspaceIAMRoleOption
+	(*WorkspaceIAMPrincipalContext)(nil),          // 14: matrixflow.sdk.product.WorkspaceIAMPrincipalContext
+	(*WorkspaceIAMCapability)(nil),                // 15: matrixflow.sdk.product.WorkspaceIAMCapability
+	(*WorkspaceIAMCapabilities)(nil),              // 16: matrixflow.sdk.product.WorkspaceIAMCapabilities
 	(*WorkspaceIAMBootstrapPrincipalContext)(nil), // 17: matrixflow.sdk.product.WorkspaceIAMBootstrapPrincipalContext
-	(*WorkspaceIAMBootstrapCapability)(nil),       // 18: matrixflow.sdk.product.WorkspaceIAMBootstrapCapability
-	(*WorkspaceIAMBootstrapCapabilities)(nil),     // 19: matrixflow.sdk.product.WorkspaceIAMBootstrapCapabilities
-	(*CurrentWorkspacePrincipalResult)(nil),       // 20: matrixflow.sdk.product.CurrentWorkspacePrincipalResult
-	(*WorkspaceCreationJob)(nil),                  // 21: matrixflow.sdk.product.WorkspaceCreationJob
-	(*WorkspaceCreationsResult)(nil),              // 22: matrixflow.sdk.product.WorkspaceCreationsResult
+	(*CurrentWorkspacePrincipalResult)(nil),       // 18: matrixflow.sdk.product.CurrentWorkspacePrincipalResult
+	(*WorkspaceCreationJob)(nil),                  // 19: matrixflow.sdk.product.WorkspaceCreationJob
+	(*WorkspaceCreationsResult)(nil),              // 20: matrixflow.sdk.product.WorkspaceCreationsResult
+	(*WorkspaceIAMCapabilityDecision)(nil),        // 21: matrixflow.sdk.product.WorkspaceIAMCapabilityDecision
+	(*WorkspaceIAMCapabilityDecisions)(nil),       // 22: matrixflow.sdk.product.WorkspaceIAMCapabilityDecisions
 }
 var file_product_workspace_proto_depIdxs = []int32{
 	0,  // 0: matrixflow.sdk.product.WorkspaceListResult.workspaces:type_name -> matrixflow.sdk.product.Workspace
@@ -1993,19 +1951,17 @@ var file_product_workspace_proto_depIdxs = []int32{
 	5,  // 2: matrixflow.sdk.product.WorkspaceMember.tag_list:type_name -> matrixflow.sdk.product.WorkspaceMemberTag
 	6,  // 3: matrixflow.sdk.product.WorkspaceMember.deletion:type_name -> matrixflow.sdk.product.WorkspaceMemberDeletion
 	7,  // 4: matrixflow.sdk.product.WorkspaceMemberListResult.user_list:type_name -> matrixflow.sdk.product.WorkspaceMember
-	12, // 5: matrixflow.sdk.product.WorkspaceIAMPrincipalContext.roles:type_name -> matrixflow.sdk.product.WorkspaceIAMRoleOption
-	14, // 6: matrixflow.sdk.product.WorkspaceIAMCapabilities.items:type_name -> matrixflow.sdk.product.WorkspaceIAMCapability
-	16, // 7: matrixflow.sdk.product.WorkspaceIAMBootstrapPrincipalContext.roles:type_name -> matrixflow.sdk.product.WorkspaceIAMBootstrapRoleOption
-	18, // 8: matrixflow.sdk.product.WorkspaceIAMBootstrapCapabilities.items:type_name -> matrixflow.sdk.product.WorkspaceIAMBootstrapCapability
-	11, // 9: matrixflow.sdk.product.CurrentWorkspacePrincipalResult.user_info:type_name -> matrixflow.sdk.product.CurrentWorkspaceMember
-	17, // 10: matrixflow.sdk.product.CurrentWorkspacePrincipalResult.iam_context:type_name -> matrixflow.sdk.product.WorkspaceIAMBootstrapPrincipalContext
-	19, // 11: matrixflow.sdk.product.CurrentWorkspacePrincipalResult.iam_capabilities:type_name -> matrixflow.sdk.product.WorkspaceIAMBootstrapCapabilities
-	21, // 12: matrixflow.sdk.product.WorkspaceCreationsResult.creations:type_name -> matrixflow.sdk.product.WorkspaceCreationJob
-	13, // [13:13] is the sub-list for method output_type
-	13, // [13:13] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	13, // 5: matrixflow.sdk.product.WorkspaceIAMPrincipalContext.roles:type_name -> matrixflow.sdk.product.WorkspaceIAMRoleOption
+	15, // 6: matrixflow.sdk.product.WorkspaceIAMCapabilities.items:type_name -> matrixflow.sdk.product.WorkspaceIAMCapability
+	12, // 7: matrixflow.sdk.product.CurrentWorkspacePrincipalResult.user_info:type_name -> matrixflow.sdk.product.CurrentWorkspaceMember
+	17, // 8: matrixflow.sdk.product.CurrentWorkspacePrincipalResult.iam_context:type_name -> matrixflow.sdk.product.WorkspaceIAMBootstrapPrincipalContext
+	19, // 9: matrixflow.sdk.product.WorkspaceCreationsResult.creations:type_name -> matrixflow.sdk.product.WorkspaceCreationJob
+	21, // 10: matrixflow.sdk.product.WorkspaceIAMCapabilityDecisions.items:type_name -> matrixflow.sdk.product.WorkspaceIAMCapabilityDecision
+	11, // [11:11] is the sub-list for method output_type
+	11, // [11:11] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_product_workspace_proto_init() }

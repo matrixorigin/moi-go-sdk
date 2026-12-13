@@ -7,6 +7,7 @@ import (
 	"math"
 	"net/http"
 	"strconv"
+	"strings"
 
 	product "github.com/matrixorigin/moi-go-sdk/v5/product"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -80,47 +81,44 @@ func parseProductResponse(body []byte, result any, requestID string) error {
 	if strictObject {
 		result = wrapped.value
 	}
+	var envelope productResponse
 	invalid := func(cause error) error {
-		return &Error{Code: "ErrResponseInvalid", Message: "product response is not a valid envelope", RequestID: requestID, cause: cause}
+		return &Error{Code: CodeErrResponseInvalid, Message: "product response is not a valid envelope", RequestID: requestID, cause: cause}
 	}
 	if len(body) == 0 {
 		if requireEnvelope {
 			return invalid(nil)
 		}
 		if result != nil {
-			return &Error{Code: "ErrResponseInvalid", Message: "product response is empty", RequestID: requestID}
+			return &Error{Code: CodeErrResponseInvalid, Message: "product response is empty", RequestID: requestID}
 		}
 		return nil
 	}
 	var fields map[string]json.RawMessage
 	if err := json.Unmarshal(body, &fields); err != nil {
 		if requireEnvelope {
-			return &Error{Code: "ErrResponseInvalid", Message: "product response is not a valid envelope", RequestID: requestID}
+			return invalid(err)
 		}
 		return unmarshalRawProductResponse(body, result)
 	}
 	if !isProductEnvelope(fields) {
 		if requireEnvelope {
-			return &Error{Code: "ErrResponseInvalid", Message: "product response is missing envelope", RequestID: requestID}
+			return &Error{Code: CodeErrResponseInvalid, Message: "product response is missing envelope", RequestID: requestID}
 		}
 		return unmarshalRawProductResponse(body, result)
 	}
 
-	var envelope productResponse
+	envelope.Data = fields["data"]
+	if raw, exists := fields["details"]; exists {
+		if err := json.Unmarshal(raw, &envelope.Details); err != nil {
+			return invalid(err)
+		}
+	}
 	if err := json.Unmarshal(body, &envelope); err != nil {
 		return invalid(err)
 	}
 	if requireEnvelope {
-		switch code := envelope.Code.(type) {
-		case string:
-			if code == "" {
-				return invalid(nil)
-			}
-		case float64:
-			if math.Trunc(code) != code {
-				return invalid(nil)
-			}
-		default:
+		if _, valid := publicErrorCode(envelope.Code); !valid {
 			return invalid(nil)
 		}
 		for _, key := range []string{"msg", "message"} {
@@ -133,38 +131,48 @@ func parseProductResponse(body []byte, result any, requestID string) error {
 		}
 	}
 	if !isSuccessCode(envelope.Code) {
+		code, valid := publicFailureCode(envelope.Code)
+		if !valid {
+			return invalid(nil)
+		}
+		message := firstNonEmpty(envelope.Message, envelope.Msg)
+		if strings.TrimSpace(message) == "" {
+			return invalid(nil)
+		}
 		return &Error{
-			Code:      codeString(envelope.Code),
-			Message:   firstNonEmpty(envelope.Message, envelope.Msg),
+			Code:      code,
+			Message:   message,
 			RequestID: requestID,
 			Details:   envelope.Details,
 			Data:      envelope.Data,
 		}
 	}
+	// Successful data is DTO input, never public response-contract diagnostics.
+	successData := envelope.Data
+	envelope.Data = nil
 	if result == nil {
 		return nil
 	}
-	if string(envelope.Data) == "null" {
+	if string(successData) == "null" {
 		if _, ok := result.(productNullableData); ok {
-			return unmarshalProductResponseData(envelope.Data, result, "data")
+			return unmarshalProductResponseData(successData, result, "data")
 		}
-		return &Error{Code: "ErrResponseInvalid", Message: "product response data must not be null", RequestID: requestID, Details: envelope.Details}
+		return &Error{Code: CodeErrResponseInvalid, Message: "product response data must not be null", RequestID: requestID}
 	}
-	if len(envelope.Data) == 0 {
+	if len(successData) == 0 {
 		return &Error{
-			Code:      "ErrResponseInvalid",
+			Code:      CodeErrResponseInvalid,
 			Message:   "product response envelope missing data",
 			RequestID: requestID,
-			Details:   envelope.Details,
 		}
 	}
 	if strictObject {
 		var object map[string]json.RawMessage
-		if json.Unmarshal(envelope.Data, &object) != nil || object == nil {
+		if json.Unmarshal(successData, &object) != nil || object == nil {
 			return invalid(nil)
 		}
 	}
-	err := unmarshalProductResponseData(envelope.Data, result, "data")
+	err := unmarshalProductResponseData(successData, result, "data")
 	if err != nil && requireEnvelope {
 		return invalid(err)
 	}
@@ -286,10 +294,15 @@ func unmarshalParserEndpointList(data []byte, out *parserEndpointList, label str
 }
 
 func parseHTTPError(status int, body []byte, requestID string) error {
-	invalid := &Error{Code: "ErrResponseInvalid", Message: "product error response is invalid", Status: status, RequestID: requestID}
+	invalid := func(cause error) error {
+		return &Error{Code: CodeErrResponseInvalid, Message: "product error response is invalid", Status: status, RequestID: requestID, cause: cause}
+	}
 	var fields map[string]json.RawMessage
-	if json.Unmarshal(body, &fields) != nil || fields == nil {
-		return invalid
+	if err := json.Unmarshal(body, &fields); err != nil {
+		return invalid(err)
+	}
+	if fields == nil {
+		return invalid(nil)
 	}
 	if _, exists := fields["jsonrpc"]; exists {
 		var rpc struct {
@@ -310,8 +323,11 @@ func parseHTTPError(status int, body []byte, requestID string) error {
 				validID = true
 			}
 		}
-		if json.Unmarshal(body, &rpc) != nil || rpc.JSONRPC != "2.0" || !hasID || !validID || hasResult || rpc.Error == nil || rpc.Error.Code == nil || rpc.Error.Message == "" {
-			return invalid
+		if err := json.Unmarshal(body, &rpc); err != nil {
+			return invalid(err)
+		}
+		if rpc.JSONRPC != "2.0" || !hasID || !validID || hasResult || rpc.Error == nil || rpc.Error.Code == nil || *rpc.Error.Code == 0 || *rpc.Error.Code == 200 || strings.TrimSpace(rpc.Error.Message) == "" {
+			return invalid(nil)
 		}
 		return &Error{Code: strconv.Itoa(*rpc.Error.Code), Message: rpc.Error.Message, Status: status, RequestID: requestID, Data: rpc.Error.Data}
 	}
@@ -321,7 +337,7 @@ func parseHTTPError(status int, body []byte, requestID string) error {
 	if !productCode && !runtimeCode && json.Unmarshal(fields["error"], &proxyCode) == nil && proxyCode == "policy_denied" {
 		var detail string
 		if status != http.StatusForbidden || json.Unmarshal(fields["detail"], &detail) != nil || detail == "" {
-			return invalid
+			return invalid(nil)
 		}
 		// OpenShell's proxy rejected the request before the Product API. Keep
 		// its machine reason distinct from Catalog IAM and raw detail out of
@@ -343,62 +359,84 @@ func parseHTTPError(status int, body []byte, requestID string) error {
 				Retryable *bool  `json:"retryable"`
 			} `json:"error"`
 		}
-		if json.Unmarshal(body, &nested) != nil || nested.Error == nil || nested.Error.Message == "" {
-			return invalid
+		if err := json.Unmarshal(body, &nested); err != nil {
+			return invalid(err)
 		}
-		switch code := nested.Error.Code.(type) {
-		case string:
-			if code == "" {
-				return invalid
-			}
-		case float64:
-			if math.Trunc(code) != code {
-				return invalid
-			}
-		default:
-			return invalid
+		if nested.Error == nil || strings.TrimSpace(nested.Error.Message) == "" {
+			return invalid(nil)
 		}
-		details := map[string]any{}
+		code, valid := publicFailureCode(nested.Error.Code)
+		if !valid {
+			return invalid(nil)
+		}
+		nestedDetails := map[string]any{}
+		if nested.Error.RequestID != "" {
+			nestedDetails["request_id"] = nested.Error.RequestID
+		}
 		if nested.Error.Retryable != nil {
-			details["retryable"] = fmt.Sprint(*nested.Error.Retryable)
+			nestedDetails["retryable"] = fmt.Sprint(*nested.Error.Retryable)
 		}
-		return &Error{Code: codeString(nested.Error.Code), Message: nested.Error.Message, Status: status, RequestID: firstNonEmpty(requestID, nested.Error.RequestID), Details: details}
+		return &Error{Code: code, Message: nested.Error.Message, Status: status, RequestID: requestID, Details: nestedDetails}
 	}
 	var envelope productResponse
-	if json.Unmarshal(body, &envelope) != nil {
-		return invalid
+	if err := json.Unmarshal(body, &envelope); err != nil {
+		return invalid(err)
 	}
 	for _, key := range []string{"msg", "message"} {
 		if raw, exists := fields[key]; exists {
 			var value *string
 			if json.Unmarshal(raw, &value) != nil || value == nil {
-				return invalid
+				return invalid(nil)
 			}
 		}
 	}
 	message := firstNonEmpty(envelope.Message, envelope.Msg)
 	// Some published runtime endpoints return error_code without a Product
-	// code or message. Preserve that explicit contract, not arbitrary bodies.
-	if envelope.ErrorCode != "" {
-		return &Error{Code: envelope.ErrorCode, Message: firstNonEmpty(message, http.StatusText(status)), Status: status, RequestID: requestID, Details: envelope.Details, Data: envelope.Data}
+	// code. Preserve that explicit contract, not arbitrary bodies.
+	if envelope.ErrorCode != "" || !productCode && runtimeCode {
+		code, valid := publicFailureCode(envelope.ErrorCode)
+		if !valid || strings.TrimSpace(message) == "" {
+			return invalid(nil)
+		}
+		return &Error{Code: code, Message: message, Status: status, RequestID: requestID, Details: envelope.Details, Data: envelope.Data}
 	}
 	if !isProductEnvelope(fields) || isSuccessCode(envelope.Code) {
-		return invalid
+		return invalid(nil)
 	}
-	switch envelope.Code.(type) {
+	code, valid := publicFailureCode(envelope.Code)
+	if !valid || strings.TrimSpace(message) == "" {
+		return invalid(nil)
+	}
+	return &Error{Code: code, Message: message, Status: status, RequestID: requestID, Details: envelope.Details, Data: envelope.Data}
+}
+
+func publicErrorCode(code any) (string, bool) {
+	switch value := code.(type) {
 	case string:
-	case float64:
-		code := envelope.Code.(float64)
-		if math.Trunc(code) != code {
-			return invalid
+		if strings.TrimSpace(value) == "" || strings.TrimSpace(value) != value {
+			return "", false
 		}
+		switch value {
+		case CodeErrResponseInvalid, CodeErrTransportUnavailable, CodeErrTimeout, CodeErrRequestCancelled:
+			return "", false
+		}
+		return value, true
+	case float64:
+		if math.IsNaN(value) || math.IsInf(value, 0) || math.Trunc(value) != value {
+			return "", false
+		}
+		return codeString(value), true
 	default:
-		return invalid
+		return "", false
 	}
-	if message == "" {
-		return invalid
+}
+
+// publicFailureCode rejects success values only on failure decoding paths.
+func publicFailureCode(code any) (string, bool) {
+	if isSuccessCode(code) {
+		return "", false
 	}
-	return &Error{Code: codeString(envelope.Code), Message: message, Status: status, RequestID: requestID, Details: envelope.Details, Data: envelope.Data}
+	return publicErrorCode(code)
 }
 
 func isSuccessCode(code any) bool {

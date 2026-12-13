@@ -198,7 +198,7 @@ func TestDashboardWebSocketHandshakeErrorAndCancellation(t *testing.T) {
 		}()
 		<-started
 		cancel()
-		if err := <-finished; !errors.Is(err, context.Canceled) {
+		if err := <-finished; !IsCode(err, "ErrRequestCancelled") || !errors.Is(err, context.Canceled) {
 			t.Fatalf("receive cancellation: %v", err)
 		}
 	})

@@ -147,7 +147,7 @@ func (session *SQLQueryWebSocket) Receive(ctx context.Context) (*SQLQueryWebSock
 
 func webSocketOperation(ctx context.Context, setDeadline func(time.Time) error, operation func() error) error {
 	if err := ctx.Err(); err != nil {
-		return err
+		return productDeadlineError(ctx, err)
 	}
 	deadline, _ := ctx.Deadline()
 	if err := setDeadline(deadline); err != nil {
@@ -169,5 +169,9 @@ func webSocketOperation(ctx context.Context, setDeadline func(time.Time) error, 
 		errors.As(operationErr, &timeout) && timeout.Timeout() {
 		contextErr = context.DeadlineExceeded
 	}
-	return errors.Join(operationErr, contextErr, cancellationErr, setDeadline(time.Time{}))
+	joined := errors.Join(operationErr, contextErr, cancellationErr, setDeadline(time.Time{}))
+	if contextErr != nil {
+		return productDeadlineError(ctx, joined)
+	}
+	return joined
 }

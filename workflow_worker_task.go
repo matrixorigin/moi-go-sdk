@@ -16,10 +16,10 @@ type workflowWorkerTaskResult struct{ task *WorkflowWorkerTask }
 func (result *workflowWorkerTaskResult) UnmarshalJSON(data []byte) error {
 	envelope := &product.WorkflowWorkerTaskEnvelope{}
 	if err := (protojson.UnmarshalOptions{DiscardUnknown: false}).Unmarshal(data, envelope); err != nil {
-		return &Error{Code: "ErrResponseInvalid", Message: "worker task response is invalid", cause: err}
+		return &Error{Code: CodeErrResponseInvalid, Message: "worker task response is invalid", cause: err}
 	}
 	if envelope.Task == nil {
-		return &Error{Code: "ErrResponseInvalid", Message: "worker task response is missing task"}
+		return &Error{Code: CodeErrResponseInvalid, Message: "worker task response is missing task"}
 	}
 	result.task = envelope.Task
 	return nil

@@ -193,6 +193,7 @@ type StructuredSourceCapabilities struct {
 }
 
 type StructuredSourceDescriptor struct {
+	RequiresSchema        bool                         `json:"requires_schema"`
 	ConnectorID           string                       `json:"connector_id"`
 	ConnectorName         string                       `json:"connector_name"`
 	SourceType            string                       `json:"source_type"`
@@ -243,6 +244,7 @@ type StructuredSourceObjectsResult struct {
 }
 
 type StructuredSourceSchemaRequest struct {
+	DatabaseImport   bool                       `json:"database_import,omitempty"`
 	ConnectorID      string                     `json:"connector_id"`
 	Source           StructuredSourceRef        `json:"source"`
 	MongoSampleLimit *int32                     `json:"mongo_sample_limit,omitempty"`
@@ -278,15 +280,16 @@ type StructuredSourceSchemaResult struct {
 }
 
 type StructuredSourceCapabilityResult struct {
-	CapabilityProfileHash       string   `json:"capability_profile_hash"`
-	MysqlCDCAvailable           bool     `json:"mysql_cdc_available"`
-	DorisCDCAvailable           bool     `json:"doris_cdc_available"`
-	DisabledReasons             []string `json:"disabled_reasons"`
-	DorisFlightSQLReadAvailable bool     `json:"doris_flight_sql_read_available"`
-	DorisThriftReadAvailable    bool     `json:"doris_thrift_read_available"`
-	DorisJDBCReadAvailable      bool     `json:"doris_jdbc_read_available"`
-	DorisReadMode               string   `json:"doris_read_mode"`
-	DorisReadDisabledReasons    []string `json:"doris_read_disabled_reasons"`
+	DatabaseImportModes         []*product.ConnectorImportModeCapability `json:"database_import_modes"`
+	CapabilityProfileHash       string                                   `json:"capability_profile_hash"`
+	MysqlCDCAvailable           bool                                     `json:"mysql_cdc_available"`
+	DorisCDCAvailable           bool                                     `json:"doris_cdc_available"`
+	DisabledReasons             []string                                 `json:"disabled_reasons"`
+	DorisFlightSQLReadAvailable bool                                     `json:"doris_flight_sql_read_available"`
+	DorisThriftReadAvailable    bool                                     `json:"doris_thrift_read_available"`
+	DorisJDBCReadAvailable      bool                                     `json:"doris_jdbc_read_available"`
+	DorisReadMode               string                                   `json:"doris_read_mode"`
+	DorisReadDisabledReasons    []string                                 `json:"doris_read_disabled_reasons"`
 }
 
 type StructuredSourceSampleResult struct {
@@ -367,6 +370,8 @@ type CatalogFileArtifactResult = product.CatalogFileArtifactResult
 type CatalogFileArtifactResolveItem = product.CatalogFileArtifactResolveItem
 type CatalogBatchResolveFileArtifactsResult = product.CatalogBatchResolveFileArtifactsResult
 type ConnectorValidateResult = product.ConnectorValidateResult
+type ConnectorJDBCInspectRequest = product.ConnectorJDBCInspectRequest
+type ConnectorJDBCInspection = product.ConnectorJDBCInspection
 type RESTReadResult = product.RESTReadResult
 type RESTSourceField = product.RESTSourceField
 type Connector = product.Connector
@@ -545,6 +550,10 @@ type SemanticModelEmptyResult = product.SemanticModelEmptyResult
 type SemanticModelAppendSourcesResult = product.SemanticModelAppendSourcesResult
 type SemanticModelSourceListResult = product.SemanticModelSourceListResult
 type SemanticModelSourceSelectionPreviewResult = product.SemanticModelSourceSelectionPreviewResult
+type KnowledgeEmbeddingSetting = product.KnowledgeEmbeddingSetting
+type KnowledgeEmbeddingSettings = product.KnowledgeEmbeddingSettings
+type KnowledgeEmbeddingUpdateRequest = product.KnowledgeEmbeddingUpdateRequest
+type KnowledgeEmbeddingUpdateResult = product.KnowledgeEmbeddingUpdateResult
 type SemanticModelSourceJobListResult = product.SemanticModelSourceJobListResult
 type SemanticModelSourceExistenceResult = product.SemanticModelSourceExistenceResult
 type SemanticModelSourcePreview = product.SemanticModelSourcePreview
@@ -602,6 +611,7 @@ type ProviderModelListResult = product.ProviderModelListResult
 type ProviderProbeModelsResult = product.ProviderProbeModelsResult
 type ProviderSetupBackendResult = product.ProviderSetupBackendResult
 type ProviderMutationResult = product.ProviderMutationResult
+type DeviceSourceAdmission = product.DeviceSourceAdmission
 
 // ProviderBackendService is a route-aligned escape hatch. Prefer typed provider backend and router handles for user-facing workflows.
 type ProviderBackendService struct {
@@ -846,6 +856,7 @@ func (s *AgentService) ResourcePatch(ctx context.Context, resource string, tailP
 }
 
 // ResourceDelete is a route-aligned Agent resource proxy escape hatch. Prefer AgentHandle A2A helpers for user-facing workflows.
+// Workspace Agent conversations do not publish DELETE; archive them with ResourcePatch and {"status":"archived"}.
 func (s *AgentService) ResourceDelete(ctx context.Context, resource string, tailPath string, opts ...QueryOption) (*ProductData, error) {
 	return s.resource(ctx, http.MethodDelete, resource, tailPath, nil, opts...)
 }
@@ -976,7 +987,7 @@ func (s *CatalogService) Health(ctx context.Context) (*HealthResult, error) {
 
 // Tree returns the UI catalog tree.
 func (s *CatalogService) Tree(ctx context.Context, opts ...CatalogTreeOption) (*CatalogTreeResult, error) {
-	options := catalogTreeOptions{}
+	options := catalogTreeOptions{IncludeRelationType: true}
 	for _, opt := range opts {
 		opt(&options)
 	}
@@ -1319,7 +1330,7 @@ func (s *CatalogService) DatabaseChildren(ctx context.Context, databaseID int, o
 	if databaseID == 0 {
 		return nil, ErrIDRequired
 	}
-	body := map[string]any{"id": databaseID}
+	body := map[string]any{"id": databaseID, "include_relation_type": true}
 	addCatalogListOptions(body, opts)
 	var out DatabaseChildrenResult
 	err := s.do(ctx, http.MethodPost, "/catalog/database/children", body, &out)
@@ -1466,6 +1477,7 @@ func (s *CatalogService) CreateTable(ctx context.Context, databaseID int, name s
 // TableInfo returns table metadata.
 func (s *CatalogService) TableInfo(ctx context.Context, tableID int, opts ...TableLookupOption) (*CatalogTableInfoResult, error) {
 	body := tableLookupBody(tableID, opts...)
+	body["include_relation_type"] = true
 	var out CatalogTableInfoResult
 	err := s.do(ctx, http.MethodPost, "/catalog/table/info", body, &out)
 	return &out, err
@@ -1474,8 +1486,16 @@ func (s *CatalogService) TableInfo(ctx context.Context, tableID int, opts ...Tab
 // MultiTableInfo returns metadata for multiple tables.
 func (s *CatalogService) MultiTableInfo(ctx context.Context, tableIDs ...int) (*CatalogMultiTableInfoResult, error) {
 	var out CatalogMultiTableInfoResult
-	err := s.do(ctx, http.MethodPost, "/catalog/table/multi_info", map[string]any{"ids": tableIDs}, &out)
+	err := s.do(ctx, http.MethodPost, "/catalog/table/multi_info", map[string]any{"ids": tableIDs, "include_relation_type": true}, &out)
 	return &out, err
+}
+
+// UpdateTableDescription sets the Catalog description, including an empty description.
+func (s *CatalogService) UpdateTableDescription(ctx context.Context, tableID int, description string) error {
+	if tableID <= 0 {
+		return ErrIDRequired
+	}
+	return s.do(ctx, http.MethodPost, "/catalog/table/update", map[string]any{"id": tableID, "description": description}, nil)
 }
 
 // DeleteTable deletes one table.
@@ -1571,6 +1591,9 @@ func tableLookupBody(tableID int, opts ...TableLookupOption) map[string]any {
 	}
 	if options.includeStats != nil {
 		body["include_stats"] = *options.includeStats
+	}
+	if options.includeExternalSource {
+		body["include_external_source"] = true
 	}
 	return body
 }
@@ -1861,6 +1884,19 @@ func (s *CatalogService) DownloadWorkspaceFile(ctx context.Context, fileID strin
 	return s.doDownload(ctx, http.MethodGet, "/workspaces/"+workspaceID+"/files/"+filePathID+"/download", nil)
 }
 
+// DeleteWorkspaceFile removes an unreferenced workspace file through Catalog.
+func (s *CatalogService) DeleteWorkspaceFile(ctx context.Context, fileID string) error {
+	workspaceID, err := pathID(s.workspaceID)
+	if err != nil {
+		return err
+	}
+	filePathID, err := pathID(fileID)
+	if err != nil {
+		return err
+	}
+	return s.do(ctx, http.MethodDelete, "/workspaces/"+workspaceID+"/files/"+filePathID, nil, nil)
+}
+
 func catalogUploadMultipart(filename string, reader io.Reader, options ...catalogUploadOptions) (*bytes.Buffer, string, error) {
 	var settings catalogUploadOptions
 	if len(options) > 0 {
@@ -2057,6 +2093,12 @@ func connectorPreviewBody(connectorID, uri string, opts ...ConnectorPreviewOptio
 	if options.sheetName != nil {
 		body["sheet_name"] = *options.sheetName
 	}
+	if options.sheetsOnly != nil {
+		body["sheets_only"] = *options.sheetsOnly
+	}
+	if options.inferCSVColumns {
+		body["infer_csv_columns"] = true
+	}
 	if options.isColumnName != nil {
 		body["isColumnName"] = *options.isColumnName
 	}
@@ -2065,6 +2107,9 @@ func connectorPreviewBody(connectorID, uri string, opts ...ConnectorPreviewOptio
 	}
 	if options.columnNameRow != nil {
 		body["columnNameRow"] = *options.columnNameRow
+	}
+	if options.columnNameRowEnd != nil {
+		body["columnNameRowEnd"] = *options.columnNameRowEnd
 	}
 	if options.csv != nil {
 		body["csv"] = options.csv
@@ -2957,8 +3002,8 @@ func computeUpdateBody(opts ...ComputeUpdateOption) (map[string]any, error) {
 // computeWorkerImageSelectionsBody keeps kind as an SDK input compatibility
 // alias while sending only the canonical scheduling identity to Product APIs.
 // Conflicting aliases are rejected before the request is sent.
-func computeWorkerImageSelectionsBody(selections []*WorkerImageSelection) ([]map[string]string, error) {
-	body := make([]map[string]string, 0, len(selections))
+func computeWorkerImageSelectionsBody(selections []*WorkerImageSelection) ([]map[string]any, error) {
+	body := make([]map[string]any, 0, len(selections))
 	for _, selection := range selections {
 		workerType, kind, imageID, platform := "", "", "", ""
 		if selection != nil {
@@ -2973,11 +3018,18 @@ func computeWorkerImageSelectionsBody(selections []*WorkerImageSelection) ([]map
 			imageID = selection.GetImageId()
 			platform = selection.GetPlatform()
 		}
-		body = append(body, map[string]string{
+		row := map[string]any{
 			"worker_type": workerType,
 			"image_id":    imageID,
 			"platform":    platform,
-		})
+		}
+		if selection != nil && selection.PinTag != nil {
+			row["pin_tag"] = selection.GetPinTag()
+		}
+		if digest := selection.GetImageDigest(); digest != "" {
+			row["image_digest"] = digest
+		}
+		body = append(body, row)
 	}
 	return body, nil
 }
@@ -3676,6 +3728,20 @@ func (s *ConnectorService) PreviewREST(ctx context.Context, connectorID string, 
 	return &out, err
 }
 
+// InspectJDBC lists tables and describes a selected table on a saved JDBC source.
+func (s *ConnectorService) InspectJDBC(ctx context.Context, connectorID string, input *ConnectorJDBCInspectRequest) (*ConnectorJDBCInspection, error) {
+	if connectorID == "" {
+		return nil, ErrConnectorIDRequired
+	}
+	id, err := pathID(connectorID)
+	if err != nil {
+		return nil, err
+	}
+	var out ConnectorJDBCInspection
+	err = s.do(ctx, http.MethodPost, "/connectors/"+id+"/jdbc/inspect", input, &out)
+	return &out, err
+}
+
 // Files lists temporary connector files.
 func (s *ConnectorService) Files(ctx context.Context, opts ...QueryOption) (*ConnectorFileListResult, error) {
 	var out ConnectorFileListResult
@@ -3861,6 +3927,9 @@ func (s *ConnectorService) StructuredSourceCapability(ctx context.Context, conne
 		return nil, ErrTableRequired
 	}
 	source := StructuredSourceRef{ConnectorID: connectorID, SourceType: sourceType, Database: database, Table: table, Schema: schema}
+	if strings.EqualFold(sourceType, "mongodb") || strings.EqualFold(sourceType, "SOURCE_TYPE_MONGODB") {
+		source.Collection, source.Table = table, ""
+	}
 	var out StructuredSourceCapabilityResult
 	err := s.do(ctx, http.MethodPost, "/connectors/structured/v1/source/capabilities", map[string]any{"connector_id": connectorID, "source": source}, &out)
 	return &out, err
@@ -4104,12 +4173,12 @@ func (s *ConnectorService) TaskFiles(ctx context.Context, opts ...QueryOption) (
 }
 
 // TaskRuns lists task runs by task id.
-func (s *ConnectorService) TaskRuns(ctx context.Context, taskID string) (*ImportTaskRunListResult, error) {
+func (s *ConnectorService) TaskRuns(ctx context.Context, taskID string, opts ...QueryOption) (*ImportTaskRunListResult, error) {
 	if taskID == "" {
 		return nil, ErrTaskIDRequired
 	}
 	var out ImportTaskRunListResult
-	err := s.do(ctx, http.MethodGet, withQuery("/task/runs", []QueryOption{WithQueryParam("task_id", taskID)}), nil, &out)
+	err := s.do(ctx, http.MethodGet, withQuery("/task/runs", append([]QueryOption{WithQueryParam("task_id", taskID)}, opts...)), nil, &out)
 	return &out, err
 }
 
@@ -4848,13 +4917,13 @@ func (s *WorkflowService) GetRunResultByID(ctx context.Context, executionID stri
 }
 
 // GetRunImportContextByID returns import context without requiring a workflow id.
-func (s *WorkflowService) GetRunImportContextByID(ctx context.Context, executionID string) (*WorkflowImportContextEnvelope, error) {
+func (s *WorkflowService) GetRunImportContextByID(ctx context.Context, executionID string, opts ...QueryOption) (*WorkflowImportContextEnvelope, error) {
 	id, err := pathID(executionID)
 	if err != nil {
 		return nil, err
 	}
 	var out WorkflowImportContextEnvelope
-	err = s.do(ctx, http.MethodGet, "/workflow/v2/workflow-apps/executions/"+id+"/import-context", nil, &out)
+	err = s.do(ctx, http.MethodGet, withQuery("/workflow/v2/workflow-apps/executions/"+id+"/import-context", opts), nil, &out)
 	return &out, err
 }
 
@@ -4885,13 +4954,13 @@ func (s *WorkflowService) GetRunNodeByID(ctx context.Context, executionID, nodeK
 }
 
 // GetRunImportContext returns import context for one workflow execution.
-func (s *WorkflowService) GetRunImportContext(ctx context.Context, workflowID, executionID string) (*WorkflowImportContextEnvelope, error) {
+func (s *WorkflowService) GetRunImportContext(ctx context.Context, workflowID, executionID string, opts ...QueryOption) (*WorkflowImportContextEnvelope, error) {
 	workflowPath, executionPath, err := workflowRunPath(workflowID, executionID)
 	if err != nil {
 		return nil, err
 	}
 	var out WorkflowImportContextEnvelope
-	err = s.do(ctx, http.MethodGet, "/workflow/v2/workflow-apps/"+workflowPath+"/executions/"+executionPath+"/import-context", nil, &out)
+	err = s.do(ctx, http.MethodGet, withQuery("/workflow/v2/workflow-apps/"+workflowPath+"/executions/"+executionPath+"/import-context", opts), nil, &out)
 	return &out, err
 }
 
@@ -5837,6 +5906,28 @@ func (s *KnowledgeService) ReembedSegments(ctx context.Context, modelID, sourceI
 	return &out, err
 }
 
+// GetEmbeddingSettings returns the current text and image models configured on the knowledge base.
+func (s *KnowledgeService) GetEmbeddingSettings(ctx context.Context, modelID string) (*KnowledgeEmbeddingSettings, error) {
+	id, err := pathID(modelID)
+	if err != nil {
+		return nil, err
+	}
+	var out KnowledgeEmbeddingSettings
+	err = s.do(ctx, http.MethodGet, "/semantic-models/"+id+"/embedding-settings", nil, &out)
+	return &out, err
+}
+
+// SubmitEmbeddingUpdate starts a one-shot workflow. Retry the same request ID to recover its execution ID.
+func (s *KnowledgeService) SubmitEmbeddingUpdate(ctx context.Context, modelID string, request *KnowledgeEmbeddingUpdateRequest) (*KnowledgeEmbeddingUpdateResult, error) {
+	id, err := pathID(modelID)
+	if err != nil {
+		return nil, err
+	}
+	var out KnowledgeEmbeddingUpdateResult
+	err = s.do(ctx, http.MethodPost, "/semantic-models/"+id+"/embedding-updates", request, &out)
+	return &out, err
+}
+
 // ListSourceJobs lists source jobs for one semantic model.
 func (s *KnowledgeService) ListSourceJobs(ctx context.Context, modelID string) (*SemanticModelSourceJobListResult, error) {
 	id, err := pathID(modelID)
@@ -5959,274 +6050,6 @@ func (s *KnowledgeService) Validate(ctx context.Context, modelID string) (*Seman
 	return &out, err
 }
 
-// DrawingSearchRequest is the product drawing search request.
-// DrawingNumber is an exact current-drawing lookup and does not require Query.
-// Query image is a local path, stream, or bytes; query_image_file_id is not a public field.
-type DrawingSearchRequest struct {
-	KnowledgeBaseID int64  `json:"knowledge_base_id"`
-	DrawingNumber   string `json:"drawing_number,omitempty"`
-	Query           string `json:"query,omitempty"`
-	TopK            int    `json:"top_k,omitempty"`
-	// TopKPresent preserves an explicitly supplied zero TopK in JSON and multipart requests.
-	TopKPresent        bool      `json:"-"`
-	QueryImagePath     string    `json:"-"`
-	QueryImageFilename string    `json:"-"`
-	QueryImage         io.Reader `json:"-"`
-	QueryImageBytes    []byte    `json:"-"`
-}
-
-// DrawingSearchResponse is the product drawing search response payload.
-type DrawingSearchResponse struct {
-	Drawings    []DrawingSearchResult    `json:"drawings"`
-	Count       int                      `json:"count"`
-	MatchMode   string                   `json:"match_mode,omitempty"`
-	Diagnostics DrawingSearchDiagnostics `json:"diagnostics"`
-}
-
-func (r *DrawingSearchResponse) UnmarshalJSON(data []byte) error {
-	if err := validateDrawingSearchResponseJSON(data); err != nil {
-		return err
-	}
-	type alias DrawingSearchResponse
-	var out alias
-	if err := json.Unmarshal(data, &out); err != nil {
-		return &Error{Code: "ErrResponseInvalid", Message: "drawing search response is invalid"}
-	}
-	*r = DrawingSearchResponse(out)
-	return nil
-}
-
-func validateDrawingSearchResponseJSON(data []byte) error {
-	trimmed := bytes.TrimSpace(data)
-	if len(trimmed) == 0 || trimmed[0] != '{' {
-		return &Error{Code: "ErrResponseInvalid", Message: "drawing search response must be an object"}
-	}
-	var fields map[string]json.RawMessage
-	if err := json.Unmarshal(trimmed, &fields); err != nil {
-		return &Error{Code: "ErrResponseInvalid", Message: "drawing search response must be an object"}
-	}
-	drawings, hasDrawings := fields["drawings"]
-	count, hasCount := fields["count"]
-	diagnostics, hasDiagnostics := fields["diagnostics"]
-	if !hasDrawings || !hasCount || !hasDiagnostics {
-		return &Error{Code: "ErrResponseInvalid", Message: "drawing search response missing required fields"}
-	}
-	drawings = bytes.TrimSpace(drawings)
-	if len(drawings) == 0 || drawings[0] != '[' {
-		return &Error{Code: "ErrResponseInvalid", Message: "drawing search drawings must be a list"}
-	}
-	if err := requireNonNegativeJSONInt(count); err != nil {
-		return &Error{Code: "ErrResponseInvalid", Message: "drawing search count must be a non-negative integer"}
-	}
-	diagnostics = bytes.TrimSpace(diagnostics)
-	if len(diagnostics) == 0 || diagnostics[0] != '{' {
-		return &Error{Code: "ErrResponseInvalid", Message: "drawing search diagnostics must be an object"}
-	}
-	return nil
-}
-
-func requireNonNegativeJSONInt(raw json.RawMessage) error {
-	trimmed := bytes.TrimSpace(raw)
-	if len(trimmed) == 0 {
-		return fmt.Errorf("missing")
-	}
-	dec := json.NewDecoder(bytes.NewReader(trimmed))
-	dec.UseNumber()
-	var n json.Number
-	if err := dec.Decode(&n); err != nil {
-		return err
-	}
-	i, err := strconv.ParseInt(string(n), 10, 64)
-	if err != nil {
-		return err
-	}
-	if i < 0 {
-		return fmt.Errorf("negative")
-	}
-	return nil
-}
-
-// DrawingSearchResult is one aggregated drawing candidate.
-type DrawingSearchResult struct {
-	SourceFileID         string              `json:"source_file_id"`
-	DrawingNumber        string              `json:"drawing_number,omitempty"`
-	DrawingID            string              `json:"drawing_id"`
-	Score                float64             `json:"score"`
-	BestHit              DrawingSearchHit    `json:"best_hit"`
-	SupportingHits       []DrawingSearchHit  `json:"supporting_hits"`
-	ExternalSourceURI    *string             `json:"external_source_uri,omitempty"`
-	VisualManifestFileID *string             `json:"visual_manifest_file_id,omitempty"`
-	ProvenanceStatus     string              `json:"provenance_status,omitempty"`
-	Gaps                 []string            `json:"gaps,omitempty"`
-	Pages                []DrawingSearchPage `json:"pages,omitempty"`
-	DefaultVersion       bool                `json:"default_version,omitzero"`
-}
-
-// DrawingSearchPage is one full-page preview for a drawing source.
-type DrawingSearchPage struct {
-	PageNumber      int    `json:"page_number"`
-	PageImageFileID string `json:"page_image_file_id"`
-	PreviewURL      string `json:"preview_url"`
-}
-
-// DrawingProvenance is the page and origin snapshot for one source file.
-type DrawingProvenance struct {
-	KnowledgeBaseID      int64               `json:"knowledge_base_id"`
-	SourceFileID         string              `json:"source_file_id"`
-	ExternalSourceURI    *string             `json:"external_source_uri"`
-	VisualManifestFileID *string             `json:"visual_manifest_file_id"`
-	ProvenanceStatus     string              `json:"provenance_status"`
-	Gaps                 []string            `json:"gaps"`
-	Pages                []DrawingSearchPage `json:"pages"`
-}
-
-// DrawingSearchHit is one region-level retrieval hit.
-type DrawingSearchHit struct {
-	ObjectID         string    `json:"object_id,omitempty"`
-	ObjectKind       string    `json:"object_kind,omitempty"`
-	RetrievalLevel   string    `json:"retrieval_level,omitempty"`
-	RetrievalChannel string    `json:"retrieval_channel,omitempty"`
-	RetrievalScope   string    `json:"retrieval_scope,omitempty"`
-	SourceFileID     string    `json:"source_file_id"`
-	DrawingID        string    `json:"drawing_id,omitempty"`
-	ImageFileID      string    `json:"image_file_id,omitempty"`
-	PageImageFileID  string    `json:"page_image_file_id,omitempty"`
-	PageNumber       int       `json:"page_number,omitempty"`
-	BBox             []float64 `json:"bbox,omitempty"`
-	Score            float64   `json:"score"`
-	Content          string    `json:"content,omitempty"`
-	Modality         string    `json:"modality,omitempty"`
-	Reason           string    `json:"reason,omitempty"`
-	Channel          string    `json:"channel,omitempty"`
-}
-
-// DrawingSearchDiagnostics reports latency and retrieval counts.
-type DrawingSearchDiagnostics struct {
-	TotalMS                    int64    `json:"total_ms"`
-	PlanMS                     int64    `json:"plan_ms"`
-	EmbedMS                    int64    `json:"embed_ms,omitempty"`
-	TextRetrieveMS             int64    `json:"text_retrieve_ms,omitempty"`
-	ImageRetrieveMS            int64    `json:"image_retrieve_ms,omitempty"`
-	MergeMS                    int64    `json:"merge_ms"`
-	AggregateMS                int64    `json:"aggregate_ms"`
-	Channels                   []string `json:"channels"`
-	CandidateHitCount          int      `json:"candidate_hit_count"`
-	UniqueDrawingCount         int      `json:"unique_drawing_count"`
-	ResultCount                int      `json:"result_count"`
-	IdentifierRouteUsed        bool     `json:"identifier_route_used"`
-	ExtractedIdentifiers       []string `json:"extracted_identifiers,omitempty"`
-	IdentifierHitCount         int      `json:"identifier_hit_count"`
-	IdentifierFilenameHitCount int      `json:"identifier_filename_hit_count"`
-	IdentifierL1HitCount       int      `json:"identifier_l1_hit_count"`
-	VectorHitCount             int      `json:"vector_hit_count"`
-}
-
-// SearchDrawings runs POST /newmoi/drawings/search.
-// Exact number lookup is JSON. A query image uses multipart and may also carry drawing_number.
-func (s *KnowledgeService) SearchDrawings(ctx context.Context, req DrawingSearchRequest) (*DrawingSearchResponse, error) {
-	if req.KnowledgeBaseID <= 0 {
-		return nil, ErrKnowledgeBaseIDRequired
-	}
-	number := strings.TrimSpace(req.DrawingNumber)
-	query := strings.TrimSpace(req.Query)
-	filename, reader, closer, err := drawingSearchImage(req)
-	if err != nil {
-		return nil, err
-	}
-	if closer != nil {
-		defer closer()
-	}
-	if number == "" && query == "" && reader == nil {
-		return nil, ErrQueryRequired
-	}
-	if reader == nil {
-		body := map[string]any{"knowledge_base_id": req.KnowledgeBaseID}
-		if number != "" {
-			body["drawing_number"] = number
-		}
-		if query != "" {
-			body["query"] = query
-		}
-		if req.TopK != 0 || req.TopKPresent {
-			body["top_k"] = req.TopK
-		}
-		var out DrawingSearchResponse
-		if err := s.do(ctx, http.MethodPost, "/drawings/search", body, &out); err != nil {
-			return nil, err
-		}
-		return &out, nil
-	}
-	fields := map[string]string{"knowledge_base_id": strconv.FormatInt(req.KnowledgeBaseID, 10)}
-	if number != "" {
-		fields["drawing_number"] = number
-	}
-	if query != "" {
-		fields["query"] = query
-	}
-	if req.TopK != 0 || req.TopKPresent {
-		fields["top_k"] = strconv.Itoa(req.TopK)
-	}
-	buf, contentType, err := multipartBody(fields, []MultipartFile{{FieldName: "file", Filename: filename, Reader: reader}})
-	if err != nil {
-		return nil, err
-	}
-	var out DrawingSearchResponse
-	if err := s.doRaw(ctx, http.MethodPost, "/drawings/search", buf, contentType, contentTypeJSON, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GetDrawingProvenance reads GET /newmoi/drawings/{source_file_id}/provenance.
-func (s *KnowledgeService) GetDrawingProvenance(ctx context.Context, knowledgeBaseID int64, sourceFileID string, pageNumber int) (*DrawingProvenance, error) {
-	if knowledgeBaseID <= 0 {
-		return nil, ErrKnowledgeBaseIDRequired
-	}
-	id, err := pathID(sourceFileID)
-	if err != nil {
-		return nil, err
-	}
-	query := url.Values{}
-	query.Set("knowledge_base_id", strconv.FormatInt(knowledgeBaseID, 10))
-	if pageNumber > 0 {
-		query.Set("page_number", strconv.Itoa(pageNumber))
-	}
-	var out DrawingProvenance
-	if err := s.do(ctx, http.MethodGet, "/drawings/"+id+"/provenance?"+query.Encode(), nil, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func drawingSearchImage(req DrawingSearchRequest) (string, io.Reader, func(), error) {
-	if path := strings.TrimSpace(req.QueryImagePath); path != "" {
-		file, err := os.Open(path)
-		if err != nil {
-			return "", nil, nil, err
-		}
-		name := strings.TrimSpace(req.QueryImageFilename)
-		if name == "" {
-			name = filepath.Base(path)
-		}
-		return name, file, func() { _ = file.Close() }, nil
-	}
-	if len(req.QueryImageBytes) > 0 {
-		name := strings.TrimSpace(req.QueryImageFilename)
-		if name == "" {
-			return "", nil, nil, &Error{Code: "ErrFilenameRequired", Message: "filename is required"}
-		}
-		return name, bytes.NewReader(req.QueryImageBytes), nil, nil
-	}
-	if req.QueryImage != nil {
-		name := strings.TrimSpace(req.QueryImageFilename)
-		if name == "" {
-			return "", nil, nil, &Error{Code: "ErrFilenameRequired", Message: "filename is required"}
-		}
-		return name, req.QueryImage, nil, nil
-	}
-	return "", nil, nil, nil
-}
-
 // List returns UI-visible compute resources.
 func (s *ComputeService) List(ctx context.Context, opts ...ListOption) ([]*ComputeResource, error) {
 	var out []*ComputeResource
@@ -6237,14 +6060,14 @@ func (s *ComputeService) List(ctx context.Context, opts ...ListOption) ([]*Compu
 // Specs lists compute resource specs visible for compute resource creation.
 func (s *ComputeService) Specs(ctx context.Context) ([]*ComputeResourceSpec, error) {
 	var out []*ComputeResourceSpec
-	err := s.do(ctx, http.MethodGet, "/compute-resource-specs", nil, &out)
+	err := s.doPlatform(ctx, http.MethodGet, "/compute-resource-specs", nil, &out)
 	return out, err
 }
 
 // SpecManagementPermission returns whether the caller can manage compute resource specs.
 func (s *ComputeService) SpecManagementPermission(ctx context.Context) (*ComputeResourceSpecManagementPermission, error) {
 	var out ComputeResourceSpecManagementPermission
-	err := s.do(ctx, http.MethodGet, "/compute-resource-specs/management-permission", nil, &out)
+	err := s.doPlatform(ctx, http.MethodGet, "/compute-resource-specs/management-permission", nil, &out)
 	return &out, err
 }
 
@@ -6255,7 +6078,7 @@ func (s *ComputeService) CreateSpec(ctx context.Context, specID, kind, family, f
 		return nil, err
 	}
 	var out ComputeResourceSpec
-	err = s.do(ctx, http.MethodPost, "/compute-resource-specs", body, &out)
+	err = s.doPlatform(ctx, http.MethodPost, "/compute-resource-specs", body, &out)
 	return &out, err
 }
 
@@ -6266,7 +6089,7 @@ func (s *ComputeService) UpdateSpec(ctx context.Context, specID string, opts ...
 		return nil, err
 	}
 	var out ComputeResourceSpec
-	err = s.do(ctx, http.MethodPut, "/compute-resource-specs/"+id, computeSpecUpdateBody(opts...), &out)
+	err = s.doPlatform(ctx, http.MethodPut, "/compute-resource-specs/"+id, computeSpecUpdateBody(opts...), &out)
 	return &out, err
 }
 
@@ -6277,7 +6100,7 @@ func (s *ComputeService) SetSpecEnabled(ctx context.Context, specID string, enab
 		return nil, err
 	}
 	var out ComputeResourceSpec
-	err = s.do(ctx, http.MethodPatch, "/compute-resource-specs/"+id+"/enabled", map[string]any{"enabled": enabled}, &out)
+	err = s.doPlatform(ctx, http.MethodPatch, "/compute-resource-specs/"+id+"/enabled", map[string]any{"enabled": enabled}, &out)
 	return &out, err
 }
 
@@ -6372,19 +6195,19 @@ func (s *ComputeService) WorkerImages(ctx context.Context, opts ...QueryOption) 
 func validateComputeWorkerImages(images []*WorkerImage) error {
 	for index, image := range images {
 		if image == nil {
-			return &Error{Code: "ErrResponseInvalid", Message: fmt.Sprintf("worker images[%d] is null", index)}
+			return &Error{Code: CodeErrResponseInvalid, Message: fmt.Sprintf("worker images[%d] is null", index)}
 		}
 		workerType := image.GetWorkerType()
 		imageKey := image.GetImageKey()
 		legacyType := image.GetType()
 		if workerType == "" || workerType != strings.TrimSpace(workerType) {
-			return &Error{Code: "ErrResponseInvalid", Message: fmt.Sprintf("worker images[%d] has invalid worker_type", index)}
+			return &Error{Code: CodeErrResponseInvalid, Message: fmt.Sprintf("worker images[%d] has invalid worker_type", index)}
 		}
 		if imageKey == "" || imageKey != strings.TrimSpace(imageKey) {
-			return &Error{Code: "ErrResponseInvalid", Message: fmt.Sprintf("worker images[%d] has invalid image_key", index)}
+			return &Error{Code: CodeErrResponseInvalid, Message: fmt.Sprintf("worker images[%d] has invalid image_key", index)}
 		}
 		if legacyType == "" || legacyType != strings.TrimSpace(legacyType) || legacyType != imageKey {
-			return &Error{Code: "ErrResponseInvalid", Message: fmt.Sprintf("worker images[%d] type must equal image_key", index)}
+			return &Error{Code: CodeErrResponseInvalid, Message: fmt.Sprintf("worker images[%d] type must equal image_key", index)}
 		}
 	}
 	return nil
@@ -6411,7 +6234,7 @@ func (s *ComputeService) AdminRuntime(ctx context.Context, computeResourceID str
 		return nil, err
 	}
 	var out strictComputeWorkerRuntimeList
-	if err := s.do(ctx, http.MethodGet, "/admin/compute-resources/"+id+"/runtime", nil, &out); err != nil {
+	if err := s.doPlatform(ctx, http.MethodGet, "/admin/compute-resources/"+id+"/runtime", nil, &out); err != nil {
 		return nil, err
 	}
 	return out.runtimes, nil
@@ -6457,7 +6280,7 @@ func (out *strictComputeWorkerRuntimeList) UnmarshalJSON(data []byte) error {
 
 func validateComputeWorkerRuntime(runtime *ComputeWorkerRuntime, index int) error {
 	if runtime == nil {
-		return &Error{Code: "ErrResponseInvalid", Message: fmt.Sprintf("runtime data runtimes[%d] is null", index)}
+		return &Error{Code: CodeErrResponseInvalid, Message: fmt.Sprintf("runtime data runtimes[%d] is null", index)}
 	}
 	for _, field := range []struct {
 		name  string
@@ -6470,23 +6293,24 @@ func validateComputeWorkerRuntime(runtime *ComputeWorkerRuntime, index int) erro
 		{name: "updated_at", value: runtime.GetUpdatedAt()},
 	} {
 		if field.value == "" || field.value != strings.TrimSpace(field.value) {
-			return &Error{Code: "ErrResponseInvalid", Message: fmt.Sprintf("runtime data runtimes[%d] has invalid %s", index, field.name)}
+			return &Error{Code: CodeErrResponseInvalid, Message: fmt.Sprintf("runtime data runtimes[%d] has invalid %s", index, field.name)}
 		}
 	}
 	if runtime.GetDesiredReplicas() < 0 || runtime.GetCurrentReplicas() < 0 {
-		return &Error{Code: "ErrResponseInvalid", Message: fmt.Sprintf("runtime data runtimes[%d] has negative replicas", index)}
+		return &Error{Code: CodeErrResponseInvalid, Message: fmt.Sprintf("runtime data runtimes[%d] has negative replicas", index)}
 	}
 	return nil
 }
 
 // Get returns one UI-visible compute resource.
-func (s *ComputeService) Get(ctx context.Context, id string) (*ComputeResource, error) {
+// 使用 WithQueryParam("include_worker_image_pins", "true") 显式读取镜像锁定信息。
+func (s *ComputeService) Get(ctx context.Context, id string, opts ...QueryOption) (*ComputeResource, error) {
 	path, err := pathID(id)
 	if err != nil {
 		return nil, err
 	}
 	var out ComputeResource
-	err = s.do(ctx, http.MethodGet, "/compute-resources/"+path, nil, &out)
+	err = s.do(ctx, http.MethodGet, withQuery("/compute-resources/"+path, opts), nil, &out)
 	return &out, err
 }
 
@@ -6532,6 +6356,8 @@ func (s *ComputeService) PreflightDelete(ctx context.Context, id string) (*Compu
 // ComputeDeleteAcknowledgement is the typed data product DELETE returns once
 // the durable delete intent has been persisted. Deletion completes
 // asynchronously; poll Get to observe the TERMINATING → DELETED transition.
+// It stays a plain struct with the published ResourceID field: callers hold
+// this type across upgrades, so it must not become a protobuf alias.
 type ComputeDeleteAcknowledgement struct {
 	ResourceID string `json:"resource_id"`
 	Status     string `json:"status"`
@@ -6570,7 +6396,7 @@ func (s *ComputeService) Retry(ctx context.Context, id string) (*ComputeResource
 // AdminList returns compute resources across workspaces for spec administrators.
 func (s *ComputeService) AdminList(ctx context.Context, opts ...ListOption) (*AdminComputeResourceListResult, error) {
 	var out AdminComputeResourceListResult
-	err := s.do(ctx, http.MethodGet, withListQuery("/admin/compute-resources", opts), nil, &out)
+	err := s.doPlatform(ctx, http.MethodGet, withListQuery("/admin/compute-resources", opts), nil, &out)
 	return &out, err
 }
 
@@ -6581,7 +6407,7 @@ func (s *ComputeService) AdminPreflightDelete(ctx context.Context, id string) (*
 		return nil, err
 	}
 	var out ComputeDeletePreflightResult
-	err = s.do(ctx, http.MethodGet, "/admin/compute-resources/"+path+"/preflight-delete", nil, &out)
+	err = s.doPlatform(ctx, http.MethodGet, "/admin/compute-resources/"+path+"/preflight-delete", nil, &out)
 	return &out, err
 }
 
@@ -6596,21 +6422,32 @@ func (s *ComputeService) AdminUpdate(ctx context.Context, id string, opts ...Com
 		return nil, err
 	}
 	var out ComputeResource
-	err = s.do(ctx, http.MethodPut, "/admin/compute-resources/"+path, body, &out)
+	err = s.doPlatform(ctx, http.MethodPut, "/admin/compute-resources/"+path, body, &out)
 	return &out, err
 }
 
 // AdminDelete deletes one compute resource as a spec administrator. The call
 // returns once the delete intent is durably persisted (HTTP 202 with status
-// TERMINATING); teardown then continues asynchronously. Poll the admin
-// Get/List for Status DELETED to observe the terminal state.
+// TERMINATING); teardown then continues asynchronously. Use a product
+// workspace Get to observe TERMINATING or DELETED after the acknowledgement.
+// AdminDelete deletes a compute resource as a spec administrator and keeps the
+// published error-only signature. Callers that need the durable delete
+// acknowledgement use AdminDeleteWithAcknowledgement instead.
 func (s *ComputeService) AdminDelete(ctx context.Context, id string, opts ...QueryOption) error {
+	_, err := s.AdminDeleteWithAcknowledgement(ctx, id, opts...)
+	return err
+}
+
+// AdminDeleteWithAcknowledgement deletes a compute resource as a spec
+// administrator and returns the durable delete acknowledgement.
+func (s *ComputeService) AdminDeleteWithAcknowledgement(ctx context.Context, id string, opts ...QueryOption) (*ComputeDeleteAcknowledgement, error) {
 	path, err := pathID(id)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	var ack ComputeDeleteAcknowledgement
-	return s.do(ctx, http.MethodDelete, withQuery("/admin/compute-resources/"+path, opts), nil, &ack)
+	var out ComputeDeleteAcknowledgement
+	err = s.doPlatform(ctx, http.MethodDelete, withQuery("/admin/compute-resources/"+path, opts), nil, &out)
+	return &out, err
 }
 
 // AdminSuspend suspends one compute resource as a spec administrator.
@@ -6780,6 +6617,17 @@ func (s *ModelService) ParserBackends() *ProviderBackendService {
 func (s *ModelService) List(ctx context.Context, opts ...QueryOption) (*ProviderModelListResult, error) {
 	var out ProviderModelListResult
 	err := s.do(ctx, http.MethodGet, withQuery("/models", opts), nil, &out)
+	return &out, err
+}
+
+// AdmitDeviceChatgptSource returns the current workspace admission for the device ChatGPT source.
+func (s *ModelService) AdmitDeviceChatgptSource(ctx context.Context) (*DeviceSourceAdmission, error) {
+	workspace, err := pathID(s.workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	var out DeviceSourceAdmission
+	err = s.do(ctx, http.MethodGet, "/workspaces/"+workspace+"/model-sources/chatgpt-device/admission", nil, &out)
 	return &out, err
 }
 
@@ -7065,7 +6913,7 @@ func (s *ComputeService) adminComputeAction(ctx context.Context, id, action stri
 		return nil, err
 	}
 	var out ComputeResource
-	err = s.do(ctx, http.MethodPost, "/admin/compute-resources/"+path+"/"+action, nil, &out)
+	err = s.doPlatform(ctx, http.MethodPost, "/admin/compute-resources/"+path+"/"+action, nil, &out)
 	return &out, err
 }
 

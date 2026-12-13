@@ -39,6 +39,7 @@ type workspaceMemberContractInput struct {
 	Email              string                          `json:"email"`
 	EmailPresent       bool                            `json:"email_present"`
 	DefaultRoleID      int                             `json:"default_role_id"`
+	SSOAccount         string                          `json:"sso_account"`
 	RoleIDs            []int                           `json:"role_ids"`
 	AutoAccept         bool                            `json:"auto_accept"`
 	TagID              int                             `json:"tag_id"`
@@ -83,6 +84,8 @@ func workspaceMemberAuditOptions(values map[string]string) ([]AuditLogOption, er
 	for _, key := range keys {
 		value := values[key]
 		switch key {
+		case "scope":
+			options = append(options, WithAuditScope(value))
 		case "method":
 			options = append(options, WithAuditMethod(value))
 		case "result":
@@ -190,6 +193,8 @@ func TestWorkspaceMemberSharedHTTPContracts(t *testing.T) {
 					options = append(options, WithCreateUserTag(tag.ID, tag.Value))
 				}
 				result, err = service.Invite(t.Context(), input.Name, input.DefaultRoleID, options...)
+			case "resolve-invitation-sso-account":
+				result, err = service.ResolveInvitationSSOAccount(t.Context(), input.SSOAccount)
 			case "member":
 				result, err = service.Member(t.Context(), input.UserID)
 			case "update":
@@ -210,14 +215,16 @@ func TestWorkspaceMemberSharedHTTPContracts(t *testing.T) {
 				result, err = service.UpdateUserTag(t.Context(), input.TagID, input.Name)
 			case "delete-user-tag":
 				result, err = service.DeleteUserTag(t.Context(), input.TagID)
-			case "audit-logs":
+			case "audit-logs", "audit-log-overview":
 				var options []AuditLogOption
 				options, err = workspaceMemberAuditOptions(scenario.Query)
 				if err == nil {
-					result, err = service.AuditLogs(t.Context(), options...)
+					if scenario.Operation == "audit-logs" {
+						result, err = service.AuditLogs(t.Context(), options...)
+					} else {
+						result, err = service.AuditLogOverview(t.Context(), options...)
+					}
 				}
-			case "audit-log-overview":
-				result, err = service.AuditLogOverview(t.Context())
 			default:
 				t.Fatalf("unknown operation %s", scenario.Operation)
 			}

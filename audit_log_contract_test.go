@@ -71,6 +71,7 @@ func TestAuditLogProtoFieldNumbers(t *testing.T) {
 		"operation_summary":      23,
 		"metadata_json":          24,
 		"created_at":             25,
+		"trace_id":               26,
 	})
 }
 
@@ -86,6 +87,9 @@ func assertAuditLogFixture(t *testing.T, entry *product.AuditOperationLog, fixtu
 		}
 		if entry.GetRequestId() == "" || entry.GetRoutePattern() == "" {
 			t.Fatalf("trace projection missing: %+v", entry)
+		}
+		if entry.GetTraceId() != "catalog-audit-trace" {
+			t.Fatalf("trace ID = %q", entry.GetTraceId())
 		}
 		if entry.GetErrorCode() != "" {
 			t.Fatalf("success entry must not carry error_code, got %q", entry.GetErrorCode())

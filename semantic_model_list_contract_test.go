@@ -1,6 +1,7 @@
 package sdk
 
 import (
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -8,6 +9,7 @@ import (
 	"testing"
 
 	product "github.com/matrixorigin/moi-go-sdk/v5/product"
+	"google.golang.org/protobuf/proto"
 )
 
 // GET /semantic-models -> SemanticModelListResult strict-decode contract.
@@ -27,6 +29,17 @@ func TestSemanticModelListStrictContract(t *testing.T) {
 				t.Fatalf("items=%d total=%d", len(out.GetItems()), out.GetTotal())
 			}
 			assertSemanticModelFixture(t, out.GetItems()[0], fixture)
+			withMetadata := []byte(strings.TrimSuffix(string(body), "}") + fmt.Sprintf(
+				`,"permissions":{"workspace_id":"workspace-1","effective_role_id":"reader","resources":[{"resource_type":"semantic_model","resource_id":"%d","allowed_actions":[]}]}}`,
+				out.GetItems()[0].GetId(),
+			))
+			var projected product.SemanticModelListResult
+			if err := parseProductResponse(withMetadata, &projected, ""); err != nil {
+				t.Fatalf("strict decode with response permissions: %v", err)
+			}
+			if !proto.Equal(&out, &projected) {
+				t.Fatalf("response permissions changed business data: before=%v after=%v", &out, &projected)
+			}
 		})
 	}
 }

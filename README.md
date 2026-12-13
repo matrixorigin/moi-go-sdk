@@ -2,19 +2,19 @@
 
 [简体中文](README_zh-CN.md)
 
-Use the MatrixOne Intelligence (MOI) 5.x AI Studio product API from Go to manage workspaces, Catalog resources and files, workflows, knowledge bases, SQL, and agents. The server enforces workspace and role permissions.
+Use the MatrixOne Intelligence (MOI) AI Studio product API from Go to manage workspaces, Catalog resources and files, workflows, knowledge bases, SQL, and agents. The server enforces workspace and role permissions.
 
 ## Requirements and installation
 
 Use Go 1.25.7 or newer. The Product SDK module is `github.com/matrixorigin/moi-go-sdk/v5` and includes the generated product types.
 
-Install [v5.2.3](https://github.com/matrixorigin/moi-go-sdk/releases/tag/v5.2.3) in your own Go module:
+Install the SDK in your Go module:
 
 ```sh
-go get github.com/matrixorigin/moi-go-sdk/v5@v5.2.3
+go get github.com/matrixorigin/moi-go-sdk/v5@latest
 ```
 
-For other versions, choose a `v5.Y.Z` tag that matches your deployment from [GitHub Releases](https://github.com/matrixorigin/moi-go-sdk/releases).
+See [GitHub Releases](https://github.com/matrixorigin/moi-go-sdk/releases) for available versions.
 
 ## Authentication and quickstart
 
@@ -64,7 +64,7 @@ The PAT identifies your account. Workspace requests use the server's Default Rol
 
 ## Compatibility and license
 
-Go SDK 5.2.3 targets the AI Studio API (`/v5`) on MOI 5.2.3. For other MOI versions, use the build specified by your deployment documentation.
+See the [Release notes](https://github.com/matrixorigin/moi-go-sdk/releases) or your MOI deployment documentation for compatibility.
 
 The [legacy Catalog SDK](https://github.com/matrixorigin/moi-go-sdk/tree/legacy) targets MOI 4.0. To migrate to MOI 5.x, verify that you have a Product SDK build, then switch the API endpoint, authentication, and client methods and verify each business operation.
 
@@ -86,9 +86,52 @@ This directory is licensed under the [Apache License 2.0](LICENSE).
 | Invoke agents and follow A2A tasks | `AgentHandle` / `SendText` |
 
 - The SDK returns typed product results. `Error.Details` retains structured diagnostics from the server.
+- For Excel files with merged headers, enable column names and specify the first and last header rows and the first data row. Include the same `columnNameRowEnd` in the upload table configuration. Column mappings use the original file column numbers.
+
+  ```go
+  package main
+
+  import (
+      "context"
+      "fmt"
+      "log"
+      "os"
+
+      sdk "github.com/matrixorigin/moi-go-sdk/v5"
+  )
+
+  func main() {
+      client, err := sdk.NewWithPersonalAccessToken(os.Getenv("PRODUCT_API_BASE_URL"), os.Getenv("PRODUCT_API_KEY"))
+      if err != nil { log.Fatal(err) }
+      defer client.Close()
+      result, err := client.Connectors(os.Getenv("WORKSPACE_ID")).PreviewFile(context.Background(),
+          os.Getenv("CONNECTOR_ID"), os.Getenv("FILE_URI"),
+          sdk.WithConnectorPreviewColumnName(true),
+          sdk.WithConnectorPreviewColumnNameRow(1),
+          sdk.WithConnectorPreviewColumnNameRowEnd(2),
+          sdk.WithConnectorPreviewRowStart(3))
+      if err != nil { log.Fatal(err) }
+      fmt.Println(result)
+  }
+  ```
+- Use `WithConnectorPreviewSheetsOnly(true)` to discover sheets before selecting and previewing one.
 - Pass capability IDs to `CurrentPrincipalCapabilities` to check specific permissions. The server reports unrecognized IDs separately.
 - `SQLService.DownloadQueryResult` streams the saved CSV result for a statement ID. Close the response stream after reading. [Run SQL queries](https://docs.matrixorigin.cn/moi/en/5.0/developer/sdk/ai-studio/%E6%95%B0%E6%8D%AE%E5%A4%84%E7%90%86/%E6%89%A7%E8%A1%8CSQL%E6%9F%A5%E8%AF%A2.html)
 - A2A `message/send` responds at admission and may return a task in `submitted` or `working`. The server rejects `configuration.blocking: true` with HTTP 400, JSON-RPC `-32602`, and `BLOCKING_UNSUPPORTED`.
 - `AgentHandle.SendText` and `AgentService.A2A` follow pending tasks with `tasks/resubscribe` and poll `tasks/get` every 2 seconds if streaming is unavailable. Handle the returned terminal state or `input-required` or `auth-required` status. `WithA2AWaitTimeout` defaults to 10 minutes for the whole follow, independent of per-request `WithTimeout`. After `ErrTimeout`, use `task_id` in `Error.Details` to query the same task.
 - Set `A2ARequest.NoWait` on an explicit A2A request to return at admission. The setting controls client-side following. Keep the returned task ID. [Invoke agents and track tasks](https://docs.matrixorigin.cn/moi/en/5.0/developer/sdk/ai-studio/%E6%99%BA%E8%83%BD%E4%BD%93/%E8%B0%83%E7%94%A8%E6%99%BA%E8%83%BD%E4%BD%93%E5%B9%B6%E8%B7%9F%E8%B8%AA%E4%BB%BB%E5%8A%A1.html)
 - `MemoryService` and `ConsumerMemoryHandle` refer to the legacy Consumer Memory/Profile API. Current MOI product deployments do not expose those endpoints.
+- `client.RuntimeGateway().ForWorkspace(workspaceID)` selects the Product workspace for `ResolveModel`, `InvokeModel`, `MCP`, and `AuthorizeExecutor`. `AuthorizeExecutor` checks access to the named working task and bound executor. Provider dispatch uses the native gateway.
+
+## Search passages in a knowledge base
+
+Pass existing knowledge-base IDs from the target workspace when starting a search. Use a fresh request ID for each distinct request. Follow-up evidence reads and citations use the artifact and source identifiers in the returned result.
+
+```go
+result, err := client.Knowledge(workspaceID).Search(ctx, &sdk.KnowledgeSearchRequest{
+    RequestId: requestID,
+    KnowledgeBaseIds: []int64{knowledgeBaseID},
+    Keywords: []string{"retention policy"},
+    MaxHits: 8,
+})
+```

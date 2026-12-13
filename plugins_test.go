@@ -87,7 +87,10 @@ func TestCompletePluginOAuthCallbackBrowserProof(t *testing.T) {
 			// The same jar must withhold the Secure proof on an HTTP callback.
 			plainServer := httptest.NewServer(server.Config.Handler)
 			t.Cleanup(plainServer.Close)
-			plainClient, _ := New(plainServer.URL+route.prefix, WithUnauthenticated(), WithHTTPClient(httpClient))
+			plainClient, err := New(plainServer.URL+route.prefix, WithUnauthenticated(), WithHTTPClient(httpClient))
+			if err != nil {
+				t.Fatal(err)
+			}
 			_, err = complete(plainClient, registrationID, request, issuer)
 			var missingProof *Error
 			if !errors.As(err, &missingProof) || missingProof.Code != "PLUGIN_OAUTH_STATE_INVALID" {

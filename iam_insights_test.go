@@ -32,7 +32,7 @@ func TestIAMInsightsAndDefaultRole(t *testing.T) {
 			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 				t.Error(err)
 			}
-			if body["target_role_id"] != "8" || body["expected_default_role_version"] != float64(0) || body["request_id"] != "set-role-1" {
+			if body["target_role_id"] != "8" || body["request_id"] != "set-role-1" {
 				t.Errorf("default role body: %#v", body)
 			}
 			data = map[string]any{"default_role_id": "8", "default_role_version": 1, "audit_event_id": "default-event", "idempotent_replay": true}
@@ -61,7 +61,7 @@ func TestIAMInsightsAndDefaultRole(t *testing.T) {
 	if err != nil || memberAudit.GetNextCursor() != "member-next" || memberAudit.GetEvents()[0].GetSummary()[0].GetValue() != "7" {
 		t.Fatalf("member audit: %v, %v", memberAudit, err)
 	}
-	changed, err := iam.SetDefaultRole(t.Context(), &IAMSetDefaultRoleRequest{TargetRoleId: "8", ExpectedDefaultRoleVersion: 0, RequestId: "set-role-1"})
+	changed, err := iam.SetDefaultRole(t.Context(), &IAMSetDefaultRoleRequest{TargetRoleId: "8", RequestId: "set-role-1"})
 	if err != nil || changed.GetDefaultRoleId() != "8" || !changed.GetIdempotentReplay() || changed.GetAuditEventId() != "default-event" {
 		t.Fatalf("default role: %v, %v", changed, err)
 	}
