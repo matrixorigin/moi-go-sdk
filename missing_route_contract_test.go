@@ -50,14 +50,20 @@ func TestAddedRoutesPreserveWireContracts(t *testing.T) {
 	}
 }
 func TestNestedCallbackErrorsPreserveOwnerFields(t *testing.T) {
-	for _, test := range []struct{ body, code, message, id, retryable string }{
-		{`{"error":{"code":"actor_not_linked","message":"账号尚未关联","request_id":"owner-request","retryable":false}}`, "actor_not_linked", "账号尚未关联", "owner-request", "false"},
-		{`{"jsonrpc":"2.0","id":"rpc","error":{"code":-32001,"message":"Access denied"}}`, "-32001", "Access denied", "", ""},
+	for _, test := range []struct {
+		body, code, message, requestID, diagnosticID, retryable string
+	}{
+		{`{"error":{"code":"actor_not_linked","message":"账号尚未关联","request_id":"owner-request","retryable":false}}`, "actor_not_linked", "账号尚未关联", "", "owner-request", "false"},
+		{`{"jsonrpc":"2.0","id":"rpc","error":{"code":-32001,"message":"Access denied"}}`, "-32001", "Access denied", "", "", ""},
 	} {
 		err := parseHTTPError(403, []byte(test.body), "")
 		var got *Error
-		if !errors.As(err, &got) || got.Code != test.code || got.Message != test.message || got.RequestID != test.id {
+		if !errors.As(err, &got) || got.Code != test.code || got.Message != test.message || got.RequestID != test.requestID {
 			t.Fatalf("error=%+v", got)
+		}
+		diagnostic, present := got.Details["request_id"]
+		if present != (test.diagnosticID != "") || present && diagnostic != test.diagnosticID {
+			t.Fatalf("request_id diagnostic=%v present=%t, want %q", diagnostic, present, test.diagnosticID)
 		}
 		value, present := got.Details["retryable"]
 		if present != (test.retryable != "") || present && value != test.retryable {

@@ -4,6 +4,8 @@ import (
 	"context"
 	"net/http"
 	"strconv"
+
+	"github.com/matrixorigin/moi-go-sdk/v5/product"
 )
 
 // AIStudioService reads account-level model policy and manages Genesis AI
@@ -58,6 +60,43 @@ func (s *AIStudioService) PutServiceSlot(ctx context.Context, slotID string, req
 	result := &ProductData{}
 	err = s.client.do(ctx, http.MethodPut, "/admin/aistudio/service-slots/"+slotPath, "", &body, result)
 	return result, err
+}
+
+type SandboxCatalogSpec = product.SandboxCatalogSpec
+
+// SandboxSpecifications lists all entries in the platform catalog.
+func (s *AIStudioService) SandboxSpecifications(ctx context.Context) ([]*SandboxCatalogSpec, error) {
+	var out []*SandboxCatalogSpec
+	err := s.client.do(ctx, http.MethodGet, "/admin/aistudio/sandbox-specs", "", nil, &out)
+	return out, err
+}
+
+func (s *AIStudioService) CreateSandboxSpecification(ctx context.Context, request *SandboxCatalogSpec) (*SandboxCatalogSpec, error) {
+	var out SandboxCatalogSpec
+	err := s.client.do(ctx, http.MethodPost, "/admin/aistudio/sandbox-specs", "", request, &out)
+	return &out, err
+}
+
+func (s *AIStudioService) UpdateSandboxSpecification(ctx context.Context, specID string, request *SandboxCatalogSpec) (*SandboxCatalogSpec, error) {
+	id, err := pathID(specID)
+	if err != nil {
+		return nil, err
+	}
+	var out SandboxCatalogSpec
+	err = s.client.do(ctx, http.MethodPut, "/admin/aistudio/sandbox-specs/"+id, "", request, &out)
+	return &out, err
+}
+
+func (s *AIStudioService) SetSandboxSpecificationEnabled(ctx context.Context, specID string, enabled bool) (*SandboxCatalogSpec, error) {
+	id, err := pathID(specID)
+	if err != nil {
+		return nil, err
+	}
+	var out SandboxCatalogSpec
+	err = s.client.do(ctx, http.MethodPatch, "/admin/aistudio/sandbox-specs/"+id+"/enabled", "", struct {
+		Enabled bool `json:"enabled"`
+	}{enabled}, &out)
+	return &out, err
 }
 
 func (s *AIStudioService) get(ctx context.Context, path string) (*ProductData, error) {

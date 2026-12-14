@@ -51,7 +51,7 @@ func (s *IAMService) UserAuditEvents(ctx context.Context, userID string, opts ..
 	return out, err
 }
 
-// SetDefaultRole 使用调用者提供的版本与请求 ID 修改自身默认角色。
+// SetDefaultRole 以最后一次成功写入为准设置自身默认角色。
 func (s *IAMService) SetDefaultRole(ctx context.Context, request *IAMSetDefaultRoleRequest) (*IAMSetDefaultRoleResult, error) {
 	if request == nil {
 		return nil, iamRequestRequired()
@@ -60,7 +60,7 @@ func (s *IAMService) SetDefaultRole(ctx context.Context, request *IAMSetDefaultR
 	if err != nil {
 		return nil, err
 	}
-	body := map[string]any{"target_role_id": request.GetTargetRoleId(), "expected_default_role_version": request.GetExpectedDefaultRoleVersion(), "request_id": request.GetRequestId()}
+	body := map[string]any{"target_role_id": request.GetTargetRoleId(), "request_id": request.GetRequestId()}
 	out := &IAMSetDefaultRoleResult{}
 	err = s.do(ctx, http.MethodPut, "/workspaces/"+workspaceID+"/iam/me/default-role", body, out)
 	return out, err

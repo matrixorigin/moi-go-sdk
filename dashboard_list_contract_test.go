@@ -58,6 +58,42 @@ func TestDashboardProtoFieldNumbers(t *testing.T) {
 		"alerts":             9,
 		"active_alert_count": 10,
 		"lifecycle_status":   11,
+		"published":          12,
+	})
+	assertProductMessageFieldNumbers(t, &product.DataDashboardPublishRequest{}, map[string]int{
+		"name":               1,
+		"description":        2,
+		"selected_chart_ids": 3,
+		"api_key":            4,
+		"reuse_api_key":      5,
+	})
+	assertProductMessageFieldNumbers(t, &product.DataDashboardPublication{}, map[string]int{
+		"published":          1,
+		"public_token":       2,
+		"name":               3,
+		"description":        4,
+		"selected_chart_ids": 5,
+		"api_key_configured": 6,
+		"api_key_mask":       7,
+		"credential_status":  8,
+		"published_at":       9,
+		"updated_at":         10,
+		"url":                11,
+	})
+	assertProductMessageFieldNumbers(t, &product.PublicDataDashboardChart{}, map[string]int{
+		"id":               1,
+		"name":             2,
+		"chart_type":       3,
+		"chart_config":     4,
+		"layout_config":    5,
+		"refresh_interval": 6,
+		"schedule_status":  7,
+	})
+	assertProductMessageFieldNumbers(t, &product.PublicDataDashboard{}, map[string]int{
+		"name":         1,
+		"description":  2,
+		"published_at": 3,
+		"charts":       4,
 	})
 	assertProductMessageFieldNumbers(t, &product.DataDashboardSource{}, map[string]int{
 		"id":              1,
@@ -87,12 +123,12 @@ func assertDashboardFixture(t *testing.T, dashboard *product.DataDashboard, fixt
 		if len(source.GetAffectedCharts()) != 1 || source.GetAffectedCharts()[0].GetName() != "GMV Trend" {
 			t.Fatalf("affected charts: %+v", source.GetAffectedCharts())
 		}
-		if dashboard.GetActiveAlertCount() != 1 || !dashboard.GetCharts()[0].GetAlertEnabled() {
-			t.Fatalf("alert projection: %+v", dashboard)
+		if dashboard.GetActiveAlertCount() != 1 || !dashboard.GetCharts()[0].GetAlertEnabled() || !dashboard.GetPublished() {
+			t.Fatalf("alert/publication projection: %+v", dashboard)
 		}
 	case "dashboard_list_bare.json":
-		if dashboard.GetLifecycleStatus() != "deleting" {
-			t.Fatalf("deletion status=%q", dashboard.GetLifecycleStatus())
+		if dashboard.GetLifecycleStatus() != "deleting" || dashboard.GetPublished() {
+			t.Fatalf("deletion/publication status=%q published=%v", dashboard.GetLifecycleStatus(), dashboard.GetPublished())
 		}
 		if len(dashboard.GetSources()) != 0 || len(dashboard.GetCharts()) != 0 || len(dashboard.GetAlerts()) != 0 {
 			t.Fatalf("bare board must omit associations: %+v", dashboard)

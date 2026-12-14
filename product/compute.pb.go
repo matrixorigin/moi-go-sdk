@@ -28,6 +28,8 @@ type WorkerImageSelection struct {
 	ImageId       string                 `protobuf:"bytes,2,opt,name=image_id,proto3" json:"image_id,omitempty"`
 	Platform      string                 `protobuf:"bytes,3,opt,name=platform,proto3" json:"platform,omitempty"`
 	WorkerType    string                 `protobuf:"bytes,4,opt,name=worker_type,proto3" json:"worker_type,omitempty"`
+	PinTag        *bool                  `protobuf:"varint,5,opt,name=pin_tag,proto3,oneof" json:"pin_tag,omitempty"`
+	ImageDigest   string                 `protobuf:"bytes,6,opt,name=image_digest,proto3" json:"image_digest,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -86,6 +88,20 @@ func (x *WorkerImageSelection) GetPlatform() string {
 func (x *WorkerImageSelection) GetWorkerType() string {
 	if x != nil {
 		return x.WorkerType
+	}
+	return ""
+}
+
+func (x *WorkerImageSelection) GetPinTag() bool {
+	if x != nil && x.PinTag != nil {
+		return *x.PinTag
+	}
+	return false
+}
+
+func (x *WorkerImageSelection) GetImageDigest() string {
+	if x != nil {
+		return x.ImageDigest
 	}
 	return ""
 }
@@ -1733,6 +1749,58 @@ func (x *BoundWorkflowInfo) GetNodeNames() []string {
 	return nil
 }
 
+type ComputeDeleteAcknowledgement struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ResourceId    string                 `protobuf:"bytes,1,opt,name=resource_id,proto3" json:"resource_id,omitempty"`
+	Status        string                 `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ComputeDeleteAcknowledgement) Reset() {
+	*x = ComputeDeleteAcknowledgement{}
+	mi := &file_product_compute_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ComputeDeleteAcknowledgement) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ComputeDeleteAcknowledgement) ProtoMessage() {}
+
+func (x *ComputeDeleteAcknowledgement) ProtoReflect() protoreflect.Message {
+	mi := &file_product_compute_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ComputeDeleteAcknowledgement.ProtoReflect.Descriptor instead.
+func (*ComputeDeleteAcknowledgement) Descriptor() ([]byte, []int) {
+	return file_product_compute_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *ComputeDeleteAcknowledgement) GetResourceId() string {
+	if x != nil {
+		return x.ResourceId
+	}
+	return ""
+}
+
+func (x *ComputeDeleteAcknowledgement) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
 type ComputeDeletePreflightResult struct {
 	state                protoimpl.MessageState `protogen:"open.v1"`
 	ActiveTasks          int32                  `protobuf:"varint,1,opt,name=active_tasks,proto3" json:"active_tasks,omitempty"`
@@ -1747,7 +1815,7 @@ type ComputeDeletePreflightResult struct {
 
 func (x *ComputeDeletePreflightResult) Reset() {
 	*x = ComputeDeletePreflightResult{}
-	mi := &file_product_compute_proto_msgTypes[15]
+	mi := &file_product_compute_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1759,7 +1827,7 @@ func (x *ComputeDeletePreflightResult) String() string {
 func (*ComputeDeletePreflightResult) ProtoMessage() {}
 
 func (x *ComputeDeletePreflightResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_compute_proto_msgTypes[15]
+	mi := &file_product_compute_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1772,7 +1840,7 @@ func (x *ComputeDeletePreflightResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ComputeDeletePreflightResult.ProtoReflect.Descriptor instead.
 func (*ComputeDeletePreflightResult) Descriptor() ([]byte, []int) {
-	return file_product_compute_proto_rawDescGZIP(), []int{15}
+	return file_product_compute_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ComputeDeletePreflightResult) GetActiveTasks() int32 {
@@ -1821,12 +1889,16 @@ var File_product_compute_proto protoreflect.FileDescriptor
 
 const file_product_compute_proto_rawDesc = "" +
 	"\n" +
-	"\x15product/compute.proto\x12\x16matrixflow.sdk.product\x1a\x1cgoogle/protobuf/struct.proto\"\x84\x01\n" +
+	"\x15product/compute.proto\x12\x16matrixflow.sdk.product\x1a\x1cgoogle/protobuf/struct.proto\"\xd3\x01\n" +
 	"\x14WorkerImageSelection\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x1a\n" +
 	"\bimage_id\x18\x02 \x01(\tR\bimage_id\x12\x1a\n" +
 	"\bplatform\x18\x03 \x01(\tR\bplatform\x12 \n" +
-	"\vworker_type\x18\x04 \x01(\tR\vworker_type\"\xfc\n" +
+	"\vworker_type\x18\x04 \x01(\tR\vworker_type\x12\x1d\n" +
+	"\apin_tag\x18\x05 \x01(\bH\x00R\apin_tag\x88\x01\x01\x12\"\n" +
+	"\fimage_digest\x18\x06 \x01(\tR\fimage_digestB\n" +
+	"\n" +
+	"\b_pin_tag\"\xfc\n" +
 	"\n" +
 	"\x0fComputeResource\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\"\n" +
@@ -2035,7 +2107,10 @@ const file_product_compute_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1e\n" +
 	"\n" +
 	"node_names\x18\x03 \x03(\tR\n" +
-	"node_names\"\xd9\x02\n" +
+	"node_names\"X\n" +
+	"\x1cComputeDeleteAcknowledgement\x12 \n" +
+	"\vresource_id\x18\x01 \x01(\tR\vresource_id\x12\x16\n" +
+	"\x06status\x18\x02 \x01(\tR\x06status\"\xd9\x02\n" +
 	"\x1cComputeDeletePreflightResult\x12\"\n" +
 	"\factive_tasks\x18\x01 \x01(\x05R\factive_tasks\x12(\n" +
 	"\x0factive_task_ids\x18\x02 \x03(\tR\x0factive_task_ids\x12(\n" +
@@ -2056,7 +2131,7 @@ func file_product_compute_proto_rawDescGZIP() []byte {
 	return file_product_compute_proto_rawDescData
 }
 
-var file_product_compute_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_product_compute_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_product_compute_proto_goTypes = []any{
 	(*WorkerImageSelection)(nil),                    // 0: matrixflow.sdk.product.WorkerImageSelection
 	(*ComputeResource)(nil),                         // 1: matrixflow.sdk.product.ComputeResource
@@ -2073,8 +2148,9 @@ var file_product_compute_proto_goTypes = []any{
 	(*ComputeWorkerRuntime)(nil),                    // 12: matrixflow.sdk.product.ComputeWorkerRuntime
 	(*ComputeWorkerRuntimeListResult)(nil),          // 13: matrixflow.sdk.product.ComputeWorkerRuntimeListResult
 	(*BoundWorkflowInfo)(nil),                       // 14: matrixflow.sdk.product.BoundWorkflowInfo
-	(*ComputeDeletePreflightResult)(nil),            // 15: matrixflow.sdk.product.ComputeDeletePreflightResult
-	(*structpb.Struct)(nil),                         // 16: google.protobuf.Struct
+	(*ComputeDeleteAcknowledgement)(nil),            // 15: matrixflow.sdk.product.ComputeDeleteAcknowledgement
+	(*ComputeDeletePreflightResult)(nil),            // 16: matrixflow.sdk.product.ComputeDeletePreflightResult
+	(*structpb.Struct)(nil),                         // 17: google.protobuf.Struct
 }
 var file_product_compute_proto_depIdxs = []int32{
 	0,  // 0: matrixflow.sdk.product.ComputeResource.worker_images:type_name -> matrixflow.sdk.product.WorkerImageSelection
@@ -2084,7 +2160,7 @@ var file_product_compute_proto_depIdxs = []int32{
 	0,  // 4: matrixflow.sdk.product.AdminComputeResource.worker_images:type_name -> matrixflow.sdk.product.WorkerImageSelection
 	2,  // 5: matrixflow.sdk.product.AdminComputeResource.py_deps:type_name -> matrixflow.sdk.product.ComputeResourcePyDeps
 	6,  // 6: matrixflow.sdk.product.AdminComputeResourceListResult.items:type_name -> matrixflow.sdk.product.AdminComputeResource
-	16, // 7: matrixflow.sdk.product.ComputeResourceSpec.node_placement:type_name -> google.protobuf.Struct
+	17, // 7: matrixflow.sdk.product.ComputeResourceSpec.node_placement:type_name -> google.protobuf.Struct
 	10, // 8: matrixflow.sdk.product.WorkerImageListResult.images:type_name -> matrixflow.sdk.product.WorkerImage
 	12, // 9: matrixflow.sdk.product.ComputeWorkerRuntimeListResult.runtimes:type_name -> matrixflow.sdk.product.ComputeWorkerRuntime
 	14, // 10: matrixflow.sdk.product.ComputeDeletePreflightResult.bound_workflow_details:type_name -> matrixflow.sdk.product.BoundWorkflowInfo
@@ -2100,13 +2176,14 @@ func file_product_compute_proto_init() {
 	if File_product_compute_proto != nil {
 		return
 	}
+	file_product_compute_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_product_compute_proto_rawDesc), len(file_product_compute_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   16,
+			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -216,7 +216,12 @@ func TestA2ASendFollowReconnectsWithEventCursor(t *testing.T) {
 					t.Errorf("first resubscribe afterSeq = %v, want 3", call.params["afterSeq"])
 				}
 				writeA2ASSEFrame(w, 4, a2aStatusUpdate("working", 4, false))
-				// Mid-stream drop: close without a terminal frame.
+				payload, _ := json.Marshal(map[string]any{
+					"jsonrpc": "2.0", "id": "1",
+					"result": a2aStatusUpdate("working", 5, false),
+				})
+				// EOF in the event body is not a complete frame and must not be decoded.
+				_, _ = fmt.Fprintf(w, "id: 5\nevent: message\ndata: %s", payload[:len(payload)/2])
 			case 2:
 				if call.params["afterSeq"] != float64(4) {
 					t.Errorf("reconnect afterSeq = %v, want resumed cursor 4", call.params["afterSeq"])
@@ -306,12 +311,145 @@ func TestA2ASendFollowTimeoutCarriesTaskID(t *testing.T) {
 	if !IsCode(err, "ErrTimeout") {
 		t.Fatalf("err = %v, want ErrTimeout", err)
 	}
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("err = %v, want context.DeadlineExceeded in cause chain", err)
+	}
 	var sdkErr *Error
 	if !errors.As(err, &sdkErr) {
 		t.Fatalf("err type = %T, want *Error", err)
 	}
 	if sdkErr.Details["task_id"] != "task-1" {
 		t.Fatalf("timeout details = %v, want task_id task-1", sdkErr.Details)
+	}
+}
+
+type a2aFollowDeadlineContext struct {
+	context.Context
+	done chan struct{}
+	once sync.Once
+}
+
+func newA2AFollowDeadlineContext() *a2aFollowDeadlineContext {
+	return &a2aFollowDeadlineContext{Context: context.Background(), done: make(chan struct{})}
+}
+
+func (c *a2aFollowDeadlineContext) Done() <-chan struct{} { return c.done }
+
+func (c *a2aFollowDeadlineContext) Err() error {
+	select {
+	case <-c.done:
+		return context.DeadlineExceeded
+	default:
+		return nil
+	}
+}
+
+func (c *a2aFollowDeadlineContext) expire() { c.once.Do(func() { close(c.done) }) }
+
+func TestA2AFollowDeadlineUsesPublicErrorCode(t *testing.T) {
+	caller := newA2AFollowDeadlineContext()
+	caller.expire()
+	for _, scenario := range []struct {
+		name   string
+		parent context.Context
+		err    error
+	}{
+		{name: "caller deadline", parent: caller, err: context.DeadlineExceeded},
+		{name: "wait budget deadline", parent: context.Background(), err: fmt.Errorf("wait budget: %w", context.DeadlineExceeded)},
+	} {
+		t.Run(scenario.name, func(t *testing.T) {
+			err := a2aFollowError(scenario.parent, "task-1", scenario.err)
+			if !IsCode(err, "ErrTimeout") {
+				t.Fatalf("deadline err = %v, want ErrTimeout", err)
+			}
+			if !errors.Is(err, context.DeadlineExceeded) {
+				t.Fatalf("deadline err = %v, want context.DeadlineExceeded in cause chain", err)
+			}
+			var failure *Error
+			if !errors.As(err, &failure) || failure.Details["task_id"] != "task-1" || failure.Message == "" {
+				t.Fatalf("deadline err = %#v, want task_id and public message", err)
+			}
+		})
+	}
+}
+
+func TestA2ASendFollowCallerDeadlineReturnsTypedTimeout(t *testing.T) {
+	parent := newA2AFollowDeadlineContext()
+	t.Cleanup(parent.expire)
+	streamStarted := make(chan struct{})
+	var startedOnce sync.Once
+	mock := &a2aFollowMock{t: t}
+	mock.serve = func(call a2aFollowRequest, w http.ResponseWriter) bool {
+		switch call.method {
+		case A2AMethodSend:
+			writeA2AProductResult(w, a2aTaskPayload("working", 3))
+		case A2AMethodTasksResubscribe:
+			w.Header().Set("Content-Type", "text/event-stream")
+			w.WriteHeader(http.StatusOK)
+			w.(http.Flusher).Flush()
+			startedOnce.Do(func() { close(streamStarted) })
+			<-parent.Done()
+		default:
+			return false
+		}
+		return true
+	}
+	client := newA2AFollowClient(t, mock)
+	params, err := json.Marshal(map[string]any{"message": map[string]any{"parts": []map[string]any{{"kind": "text", "text": "hi"}}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	finished := make(chan error, 1)
+	go func() {
+		_, err := client.Agents("ws-1").A2A(parent, AgentA2ARequest{
+			AgentSelector: AgentSelector{AgentID: "agent-1"},
+			A2ARequest:    A2ARequest{JSONRPC: "2.0", ID: "req-1", Method: A2AMethodSend, Params: params},
+		})
+		finished <- err
+	}()
+	select {
+	case <-streamStarted:
+	case <-t.Context().Done():
+		t.Fatal("follow did not open the resubscribe stream")
+	}
+	parent.expire()
+	select {
+	case err := <-finished:
+		if !IsCode(err, "ErrTimeout") || !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatalf("caller deadline err = %v, want typed ErrTimeout retaining its cause", err)
+		}
+		var failure *Error
+		if !errors.As(err, &failure) || failure.Details["task_id"] != "task-1" {
+			t.Fatalf("caller deadline err = %#v, want task_id", err)
+		}
+	case <-t.Context().Done():
+		t.Fatal("follow did not return after the caller deadline")
+	}
+}
+
+func TestA2AFollowCancellationUsesPublicErrorCode(t *testing.T) {
+	cancelled, cancel := context.WithCancel(context.Background())
+	cancel()
+	for _, scenario := range []struct {
+		name   string
+		parent context.Context
+	}{
+		{name: "parent context", parent: cancelled},
+		{name: "follow error", parent: context.Background()},
+	} {
+		t.Run(scenario.name, func(t *testing.T) {
+			err := a2aFollowError(scenario.parent, "task-1", context.Canceled)
+			if !IsCode(err, "ErrRequestCancelled") {
+				t.Fatalf("cancellation err = %v, want ErrRequestCancelled", err)
+			}
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("cancellation err = %v, want context.Canceled in cause chain", err)
+			}
+			var failure *Error
+			if !errors.As(err, &failure) || failure.Details["task_id"] != "task-1" || failure.Message == "" {
+				t.Fatalf("cancellation err = %#v, want task_id and public message", err)
+			}
+		})
 	}
 }
 
@@ -324,6 +462,8 @@ func TestA2ASendFollowSurfacesStreamErrorFrameWithTaskID(t *testing.T) {
 			writeA2AProductResult(w, a2aTaskPayload("working", 3))
 		case A2AMethodTasksResubscribe:
 			w.Header().Set("Content-Type", "text/event-stream")
+			w.Header().Set("X-Request-ID", "stream-request-id")
+			_, _ = io.WriteString(w, ": heartbeat\n\n")
 			payload, _ := json.Marshal(map[string]any{
 				"jsonrpc": "2.0", "id": "1",
 				"error": map[string]any{"code": -32001, "message": "task projection lost"},
@@ -346,6 +486,37 @@ func TestA2ASendFollowSurfacesStreamErrorFrameWithTaskID(t *testing.T) {
 	var sdkErr *Error
 	if !errors.As(err, &sdkErr) || sdkErr.Details["task_id"] != "task-1" {
 		t.Fatalf("stream error = %#v, want task_id detail", err)
+	}
+	if sdkErr.Status != http.StatusOK || sdkErr.RequestID != "stream-request-id" {
+		t.Fatalf("stream error lost HTTP metadata: %#v", sdkErr)
+	}
+}
+
+func TestA2ASendFollowRejectsInvalidStreamErrorFrameWithTaskID(t *testing.T) {
+	t.Parallel()
+	mock := &a2aFollowMock{t: t}
+	mock.serve = func(call a2aFollowRequest, w http.ResponseWriter) bool {
+		switch call.method {
+		case A2AMethodSend:
+			writeA2AProductResult(w, a2aTaskPayload("working", 3))
+		case A2AMethodTasksResubscribe:
+			w.Header().Set("Content-Type", "text/event-stream")
+			_, _ = io.WriteString(w, "id: 4\nevent: message\ndata: {\"jsonrpc\":\"1.0\",\"id\":\"1\",\"error\":{\"code\":-32001,\"message\":\"denied\"}}\n\n")
+		default:
+			return false
+		}
+		return true
+	}
+	client := newA2AFollowClient(t, mock)
+
+	_, err := sendA2AText(t, client, false)
+	var failure *Error
+	if !errors.As(err, &failure) || failure.Code != CodeErrResponseInvalid || failure.Details["task_id"] != "task-1" {
+		t.Fatalf("stream error = %#v, %v; want ErrResponseInvalid with task_id", failure, err)
+	}
+	calls := mock.calls()
+	if len(calls) != 2 || calls[1].method != A2AMethodTasksResubscribe {
+		t.Fatalf("invalid error frame was retried or degraded: %#v", calls)
 	}
 }
 

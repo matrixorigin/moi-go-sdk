@@ -177,7 +177,7 @@ func (s *AgentService) connectBrowser(ctx context.Context, taskID string, compre
 		return nil, err
 	}
 	if proof.Token == "" {
-		return nil, &Error{Code: "ErrResponseInvalid", Message: "browser token response has no token"}
+		return nil, &Error{Code: CodeErrResponseInvalid, Message: "browser token response has no token"}
 	}
 	endpoint, err := url.Parse(s.client.productURL(path + "/stream"))
 	if err != nil {
@@ -237,14 +237,14 @@ func (browser *AgentBrowser) Receive(ctx context.Context) (*ProductData, []byte,
 			return err
 		}
 		if kind != gorillawebsocket.TextMessage {
-			return &Error{Code: "ErrResponseInvalid", Message: "browser event must be text"}
+			return &Error{Code: CodeErrResponseInvalid, Message: "browser event must be text"}
 		}
 		if err := json.Unmarshal(payload, &event); err != nil {
-			return &Error{Code: "ErrResponseInvalid", Message: "browser event must be valid JSON", cause: err}
+			return &Error{Code: CodeErrResponseInvalid, Message: "browser event must be valid JSON", cause: err}
 		}
 		value, ok := event.AsMap()
 		if !ok {
-			return &Error{Code: "ErrResponseInvalid", Message: "browser event must be an object"}
+			return &Error{Code: CodeErrResponseInvalid, Message: "browser event must be an object"}
 		}
 		if value["type"] == "frame" {
 			kind, image, err = browser.connection.ReadMessage()
@@ -252,7 +252,7 @@ func (browser *AgentBrowser) Receive(ctx context.Context) (*ProductData, []byte,
 				return err
 			}
 			if kind != gorillawebsocket.BinaryMessage {
-				return &Error{Code: "ErrResponseInvalid", Message: "browser frame image must be binary"}
+				return &Error{Code: CodeErrResponseInvalid, Message: "browser frame image must be binary"}
 			}
 		}
 		return nil

@@ -14,6 +14,7 @@ func IAMRouteMappings() []RouteMapping {
 		{Language: "go", SDKMethod: "Client.IAM(workspaceID).TransferObjectOwnership", Method: "PUT", Path: "/newmoi/workspaces/:id/iam/permissions/objects/:resource_type/:resource_id/owner", Kind: "write"},
 		{Language: "go", SDKMethod: "Client.IAM(workspaceID).CurrentPrincipalRoles", Method: "GET", Path: "/newmoi/workspaces/:id/iam/me/roles", Kind: "read"},
 		{Language: "go", SDKMethod: "Client.IAM(workspaceID).CurrentPrincipalCapabilities", Method: "GET", Path: "/newmoi/workspaces/:id/iam/me/capabilities", Kind: "read"},
+		{Language: "go", SDKMethod: "Client.IAM(workspaceID).CurrentPrincipalCapabilityDecisions", Method: "GET", Path: "/newmoi/workspaces/:id/iam/me/capabilities", Kind: "read"},
 		{Language: "go", SDKMethod: "Client.IAM(workspaceID).RoleInheritance", Method: "GET", Path: "/newmoi/workspaces/:id/iam/roles/:role_id/inheritance", Kind: "read"},
 		{Language: "go", SDKMethod: "Client.IAM(workspaceID).RoleInheritanceGraph", Method: "GET", Path: "/newmoi/workspaces/:id/iam/roles/:role_id/inheritance-graph", Kind: "read"},
 		{Language: "go", SDKMethod: "Client.IAM(workspaceID).AddRoleInheritance", Method: "POST", Path: "/newmoi/workspaces/:id/iam/roles/:role_id/parents", Kind: "write"},

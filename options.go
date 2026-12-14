@@ -164,13 +164,16 @@ func WithConnectorUpdateConfig(config map[string]any) ConnectorUpdateOption {
 }
 
 type connectorPreviewOptions struct {
-	connFileID    *string
-	sheetName     *string
-	isColumnName  *bool
-	rowStart      *int
-	columnNameRow *int
-	csv           map[string]any
-	fileType      *int
+	connFileID       *string
+	sheetName        *string
+	sheetsOnly       *bool
+	inferCSVColumns  bool
+	isColumnName     *bool
+	rowStart         *int
+	columnNameRow    *int
+	columnNameRowEnd *int
+	csv              map[string]any
+	fileType         *int
 }
 
 // ConnectorPreviewOption configures connector file preview.
@@ -186,6 +189,16 @@ func WithConnectorPreviewSheetName(sheetName string) ConnectorPreviewOption {
 	return func(o *connectorPreviewOptions) {
 		o.sheetName = &sheetName
 	}
+}
+
+// WithConnectorPreviewSheetsOnly discovers Excel sheets without parsing their rows.
+func WithConnectorPreviewSheetsOnly(value bool) ConnectorPreviewOption {
+	return func(o *connectorPreviewOptions) { o.sheetsOnly = &value }
+}
+
+// WithConnectorPreviewInferCSVColumns requests new-table type suggestions from the full selected CSV.
+func WithConnectorPreviewInferCSVColumns() ConnectorPreviewOption {
+	return func(o *connectorPreviewOptions) { o.inferCSVColumns = true }
 }
 
 func WithConnectorPreviewColumnName(isColumnName bool) ConnectorPreviewOption {
@@ -204,6 +217,11 @@ func WithConnectorPreviewColumnNameRow(columnNameRow int) ConnectorPreviewOption
 	return func(o *connectorPreviewOptions) {
 		o.columnNameRow = &columnNameRow
 	}
+}
+
+// WithConnectorPreviewColumnNameRowEnd sets the last Excel header row (1-based).
+func WithConnectorPreviewColumnNameRowEnd(row int) ConnectorPreviewOption {
+	return func(o *connectorPreviewOptions) { o.columnNameRowEnd = &row }
 }
 
 func WithConnectorPreviewCSV(separator, delimiter string, isEscape bool) ConnectorPreviewOption {
@@ -2431,10 +2449,11 @@ func WithColumnLoadOption(column, dataFrom string) CreateTableOption {
 }
 
 type tableLookupOptions struct {
-	name         *string
-	databaseID   *int
-	databaseName *string
-	includeStats *bool
+	includeExternalSource bool
+	name                  *string
+	databaseID            *int
+	databaseName          *string
+	includeStats          *bool
 }
 
 // TableLookupOption configures table lookup by name and database.
@@ -2465,6 +2484,11 @@ func WithTableLookupIncludeStats(include bool) TableLookupOption {
 	return func(o *tableLookupOptions) {
 		o.includeStats = &include
 	}
+}
+
+// WithTableLookupExternalSource requests file metadata for an external table.
+func WithTableLookupExternalSource() TableLookupOption {
+	return func(o *tableLookupOptions) { o.includeExternalSource = true }
 }
 
 type tableDataOptions struct {
@@ -2679,7 +2703,7 @@ func WithUserMobileNumber(mobileNumber string) CreateUserOption {
 }
 
 // WithUserGithubLogin sets a GitHub username for a workspace invitation.
-// An existing UC account is seated immediately; an unknown account returns USER_NOT_FOUND.
+// An existing UC account is seated immediately; an unknown account returns ErrUserNotFound.
 func WithUserGithubLogin(login string) CreateUserOption {
 	return func(o *createUserOptions) {
 		o.githubLogin = &login
@@ -2730,8 +2754,13 @@ func WithUserTag(id int, value string) UpdateUserOption {
 	}
 }
 
-// AuditLogOption configures audit log list query parameters.
+// AuditLogOption configures operation log queries.
 type AuditLogOption = QueryOption
+
+// WithAuditScope selects the caller's own records ("self", the default) or all members of the current workspace ("workspace").
+func WithAuditScope(scope string) AuditLogOption {
+	return WithQueryParam("scope", scope)
+}
 
 func WithAuditMethod(method string) AuditLogOption {
 	return WithQueryParam("method", method)
@@ -2801,12 +2830,14 @@ func WithCatalogUploadExternalSourceURI(uri string) CatalogUploadOption {
 // CatalogTreeOption configures bounded navigation search or exact path lookup.
 type CatalogTreeOption func(*catalogTreeOptions)
 type catalogTreeOptions struct {
-	PageSize           *int     `json:"page_size,omitempty"`
-	PageToken          *string  `json:"page_token,omitempty"`
-	Search             *string  `json:"search,omitempty"`
-	ResourceTypes      []string `json:"resource_types,omitempty"`
-	ResourceID         *int64   `json:"resource_id,omitempty"`
-	IncludeTableLeaves *bool    `json:"include_table_leaves,omitempty"`
+	IncludeRelationType   bool     `json:"include_relation_type"`
+	IncludeNavigationOnly bool     `json:"include_navigation_only,omitempty"`
+	PageSize              *int     `json:"page_size,omitempty"`
+	PageToken             *string  `json:"page_token,omitempty"`
+	Search                *string  `json:"search,omitempty"`
+	ResourceTypes         []string `json:"resource_types,omitempty"`
+	ResourceID            *int64   `json:"resource_id,omitempty"`
+	IncludeTableLeaves    *bool    `json:"include_table_leaves,omitempty"`
 }
 
 func WithCatalogTreePageSize(size int) CatalogTreeOption {
@@ -2829,6 +2860,12 @@ func WithCatalogTreeResourceID(id int64) CatalogTreeOption {
 // Omission uses the server default; false excludes table leaves.
 func WithCatalogTreeTableLeaves(include bool) CatalogTreeOption {
 	return func(o *catalogTreeOptions) { o.IncludeTableLeaves = &include }
+}
+
+// WithCatalogTreeNavigationOnly requests metadata for ancestors that are visible
+// only to reach readable descendants.
+func WithCatalogTreeNavigationOnly() CatalogTreeOption {
+	return func(o *catalogTreeOptions) { o.IncludeNavigationOnly = true }
 }
 
 func WithSystemCatalogPageSize(size int) SystemCatalogTreeOption {

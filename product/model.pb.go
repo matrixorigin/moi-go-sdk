@@ -675,6 +675,66 @@ func (x *ProviderMutationResult) GetSuccess() bool {
 	return false
 }
 
+type DeviceSourceAdmission struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	WorkspaceId    string                 `protobuf:"bytes,1,opt,name=workspace_id,proto3" json:"workspace_id,omitempty"`
+	Source         string                 `protobuf:"bytes,2,opt,name=source,proto3" json:"source,omitempty"`
+	PolicyRevision string                 `protobuf:"bytes,3,opt,name=policy_revision,proto3" json:"policy_revision,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *DeviceSourceAdmission) Reset() {
+	*x = DeviceSourceAdmission{}
+	mi := &file_product_model_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeviceSourceAdmission) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeviceSourceAdmission) ProtoMessage() {}
+
+func (x *DeviceSourceAdmission) ProtoReflect() protoreflect.Message {
+	mi := &file_product_model_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeviceSourceAdmission.ProtoReflect.Descriptor instead.
+func (*DeviceSourceAdmission) Descriptor() ([]byte, []int) {
+	return file_product_model_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *DeviceSourceAdmission) GetWorkspaceId() string {
+	if x != nil {
+		return x.WorkspaceId
+	}
+	return ""
+}
+
+func (x *DeviceSourceAdmission) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
+}
+
+func (x *DeviceSourceAdmission) GetPolicyRevision() string {
+	if x != nil {
+		return x.PolicyRevision
+	}
+	return ""
+}
+
 type WorkspaceLLMBackend struct {
 	state                    protoimpl.MessageState `protogen:"open.v1"`
 	Id                       int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -695,7 +755,7 @@ type WorkspaceLLMBackend struct {
 
 func (x *WorkspaceLLMBackend) Reset() {
 	*x = WorkspaceLLMBackend{}
-	mi := &file_product_model_proto_msgTypes[10]
+	mi := &file_product_model_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -707,7 +767,7 @@ func (x *WorkspaceLLMBackend) String() string {
 func (*WorkspaceLLMBackend) ProtoMessage() {}
 
 func (x *WorkspaceLLMBackend) ProtoReflect() protoreflect.Message {
-	mi := &file_product_model_proto_msgTypes[10]
+	mi := &file_product_model_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -720,7 +780,7 @@ func (x *WorkspaceLLMBackend) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceLLMBackend.ProtoReflect.Descriptor instead.
 func (*WorkspaceLLMBackend) Descriptor() ([]byte, []int) {
-	return file_product_model_proto_rawDescGZIP(), []int{10}
+	return file_product_model_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *WorkspaceLLMBackend) GetId() int64 {
@@ -824,7 +884,7 @@ type WorkspaceLLMBackendCreateRequest struct {
 
 func (x *WorkspaceLLMBackendCreateRequest) Reset() {
 	*x = WorkspaceLLMBackendCreateRequest{}
-	mi := &file_product_model_proto_msgTypes[11]
+	mi := &file_product_model_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -836,7 +896,7 @@ func (x *WorkspaceLLMBackendCreateRequest) String() string {
 func (*WorkspaceLLMBackendCreateRequest) ProtoMessage() {}
 
 func (x *WorkspaceLLMBackendCreateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_model_proto_msgTypes[11]
+	mi := &file_product_model_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -849,7 +909,7 @@ func (x *WorkspaceLLMBackendCreateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceLLMBackendCreateRequest.ProtoReflect.Descriptor instead.
 func (*WorkspaceLLMBackendCreateRequest) Descriptor() ([]byte, []int) {
-	return file_product_model_proto_rawDescGZIP(), []int{11}
+	return file_product_model_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *WorkspaceLLMBackendCreateRequest) GetName() string {
@@ -931,7 +991,7 @@ type WorkspaceLLMBackendUpdateRequest struct {
 
 func (x *WorkspaceLLMBackendUpdateRequest) Reset() {
 	*x = WorkspaceLLMBackendUpdateRequest{}
-	mi := &file_product_model_proto_msgTypes[12]
+	mi := &file_product_model_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -943,7 +1003,7 @@ func (x *WorkspaceLLMBackendUpdateRequest) String() string {
 func (*WorkspaceLLMBackendUpdateRequest) ProtoMessage() {}
 
 func (x *WorkspaceLLMBackendUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_model_proto_msgTypes[12]
+	mi := &file_product_model_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -956,7 +1016,7 @@ func (x *WorkspaceLLMBackendUpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceLLMBackendUpdateRequest.ProtoReflect.Descriptor instead.
 func (*WorkspaceLLMBackendUpdateRequest) Descriptor() ([]byte, []int) {
-	return file_product_model_proto_rawDescGZIP(), []int{12}
+	return file_product_model_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *WorkspaceLLMBackendUpdateRequest) GetName() string {
@@ -1025,7 +1085,7 @@ type WorkspaceLLMBackendList struct {
 
 func (x *WorkspaceLLMBackendList) Reset() {
 	*x = WorkspaceLLMBackendList{}
-	mi := &file_product_model_proto_msgTypes[13]
+	mi := &file_product_model_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1037,7 +1097,7 @@ func (x *WorkspaceLLMBackendList) String() string {
 func (*WorkspaceLLMBackendList) ProtoMessage() {}
 
 func (x *WorkspaceLLMBackendList) ProtoReflect() protoreflect.Message {
-	mi := &file_product_model_proto_msgTypes[13]
+	mi := &file_product_model_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1050,7 +1110,7 @@ func (x *WorkspaceLLMBackendList) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceLLMBackendList.ProtoReflect.Descriptor instead.
 func (*WorkspaceLLMBackendList) Descriptor() ([]byte, []int) {
-	return file_product_model_proto_rawDescGZIP(), []int{13}
+	return file_product_model_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *WorkspaceLLMBackendList) GetBackends() []*WorkspaceLLMBackend {
@@ -1081,7 +1141,7 @@ type WorkspaceLLMEndpoint struct {
 
 func (x *WorkspaceLLMEndpoint) Reset() {
 	*x = WorkspaceLLMEndpoint{}
-	mi := &file_product_model_proto_msgTypes[14]
+	mi := &file_product_model_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1093,7 +1153,7 @@ func (x *WorkspaceLLMEndpoint) String() string {
 func (*WorkspaceLLMEndpoint) ProtoMessage() {}
 
 func (x *WorkspaceLLMEndpoint) ProtoReflect() protoreflect.Message {
-	mi := &file_product_model_proto_msgTypes[14]
+	mi := &file_product_model_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1106,7 +1166,7 @@ func (x *WorkspaceLLMEndpoint) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceLLMEndpoint.ProtoReflect.Descriptor instead.
 func (*WorkspaceLLMEndpoint) Descriptor() ([]byte, []int) {
-	return file_product_model_proto_rawDescGZIP(), []int{14}
+	return file_product_model_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *WorkspaceLLMEndpoint) GetId() int64 {
@@ -1166,7 +1226,7 @@ type WorkspaceLLMRouterConfig struct {
 
 func (x *WorkspaceLLMRouterConfig) Reset() {
 	*x = WorkspaceLLMRouterConfig{}
-	mi := &file_product_model_proto_msgTypes[15]
+	mi := &file_product_model_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1178,7 +1238,7 @@ func (x *WorkspaceLLMRouterConfig) String() string {
 func (*WorkspaceLLMRouterConfig) ProtoMessage() {}
 
 func (x *WorkspaceLLMRouterConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_product_model_proto_msgTypes[15]
+	mi := &file_product_model_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1191,7 +1251,7 @@ func (x *WorkspaceLLMRouterConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceLLMRouterConfig.ProtoReflect.Descriptor instead.
 func (*WorkspaceLLMRouterConfig) Descriptor() ([]byte, []int) {
-	return file_product_model_proto_rawDescGZIP(), []int{15}
+	return file_product_model_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *WorkspaceLLMRouterConfig) GetId() int64 {
@@ -1252,7 +1312,7 @@ type WorkspaceLLMRouterConfigResult struct {
 
 func (x *WorkspaceLLMRouterConfigResult) Reset() {
 	*x = WorkspaceLLMRouterConfigResult{}
-	mi := &file_product_model_proto_msgTypes[16]
+	mi := &file_product_model_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1264,7 +1324,7 @@ func (x *WorkspaceLLMRouterConfigResult) String() string {
 func (*WorkspaceLLMRouterConfigResult) ProtoMessage() {}
 
 func (x *WorkspaceLLMRouterConfigResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_model_proto_msgTypes[16]
+	mi := &file_product_model_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1277,7 +1337,7 @@ func (x *WorkspaceLLMRouterConfigResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceLLMRouterConfigResult.ProtoReflect.Descriptor instead.
 func (*WorkspaceLLMRouterConfigResult) Descriptor() ([]byte, []int) {
-	return file_product_model_proto_rawDescGZIP(), []int{16}
+	return file_product_model_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *WorkspaceLLMRouterConfigResult) GetConfig() *WorkspaceLLMRouterConfig {
@@ -1299,7 +1359,7 @@ type WorkspaceLLMRouterUpdateRequest struct {
 
 func (x *WorkspaceLLMRouterUpdateRequest) Reset() {
 	*x = WorkspaceLLMRouterUpdateRequest{}
-	mi := &file_product_model_proto_msgTypes[17]
+	mi := &file_product_model_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1311,7 +1371,7 @@ func (x *WorkspaceLLMRouterUpdateRequest) String() string {
 func (*WorkspaceLLMRouterUpdateRequest) ProtoMessage() {}
 
 func (x *WorkspaceLLMRouterUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_model_proto_msgTypes[17]
+	mi := &file_product_model_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1324,7 +1384,7 @@ func (x *WorkspaceLLMRouterUpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceLLMRouterUpdateRequest.ProtoReflect.Descriptor instead.
 func (*WorkspaceLLMRouterUpdateRequest) Descriptor() ([]byte, []int) {
-	return file_product_model_proto_rawDescGZIP(), []int{17}
+	return file_product_model_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *WorkspaceLLMRouterUpdateRequest) GetStrategy() int32 {
@@ -1364,7 +1424,7 @@ type WorkspaceChatCompletionProxy struct {
 
 func (x *WorkspaceChatCompletionProxy) Reset() {
 	*x = WorkspaceChatCompletionProxy{}
-	mi := &file_product_model_proto_msgTypes[18]
+	mi := &file_product_model_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1376,7 +1436,7 @@ func (x *WorkspaceChatCompletionProxy) String() string {
 func (*WorkspaceChatCompletionProxy) ProtoMessage() {}
 
 func (x *WorkspaceChatCompletionProxy) ProtoReflect() protoreflect.Message {
-	mi := &file_product_model_proto_msgTypes[18]
+	mi := &file_product_model_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1389,7 +1449,7 @@ func (x *WorkspaceChatCompletionProxy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceChatCompletionProxy.ProtoReflect.Descriptor instead.
 func (*WorkspaceChatCompletionProxy) Descriptor() ([]byte, []int) {
-	return file_product_model_proto_rawDescGZIP(), []int{18}
+	return file_product_model_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *WorkspaceChatCompletionProxy) GetMockResponse() string {
@@ -1416,7 +1476,7 @@ type WorkspaceChatCompletionRequest struct {
 
 func (x *WorkspaceChatCompletionRequest) Reset() {
 	*x = WorkspaceChatCompletionRequest{}
-	mi := &file_product_model_proto_msgTypes[19]
+	mi := &file_product_model_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1428,7 +1488,7 @@ func (x *WorkspaceChatCompletionRequest) String() string {
 func (*WorkspaceChatCompletionRequest) ProtoMessage() {}
 
 func (x *WorkspaceChatCompletionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_model_proto_msgTypes[19]
+	mi := &file_product_model_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1441,7 +1501,7 @@ func (x *WorkspaceChatCompletionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceChatCompletionRequest.ProtoReflect.Descriptor instead.
 func (*WorkspaceChatCompletionRequest) Descriptor() ([]byte, []int) {
-	return file_product_model_proto_rawDescGZIP(), []int{19}
+	return file_product_model_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *WorkspaceChatCompletionRequest) GetModel() string {
@@ -1516,7 +1576,7 @@ type WorkspaceEndpointMutationResult struct {
 
 func (x *WorkspaceEndpointMutationResult) Reset() {
 	*x = WorkspaceEndpointMutationResult{}
-	mi := &file_product_model_proto_msgTypes[20]
+	mi := &file_product_model_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1528,7 +1588,7 @@ func (x *WorkspaceEndpointMutationResult) String() string {
 func (*WorkspaceEndpointMutationResult) ProtoMessage() {}
 
 func (x *WorkspaceEndpointMutationResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_model_proto_msgTypes[20]
+	mi := &file_product_model_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1541,7 +1601,7 @@ func (x *WorkspaceEndpointMutationResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceEndpointMutationResult.ProtoReflect.Descriptor instead.
 func (*WorkspaceEndpointMutationResult) Descriptor() ([]byte, []int) {
-	return file_product_model_proto_rawDescGZIP(), []int{20}
+	return file_product_model_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *WorkspaceEndpointMutationResult) GetUpdated() bool {
@@ -1616,7 +1676,11 @@ const file_product_model_proto_rawDesc = "" +
 	"\abackend\x18\x01 \x01(\v2'.matrixflow.sdk.product.ProviderBackendR\abackend\x12D\n" +
 	"\bendpoint\x18\x02 \x01(\v2(.matrixflow.sdk.product.ProviderEndpointR\bendpoint\"2\n" +
 	"\x16ProviderMutationResult\x12\x18\n" +
-	"\asuccess\x18\x01 \x01(\bR\asuccess\"\xa5\x03\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\"}\n" +
+	"\x15DeviceSourceAdmission\x12\"\n" +
+	"\fworkspace_id\x18\x01 \x01(\tR\fworkspace_id\x12\x16\n" +
+	"\x06source\x18\x02 \x01(\tR\x06source\x12(\n" +
+	"\x0fpolicy_revision\x18\x03 \x01(\tR\x0fpolicy_revision\"\xa5\x03\n" +
 	"\x13WorkspaceLLMBackend\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -1723,7 +1787,7 @@ func file_product_model_proto_rawDescGZIP() []byte {
 	return file_product_model_proto_rawDescData
 }
 
-var file_product_model_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_product_model_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_product_model_proto_goTypes = []any{
 	(*ProviderEndpoint)(nil),                 // 0: matrixflow.sdk.product.ProviderEndpoint
 	(*ProviderBackend)(nil),                  // 1: matrixflow.sdk.product.ProviderBackend
@@ -1735,19 +1799,20 @@ var file_product_model_proto_goTypes = []any{
 	(*ProviderProbeModelsResult)(nil),        // 7: matrixflow.sdk.product.ProviderProbeModelsResult
 	(*ProviderSetupBackendResult)(nil),       // 8: matrixflow.sdk.product.ProviderSetupBackendResult
 	(*ProviderMutationResult)(nil),           // 9: matrixflow.sdk.product.ProviderMutationResult
-	(*WorkspaceLLMBackend)(nil),              // 10: matrixflow.sdk.product.WorkspaceLLMBackend
-	(*WorkspaceLLMBackendCreateRequest)(nil), // 11: matrixflow.sdk.product.WorkspaceLLMBackendCreateRequest
-	(*WorkspaceLLMBackendUpdateRequest)(nil), // 12: matrixflow.sdk.product.WorkspaceLLMBackendUpdateRequest
-	(*WorkspaceLLMBackendList)(nil),          // 13: matrixflow.sdk.product.WorkspaceLLMBackendList
-	(*WorkspaceLLMEndpoint)(nil),             // 14: matrixflow.sdk.product.WorkspaceLLMEndpoint
-	(*WorkspaceLLMRouterConfig)(nil),         // 15: matrixflow.sdk.product.WorkspaceLLMRouterConfig
-	(*WorkspaceLLMRouterConfigResult)(nil),   // 16: matrixflow.sdk.product.WorkspaceLLMRouterConfigResult
-	(*WorkspaceLLMRouterUpdateRequest)(nil),  // 17: matrixflow.sdk.product.WorkspaceLLMRouterUpdateRequest
-	(*WorkspaceChatCompletionProxy)(nil),     // 18: matrixflow.sdk.product.WorkspaceChatCompletionProxy
-	(*WorkspaceChatCompletionRequest)(nil),   // 19: matrixflow.sdk.product.WorkspaceChatCompletionRequest
-	(*WorkspaceEndpointMutationResult)(nil),  // 20: matrixflow.sdk.product.WorkspaceEndpointMutationResult
-	(*structpb.Struct)(nil),                  // 21: google.protobuf.Struct
-	(*structpb.Value)(nil),                   // 22: google.protobuf.Value
+	(*DeviceSourceAdmission)(nil),            // 10: matrixflow.sdk.product.DeviceSourceAdmission
+	(*WorkspaceLLMBackend)(nil),              // 11: matrixflow.sdk.product.WorkspaceLLMBackend
+	(*WorkspaceLLMBackendCreateRequest)(nil), // 12: matrixflow.sdk.product.WorkspaceLLMBackendCreateRequest
+	(*WorkspaceLLMBackendUpdateRequest)(nil), // 13: matrixflow.sdk.product.WorkspaceLLMBackendUpdateRequest
+	(*WorkspaceLLMBackendList)(nil),          // 14: matrixflow.sdk.product.WorkspaceLLMBackendList
+	(*WorkspaceLLMEndpoint)(nil),             // 15: matrixflow.sdk.product.WorkspaceLLMEndpoint
+	(*WorkspaceLLMRouterConfig)(nil),         // 16: matrixflow.sdk.product.WorkspaceLLMRouterConfig
+	(*WorkspaceLLMRouterConfigResult)(nil),   // 17: matrixflow.sdk.product.WorkspaceLLMRouterConfigResult
+	(*WorkspaceLLMRouterUpdateRequest)(nil),  // 18: matrixflow.sdk.product.WorkspaceLLMRouterUpdateRequest
+	(*WorkspaceChatCompletionProxy)(nil),     // 19: matrixflow.sdk.product.WorkspaceChatCompletionProxy
+	(*WorkspaceChatCompletionRequest)(nil),   // 20: matrixflow.sdk.product.WorkspaceChatCompletionRequest
+	(*WorkspaceEndpointMutationResult)(nil),  // 21: matrixflow.sdk.product.WorkspaceEndpointMutationResult
+	(*structpb.Struct)(nil),                  // 22: google.protobuf.Struct
+	(*structpb.Value)(nil),                   // 23: google.protobuf.Value
 }
 var file_product_model_proto_depIdxs = []int32{
 	0,  // 0: matrixflow.sdk.product.ProviderBackend.endpoints:type_name -> matrixflow.sdk.product.ProviderEndpoint
@@ -1756,12 +1821,12 @@ var file_product_model_proto_depIdxs = []int32{
 	5,  // 3: matrixflow.sdk.product.ProviderModelListResult.models:type_name -> matrixflow.sdk.product.ProviderModel
 	1,  // 4: matrixflow.sdk.product.ProviderSetupBackendResult.backend:type_name -> matrixflow.sdk.product.ProviderBackend
 	0,  // 5: matrixflow.sdk.product.ProviderSetupBackendResult.endpoint:type_name -> matrixflow.sdk.product.ProviderEndpoint
-	10, // 6: matrixflow.sdk.product.WorkspaceLLMBackendList.backends:type_name -> matrixflow.sdk.product.WorkspaceLLMBackend
-	15, // 7: matrixflow.sdk.product.WorkspaceLLMRouterConfigResult.config:type_name -> matrixflow.sdk.product.WorkspaceLLMRouterConfig
-	21, // 8: matrixflow.sdk.product.WorkspaceChatCompletionRequest.messages:type_name -> google.protobuf.Struct
-	22, // 9: matrixflow.sdk.product.WorkspaceChatCompletionRequest.tools:type_name -> google.protobuf.Value
-	22, // 10: matrixflow.sdk.product.WorkspaceChatCompletionRequest.tool_choice:type_name -> google.protobuf.Value
-	18, // 11: matrixflow.sdk.product.WorkspaceChatCompletionRequest.proxy:type_name -> matrixflow.sdk.product.WorkspaceChatCompletionProxy
+	11, // 6: matrixflow.sdk.product.WorkspaceLLMBackendList.backends:type_name -> matrixflow.sdk.product.WorkspaceLLMBackend
+	16, // 7: matrixflow.sdk.product.WorkspaceLLMRouterConfigResult.config:type_name -> matrixflow.sdk.product.WorkspaceLLMRouterConfig
+	22, // 8: matrixflow.sdk.product.WorkspaceChatCompletionRequest.messages:type_name -> google.protobuf.Struct
+	23, // 9: matrixflow.sdk.product.WorkspaceChatCompletionRequest.tools:type_name -> google.protobuf.Value
+	23, // 10: matrixflow.sdk.product.WorkspaceChatCompletionRequest.tool_choice:type_name -> google.protobuf.Value
+	19, // 11: matrixflow.sdk.product.WorkspaceChatCompletionRequest.proxy:type_name -> matrixflow.sdk.product.WorkspaceChatCompletionProxy
 	12, // [12:12] is the sub-list for method output_type
 	12, // [12:12] is the sub-list for method input_type
 	12, // [12:12] is the sub-list for extension type_name
@@ -1774,15 +1839,15 @@ func file_product_model_proto_init() {
 	if File_product_model_proto != nil {
 		return
 	}
-	file_product_model_proto_msgTypes[12].OneofWrappers = []any{}
-	file_product_model_proto_msgTypes[19].OneofWrappers = []any{}
+	file_product_model_proto_msgTypes[13].OneofWrappers = []any{}
+	file_product_model_proto_msgTypes[20].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_product_model_proto_rawDesc), len(file_product_model_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   21,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

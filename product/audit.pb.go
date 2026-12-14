@@ -48,6 +48,7 @@ type AuditOperationLog struct {
 	OperationSummary     string                 `protobuf:"bytes,23,opt,name=operation_summary,json=operationSummary,proto3" json:"operation_summary,omitempty"`
 	MetadataJson         string                 `protobuf:"bytes,24,opt,name=metadata_json,json=metadataJson,proto3" json:"metadata_json,omitempty"`
 	CreatedAt            string                 `protobuf:"bytes,25,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	TraceId              string                 `protobuf:"bytes,26,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -257,6 +258,13 @@ func (x *AuditOperationLog) GetCreatedAt() string {
 	return ""
 }
 
+func (x *AuditOperationLog) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
 type AuditLogListResult struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Items         []*AuditOperationLog   `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
@@ -389,7 +397,7 @@ var File_product_audit_proto protoreflect.FileDescriptor
 
 const file_product_audit_proto_rawDesc = "" +
 	"\n" +
-	"\x13product/audit.proto\x12\x16matrixflow.sdk.product\"\xe6\x06\n" +
+	"\x13product/audit.proto\x12\x16matrixflow.sdk.product\"\x81\a\n" +
 	"\x11AuditOperationLog\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12!\n" +
 	"\fworkspace_id\x18\x02 \x01(\tR\vworkspaceId\x12(\n" +
@@ -425,7 +433,8 @@ const file_product_audit_proto_rawDesc = "" +
 	"\x11operation_summary\x18\x17 \x01(\tR\x10operationSummary\x12#\n" +
 	"\rmetadata_json\x18\x18 \x01(\tR\fmetadataJson\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\x19 \x01(\tR\tcreatedAt\"\x9c\x01\n" +
+	"created_at\x18\x19 \x01(\tR\tcreatedAt\x12\x19\n" +
+	"\btrace_id\x18\x1a \x01(\tR\atraceId\"\x9c\x01\n" +
 	"\x12AuditLogListResult\x12?\n" +
 	"\x05items\x18\x01 \x03(\v2).matrixflow.sdk.product.AuditOperationLogR\x05items\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x03R\x05total\x12\x12\n" +

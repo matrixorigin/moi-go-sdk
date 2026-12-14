@@ -153,7 +153,11 @@ func (s *AgentService) streamA2ATaskTerminal(ctx context.Context, selector Agent
 		return false, nil, fmt.Errorf("%w: %w", errA2AStreamOpen, err)
 	}
 	defer stream.Body.Close()
-	frames := &a2aSSEFrameReader{reader: bufio.NewReader(stream.Body)}
+	frames := &a2aSSEFrameReader{
+		reader:    bufio.NewReader(stream.Body),
+		status:    stream.StatusCode,
+		requestID: stream.Header.Get("X-Request-ID"),
+	}
 	for {
 		frame, err := frames.next()
 		if err != nil {
@@ -260,18 +264,20 @@ func (s *AgentService) a2aTaskIsTerminal(ctx context.Context, selector AgentSele
 // wait-budget exhaustion becomes ErrTimeout, and every error carries the task
 // id so the caller can resume the task instead of treating it as lost.
 func a2aFollowError(parent context.Context, taskID string, err error) error {
+	if errors.Is(parent.Err(), context.Canceled) {
+		return a2aFollowCancellationError(taskID, parent.Err())
+	}
+	if errors.Is(parent.Err(), context.DeadlineExceeded) {
+		return a2aFollowTimeoutError(taskID, parent.Err())
+	}
 	if parent.Err() != nil {
 		return parent.Err()
 	}
 	if errors.Is(err, context.DeadlineExceeded) {
-		return &Error{
-			Code:    "ErrTimeout",
-			Message: fmt.Sprintf("A2A task %s did not reach a terminal state before the wait timeout", taskID),
-			Details: map[string]any{"task_id": taskID},
-		}
+		return a2aFollowTimeoutError(taskID, err)
 	}
 	if errors.Is(err, context.Canceled) {
-		return err
+		return a2aFollowCancellationError(taskID, err)
 	}
 	var sdkErr *Error
 	if errors.As(err, &sdkErr) {
@@ -283,11 +289,27 @@ func a2aFollowError(parent context.Context, taskID string, err error) error {
 		return &clone
 	}
 	return &Error{
-		Code:    "ErrTransportUnavailable",
+		Code:    CodeErrTransportUnavailable,
 		Message: "A2A task follow failed",
 		Details: map[string]any{"task_id": taskID},
 		cause:   err,
 	}
+}
+
+func a2aFollowTimeoutError(taskID string, cause error) *Error {
+	return &Error{
+		Code:    CodeErrTimeout,
+		Message: fmt.Sprintf("A2A task %s did not reach a terminal state before the wait timeout", taskID),
+		Details: map[string]any{"task_id": taskID},
+		cause:   cause,
+	}
+}
+
+func a2aFollowCancellationError(taskID string, cause error) *Error {
+	failure := productRequestCancelledError(cause)
+	failure.Message = fmt.Sprintf("A2A task %s follow was cancelled", taskID)
+	failure.Details = ErrorDetails{"task_id": taskID}
+	return failure
 }
 
 // a2aPayloadTerminal reports whether one A2A task payload carries a terminal
@@ -334,7 +356,9 @@ type a2aSSEFrame struct {
 // lines, an optional decimal id line, an event line, and one or more data
 // lines carrying a JSON-RPC response terminated by a blank line.
 type a2aSSEFrameReader struct {
-	reader *bufio.Reader
+	reader    *bufio.Reader
+	status    int
+	requestID string
 }
 
 func (r *a2aSSEFrameReader) next() (*a2aSSEFrame, error) {
@@ -345,19 +369,22 @@ func (r *a2aSSEFrameReader) next() (*a2aSSEFrame, error) {
 	)
 	for {
 		line, err := r.reader.ReadString('\n')
-		if err != nil && !errors.Is(err, io.EOF) {
-			return nil, err
+		if err != nil {
+			if !errors.Is(err, io.EOF) {
+				return nil, err
+			}
+			if hasData || line != "" {
+				return nil, io.ErrUnexpectedEOF
+			}
+			return nil, io.EOF
 		}
 		trimmed := strings.TrimRight(line, "\r\n")
 		switch {
 		case trimmed == "":
 			if !hasData {
-				if err != nil {
-					return nil, io.EOF
-				}
 				continue
 			}
-			return decodeA2ASSEFrame(seq, data.String())
+			return r.decode(seq, data.String())
 		case strings.HasPrefix(trimmed, ":"):
 			// Heartbeat comment; carries no task state.
 		default:
@@ -383,38 +410,38 @@ func (r *a2aSSEFrameReader) next() (*a2aSSEFrame, error) {
 				hasData = true
 			}
 		}
-		if err != nil {
-			if hasData {
-				return decodeA2ASSEFrame(seq, data.String())
-			}
-			return nil, io.EOF
-		}
 	}
 }
 
-// decodeA2ASSEFrame decodes one JSON-RPC SSE payload. Error frames map to the
-// same numeric-code Error contract as non-stream JSON-RPC error responses.
+func (r *a2aSSEFrameReader) decode(seq int64, data string) (*a2aSSEFrame, error) {
+	frame, err := decodeA2ASSEFrame(seq, data)
+	if frame != nil && frame.rpcError != nil {
+		frame.rpcError.Status = r.status
+		frame.rpcError.RequestID = r.requestID
+	}
+	return frame, err
+}
+
+// decodeA2ASSEFrame decodes one JSON-RPC SSE payload. Error frames reuse the
+// non-stream JSON-RPC validation and numeric-code Error contract.
 func decodeA2ASSEFrame(seq int64, data string) (*a2aSSEFrame, error) {
 	frame := &a2aSSEFrame{seq: seq}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(data), &fields); err != nil || fields == nil {
+		return decodeA2ASSEErrorFrame(frame, data)
+	}
+	if _, hasError := fields["error"]; hasError {
+		if _, hasJSONRPC := fields["jsonrpc"]; !hasJSONRPC {
+			frame.rpcError = &Error{Code: CodeErrResponseInvalid, Message: "product error response is invalid"}
+			return frame, nil
+		}
+		return decodeA2ASSEErrorFrame(frame, data)
+	}
 	var envelope struct {
-		JSONRPC string          `json:"jsonrpc"`
-		Result  json.RawMessage `json:"result"`
-		Error   *struct {
-			Code    int             `json:"code"`
-			Message string          `json:"message"`
-			Data    json.RawMessage `json:"data"`
-		} `json:"error"`
+		Result json.RawMessage `json:"result"`
 	}
 	if err := json.Unmarshal([]byte(data), &envelope); err != nil {
 		return nil, fmt.Errorf("malformed SSE data frame: %w", err)
-	}
-	if envelope.Error != nil {
-		frame.rpcError = &Error{
-			Code:    strconv.Itoa(envelope.Error.Code),
-			Message: envelope.Error.Message,
-			Data:    envelope.Error.Data,
-		}
-		return frame, nil
 	}
 	var result map[string]any
 	if err := json.Unmarshal(envelope.Result, &result); err != nil {
@@ -434,5 +461,15 @@ func decodeA2ASSEFrame(seq int64, data string) (*a2aSSEFrame, error) {
 		}
 		frame.terminal = a2aPayloadTerminal(result)
 	}
+	return frame, nil
+}
+
+func decodeA2ASSEErrorFrame(frame *a2aSSEFrame, data string) (*a2aSSEFrame, error) {
+	err := parseHTTPError(0, []byte(data), "")
+	var failure *Error
+	if !errors.As(err, &failure) {
+		return nil, err
+	}
+	frame.rpcError = failure
 	return frame, nil
 }

@@ -2,19 +2,19 @@
 
 [English](README.md)
 
-在 Go 应用中通过 MatrixOne Intelligence（MOI）5.x AI Studio 产品 API 管理工作区、Catalog 和文件、工作流、知识库、SQL 及智能体。请求沿用服务端的工作区与角色权限。
+在 Go 应用中通过 MatrixOne Intelligence（MOI）AI Studio 产品 API 管理工作区、Catalog 和文件、工作流、知识库、SQL 及智能体。请求沿用服务端的工作区与角色权限。
 
 ## 环境要求与安装
 
 需要 Go 1.25.7 或更高版本。Product SDK 的模块路径为 `github.com/matrixorigin/moi-go-sdk/v5`，生成的产品类型随模块提供。
 
-在自己的 Go 模块中安装 [v5.2.3](https://github.com/matrixorigin/moi-go-sdk/releases/tag/v5.2.3)：
+在自己的 Go 模块中安装 SDK：
 
 ```sh
-go get github.com/matrixorigin/moi-go-sdk/v5@v5.2.3
+go get github.com/matrixorigin/moi-go-sdk/v5@latest
 ```
 
-如需其他版本，请在 [GitHub Releases](https://github.com/matrixorigin/moi-go-sdk/releases) 选择与部署匹配的 `v5.Y.Z`。
+可用版本见 [GitHub Releases](https://github.com/matrixorigin/moi-go-sdk/releases)。
 
 ## 认证与最小示例
 
@@ -64,7 +64,7 @@ PAT 标识账号。工作区请求默认使用服务端的 Default Role，也可
 
 ## 版本兼容性与许可证
 
-Go SDK 5.2.3 面向 MOI 5.2.3 的 AI Studio API（`/v5`）。使用其他 MOI 版本时，请按部署说明选择匹配的制品。
+支持的 MOI 版本见[发布说明](https://github.com/matrixorigin/moi-go-sdk/releases)或部署文档。
 
 [旧版 Catalog SDK](https://github.com/matrixorigin/moi-go-sdk/tree/legacy) 面向 MOI 4.0。迁移到 MOI 5.x 时，请检查获取的版本确为 Product SDK，并切换 API 地址、认证方式和客户端方法，再重新验证各业务调用。
 

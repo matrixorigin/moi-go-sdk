@@ -60,6 +60,15 @@ func (s *WebappService) CreateConversation(ctx context.Context, body map[string]
 	return s.do(ctx, http.MethodPost, "/public/webapp/conversations", body, opts)
 }
 
+// ForkConversation branches one admitted conversation from a completed answer.
+func (s *WebappService) ForkConversation(ctx context.Context, conversationID string, body map[string]any, opts ...QueryOption) (*ProductData, error) {
+	id, err := pathID(conversationID)
+	if err != nil {
+		return nil, err
+	}
+	return s.do(ctx, http.MethodPost, "/public/webapp/conversations/"+id+"/forks", body, opts)
+}
+
 // ListConversations lists the admitted end user's conversations.
 func (s *WebappService) ListConversations(ctx context.Context, opts ...QueryOption) (*ProductData, error) {
 	return s.do(ctx, http.MethodGet, "/public/webapp/conversations", nil, opts)

@@ -76,7 +76,7 @@ func TestIAMCurrentPrincipalCapabilitiesPreservesServerError(t *testing.T) {
 		}
 		w.Header().Set("X-Request-ID", "public-request")
 		w.WriteHeader(http.StatusForbidden)
-		_, _ = w.Write([]byte(`{"code":"IAM_ERROR_CODE_PERMISSION_DENIED","msg":"Permission denied","data":null}`))
+		_, _ = w.Write([]byte(`{"code":"ErrPermissionDenied","msg":"Permission denied","data":null}`))
 	}))
 	t.Cleanup(server.Close)
 	client, err := New(server.URL+"/newmoi", WithAPIKey("key"))
@@ -85,7 +85,7 @@ func TestIAMCurrentPrincipalCapabilitiesPreservesServerError(t *testing.T) {
 	}
 	_, err = client.IAM("ws-1").CurrentPrincipalCapabilities(t.Context(), "unknown")
 	var productErr *Error
-	if !errors.As(err, &productErr) || productErr.Status != http.StatusForbidden || productErr.Code != "IAM_ERROR_CODE_PERMISSION_DENIED" || productErr.Message != "Permission denied" || productErr.RequestID != "public-request" {
+	if !errors.As(err, &productErr) || productErr.Status != http.StatusForbidden || productErr.Code != "ErrPermissionDenied" || productErr.Message != "Permission denied" || productErr.RequestID != "public-request" {
 		t.Fatalf("server error = %#v", err)
 	}
 }

@@ -2953,15 +2953,16 @@ func (x *SemanticModelImportRequest) GetEntries() []*SemanticModelImportEntry {
 	return nil
 }
 
-// Runtime knowledge operations use the current sandbox task identity. Existing
-// semantic-model management requests and responses retain their contracts.
+// Product knowledge retrieval takes an explicit set of knowledge bases.
+// Follow-up reads can use the canonical source or evidence locator.
 type KnowledgeFindFilesRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	RequestId     string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
-	Query         string                 `protobuf:"bytes,2,opt,name=query,proto3" json:"query,omitempty"`
-	TopK          int32                  `protobuf:"varint,3,opt,name=top_k,json=topK,proto3" json:"top_k,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	RequestId        string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	Query            string                 `protobuf:"bytes,2,opt,name=query,proto3" json:"query,omitempty"`
+	TopK             int32                  `protobuf:"varint,3,opt,name=top_k,json=topK,proto3" json:"top_k,omitempty"`
+	KnowledgeBaseIds []int64                `protobuf:"varint,4,rep,packed,name=knowledge_base_ids,json=knowledgeBaseIds,proto3" json:"knowledge_base_ids,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *KnowledgeFindFilesRequest) Reset() {
@@ -3013,6 +3014,13 @@ func (x *KnowledgeFindFilesRequest) GetTopK() int32 {
 		return x.TopK
 	}
 	return 0
+}
+
+func (x *KnowledgeFindFilesRequest) GetKnowledgeBaseIds() []int64 {
+	if x != nil {
+		return x.KnowledgeBaseIds
+	}
+	return nil
 }
 
 // source_page enumerates enabled text passages of one bound source without
@@ -3088,17 +3096,23 @@ func (x *KnowledgeSourcePage) GetPageSize() int32 {
 // fulltext_only skips embedding and vector candidates. Matching follows the
 // existing full-text index tokenizer; no hits do not prove corpus-wide absence.
 type KnowledgeSearchRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	RequestId     string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
-	Keywords      []string               `protobuf:"bytes,2,rep,name=keywords,proto3" json:"keywords,omitempty"`
-	FileIds       []string               `protobuf:"bytes,3,rep,name=file_ids,json=fileIds,proto3" json:"file_ids,omitempty"`
-	VolumeId      string                 `protobuf:"bytes,4,opt,name=volume_id,json=volumeId,proto3" json:"volume_id,omitempty"`
-	MaxHits       int32                  `protobuf:"varint,5,opt,name=max_hits,json=maxHits,proto3" json:"max_hits,omitempty"`
-	MaxRows       int32                  `protobuf:"varint,6,opt,name=max_rows,json=maxRows,proto3" json:"max_rows,omitempty"`
-	Before        int32                  `protobuf:"varint,7,opt,name=before,proto3" json:"before,omitempty"`
-	After         int32                  `protobuf:"varint,8,opt,name=after,proto3" json:"after,omitempty"`
-	SourcePage    *KnowledgeSourcePage   `protobuf:"bytes,9,opt,name=source_page,json=sourcePage,proto3" json:"source_page,omitempty"`
-	FulltextOnly  bool                   `protobuf:"varint,10,opt,name=fulltext_only,json=fulltextOnly,proto3" json:"fulltext_only,omitempty"`
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	RequestId    string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	Keywords     []string               `protobuf:"bytes,2,rep,name=keywords,proto3" json:"keywords,omitempty"`
+	FileIds      []string               `protobuf:"bytes,3,rep,name=file_ids,json=fileIds,proto3" json:"file_ids,omitempty"`
+	VolumeId     string                 `protobuf:"bytes,4,opt,name=volume_id,json=volumeId,proto3" json:"volume_id,omitempty"`
+	MaxHits      int32                  `protobuf:"varint,5,opt,name=max_hits,json=maxHits,proto3" json:"max_hits,omitempty"`
+	MaxRows      int32                  `protobuf:"varint,6,opt,name=max_rows,json=maxRows,proto3" json:"max_rows,omitempty"`
+	Before       int32                  `protobuf:"varint,7,opt,name=before,proto3" json:"before,omitempty"`
+	After        int32                  `protobuf:"varint,8,opt,name=after,proto3" json:"after,omitempty"`
+	SourcePage   *KnowledgeSourcePage   `protobuf:"bytes,9,opt,name=source_page,json=sourcePage,proto3" json:"source_page,omitempty"`
+	FulltextOnly bool                   `protobuf:"varint,10,opt,name=fulltext_only,json=fulltextOnly,proto3" json:"fulltext_only,omitempty"`
+	// Restricts file_ids to a knowledge base in the current task scope.
+	SemanticModelId  int64   `protobuf:"varint,11,opt,name=semantic_model_id,json=semanticModelId,proto3" json:"semantic_model_id,omitempty"`
+	KnowledgeBaseIds []int64 `protobuf:"varint,12,rep,packed,name=knowledge_base_ids,json=knowledgeBaseIds,proto3" json:"knowledge_base_ids,omitempty"`
+	// Select one current file by name within the requested knowledge bases.
+	// Mutually exclusive with file_ids, semantic_model_id, volume_id and source_page.
+	SourceName    *string `protobuf:"bytes,13,opt,name=source_name,json=sourceName,proto3,oneof" json:"source_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3201,6 +3215,27 @@ func (x *KnowledgeSearchRequest) GetFulltextOnly() bool {
 		return x.FulltextOnly
 	}
 	return false
+}
+
+func (x *KnowledgeSearchRequest) GetSemanticModelId() int64 {
+	if x != nil {
+		return x.SemanticModelId
+	}
+	return 0
+}
+
+func (x *KnowledgeSearchRequest) GetKnowledgeBaseIds() []int64 {
+	if x != nil {
+		return x.KnowledgeBaseIds
+	}
+	return nil
+}
+
+func (x *KnowledgeSearchRequest) GetSourceName() string {
+	if x != nil && x.SourceName != nil {
+		return *x.SourceName
+	}
+	return ""
 }
 
 type KnowledgeReadDocumentRequest struct {
@@ -3354,6 +3389,7 @@ type KnowledgeSearchImagesRequest struct {
 	QueryVisualFileId string                 `protobuf:"bytes,3,opt,name=query_visual_file_id,json=queryVisualFileId,proto3" json:"query_visual_file_id,omitempty"`
 	RankingProfile    string                 `protobuf:"bytes,4,opt,name=ranking_profile,json=rankingProfile,proto3" json:"ranking_profile,omitempty"`
 	TopK              int32                  `protobuf:"varint,5,opt,name=top_k,json=topK,proto3" json:"top_k,omitempty"`
+	KnowledgeBaseIds  []int64                `protobuf:"varint,6,rep,packed,name=knowledge_base_ids,json=knowledgeBaseIds,proto3" json:"knowledge_base_ids,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -3421,6 +3457,13 @@ func (x *KnowledgeSearchImagesRequest) GetTopK() int32 {
 		return x.TopK
 	}
 	return 0
+}
+
+func (x *KnowledgeSearchImagesRequest) GetKnowledgeBaseIds() []int64 {
+	if x != nil {
+		return x.KnowledgeBaseIds
+	}
+	return nil
 }
 
 type KnowledgeReadEvidenceRequest struct {
@@ -3621,14 +3664,15 @@ func (x *KnowledgeLocalEvidenceRead) GetLocalContentSha256() string {
 }
 
 type KnowledgeDescribeTablesRequest struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	RequestId      string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
-	TableNames     []string               `protobuf:"bytes,2,rep,name=table_names,json=tableNames,proto3" json:"table_names,omitempty"`
-	IncludeSamples int32                  `protobuf:"varint,3,opt,name=include_samples,json=includeSamples,proto3" json:"include_samples,omitempty"`
-	MaxDdlChars    int32                  `protobuf:"varint,4,opt,name=max_ddl_chars,json=maxDdlChars,proto3" json:"max_ddl_chars,omitempty"`
-	Keywords       []string               `protobuf:"bytes,5,rep,name=keywords,proto3" json:"keywords,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	RequestId        string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	TableNames       []string               `protobuf:"bytes,2,rep,name=table_names,json=tableNames,proto3" json:"table_names,omitempty"`
+	IncludeSamples   int32                  `protobuf:"varint,3,opt,name=include_samples,json=includeSamples,proto3" json:"include_samples,omitempty"`
+	MaxDdlChars      int32                  `protobuf:"varint,4,opt,name=max_ddl_chars,json=maxDdlChars,proto3" json:"max_ddl_chars,omitempty"`
+	Keywords         []string               `protobuf:"bytes,5,rep,name=keywords,proto3" json:"keywords,omitempty"`
+	KnowledgeBaseIds []int64                `protobuf:"varint,6,rep,packed,name=knowledge_base_ids,json=knowledgeBaseIds,proto3" json:"knowledge_base_ids,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *KnowledgeDescribeTablesRequest) Reset() {
@@ -3696,14 +3740,22 @@ func (x *KnowledgeDescribeTablesRequest) GetKeywords() []string {
 	return nil
 }
 
+func (x *KnowledgeDescribeTablesRequest) GetKnowledgeBaseIds() []int64 {
+	if x != nil {
+		return x.KnowledgeBaseIds
+	}
+	return nil
+}
+
 type KnowledgeQueryRequest struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	RequestId      string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
-	Sql            string                 `protobuf:"bytes,2,opt,name=sql,proto3" json:"sql,omitempty"`
-	MaxRows        int32                  `protobuf:"varint,3,opt,name=max_rows,json=maxRows,proto3" json:"max_rows,omitempty"`
-	SemanticClaims []string               `protobuf:"bytes,4,rep,name=semantic_claims,json=semanticClaims,proto3" json:"semantic_claims,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	RequestId        string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	Sql              string                 `protobuf:"bytes,2,opt,name=sql,proto3" json:"sql,omitempty"`
+	MaxRows          int32                  `protobuf:"varint,3,opt,name=max_rows,json=maxRows,proto3" json:"max_rows,omitempty"`
+	SemanticClaims   []string               `protobuf:"bytes,4,rep,name=semantic_claims,json=semanticClaims,proto3" json:"semantic_claims,omitempty"`
+	KnowledgeBaseIds []int64                `protobuf:"varint,5,rep,packed,name=knowledge_base_ids,json=knowledgeBaseIds,proto3" json:"knowledge_base_ids,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *KnowledgeQueryRequest) Reset() {
@@ -3760,6 +3812,13 @@ func (x *KnowledgeQueryRequest) GetMaxRows() int32 {
 func (x *KnowledgeQueryRequest) GetSemanticClaims() []string {
 	if x != nil {
 		return x.SemanticClaims
+	}
+	return nil
+}
+
+func (x *KnowledgeQueryRequest) GetKnowledgeBaseIds() []int64 {
+	if x != nil {
+		return x.KnowledgeBaseIds
 	}
 	return nil
 }
@@ -3902,6 +3961,222 @@ func (x *KnowledgeRuntimeResult) GetFailed() bool {
 		return x.Failed
 	}
 	return false
+}
+
+type KnowledgeEmbeddingSetting struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Model         string                 `protobuf:"bytes,1,opt,name=model,proto3" json:"model,omitempty"`
+	Dimension     int32                  `protobuf:"varint,2,opt,name=dimension,proto3" json:"dimension,omitempty"`
+	BackendId     string                 `protobuf:"bytes,3,opt,name=backend_id,proto3" json:"backend_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KnowledgeEmbeddingSetting) Reset() {
+	*x = KnowledgeEmbeddingSetting{}
+	mi := &file_product_semantic_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KnowledgeEmbeddingSetting) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KnowledgeEmbeddingSetting) ProtoMessage() {}
+
+func (x *KnowledgeEmbeddingSetting) ProtoReflect() protoreflect.Message {
+	mi := &file_product_semantic_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KnowledgeEmbeddingSetting.ProtoReflect.Descriptor instead.
+func (*KnowledgeEmbeddingSetting) Descriptor() ([]byte, []int) {
+	return file_product_semantic_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *KnowledgeEmbeddingSetting) GetModel() string {
+	if x != nil {
+		return x.Model
+	}
+	return ""
+}
+
+func (x *KnowledgeEmbeddingSetting) GetDimension() int32 {
+	if x != nil {
+		return x.Dimension
+	}
+	return 0
+}
+
+func (x *KnowledgeEmbeddingSetting) GetBackendId() string {
+	if x != nil {
+		return x.BackendId
+	}
+	return ""
+}
+
+type KnowledgeEmbeddingSettings struct {
+	state         protoimpl.MessageState     `protogen:"open.v1"`
+	Text          *KnowledgeEmbeddingSetting `protobuf:"bytes,1,opt,name=text,proto3" json:"text,omitempty"`
+	Image         *KnowledgeEmbeddingSetting `protobuf:"bytes,2,opt,name=image,proto3" json:"image,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KnowledgeEmbeddingSettings) Reset() {
+	*x = KnowledgeEmbeddingSettings{}
+	mi := &file_product_semantic_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KnowledgeEmbeddingSettings) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KnowledgeEmbeddingSettings) ProtoMessage() {}
+
+func (x *KnowledgeEmbeddingSettings) ProtoReflect() protoreflect.Message {
+	mi := &file_product_semantic_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KnowledgeEmbeddingSettings.ProtoReflect.Descriptor instead.
+func (*KnowledgeEmbeddingSettings) Descriptor() ([]byte, []int) {
+	return file_product_semantic_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *KnowledgeEmbeddingSettings) GetText() *KnowledgeEmbeddingSetting {
+	if x != nil {
+		return x.Text
+	}
+	return nil
+}
+
+func (x *KnowledgeEmbeddingSettings) GetImage() *KnowledgeEmbeddingSetting {
+	if x != nil {
+		return x.Image
+	}
+	return nil
+}
+
+type KnowledgeEmbeddingUpdateRequest struct {
+	state         protoimpl.MessageState     `protogen:"open.v1"`
+	Text          *KnowledgeEmbeddingSetting `protobuf:"bytes,1,opt,name=text,proto3" json:"text,omitempty"`
+	Image         *KnowledgeEmbeddingSetting `protobuf:"bytes,2,opt,name=image,proto3" json:"image,omitempty"`
+	RequestId     string                     `protobuf:"bytes,3,opt,name=request_id,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KnowledgeEmbeddingUpdateRequest) Reset() {
+	*x = KnowledgeEmbeddingUpdateRequest{}
+	mi := &file_product_semantic_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KnowledgeEmbeddingUpdateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KnowledgeEmbeddingUpdateRequest) ProtoMessage() {}
+
+func (x *KnowledgeEmbeddingUpdateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_product_semantic_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KnowledgeEmbeddingUpdateRequest.ProtoReflect.Descriptor instead.
+func (*KnowledgeEmbeddingUpdateRequest) Descriptor() ([]byte, []int) {
+	return file_product_semantic_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *KnowledgeEmbeddingUpdateRequest) GetText() *KnowledgeEmbeddingSetting {
+	if x != nil {
+		return x.Text
+	}
+	return nil
+}
+
+func (x *KnowledgeEmbeddingUpdateRequest) GetImage() *KnowledgeEmbeddingSetting {
+	if x != nil {
+		return x.Image
+	}
+	return nil
+}
+
+func (x *KnowledgeEmbeddingUpdateRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+type KnowledgeEmbeddingUpdateResult struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ExecutionId   string                 `protobuf:"bytes,1,opt,name=execution_id,proto3" json:"execution_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KnowledgeEmbeddingUpdateResult) Reset() {
+	*x = KnowledgeEmbeddingUpdateResult{}
+	mi := &file_product_semantic_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KnowledgeEmbeddingUpdateResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KnowledgeEmbeddingUpdateResult) ProtoMessage() {}
+
+func (x *KnowledgeEmbeddingUpdateResult) ProtoReflect() protoreflect.Message {
+	mi := &file_product_semantic_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KnowledgeEmbeddingUpdateResult.ProtoReflect.Descriptor instead.
+func (*KnowledgeEmbeddingUpdateResult) Descriptor() ([]byte, []int) {
+	return file_product_semantic_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *KnowledgeEmbeddingUpdateResult) GetExecutionId() string {
+	if x != nil {
+		return x.ExecutionId
+	}
+	return ""
 }
 
 var File_product_semantic_proto protoreflect.FileDescriptor
@@ -4226,17 +4501,18 @@ const file_product_semantic_proto_rawDesc = "" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x12.\n" +
 	"\x06tables\x18\x03 \x01(\v2\x16.google.protobuf.ValueR\x06tables\x12,\n" +
 	"\x05files\x18\x04 \x01(\v2\x16.google.protobuf.ValueR\x05files\x12J\n" +
-	"\aentries\x18\x05 \x03(\v20.matrixflow.sdk.product.SemanticModelImportEntryR\aentries\"e\n" +
+	"\aentries\x18\x05 \x03(\v20.matrixflow.sdk.product.SemanticModelImportEntryR\aentries\"\x93\x01\n" +
 	"\x19KnowledgeFindFilesRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x14\n" +
 	"\x05query\x18\x02 \x01(\tR\x05query\x12\x13\n" +
-	"\x05top_k\x18\x03 \x01(\x05R\x04topK\"\x8f\x01\n" +
+	"\x05top_k\x18\x03 \x01(\x05R\x04topK\x12,\n" +
+	"\x12knowledge_base_ids\x18\x04 \x03(\x03R\x10knowledgeBaseIds\"\x8f\x01\n" +
 	"\x13KnowledgeSourcePage\x12*\n" +
 	"\x11semantic_model_id\x18\x01 \x01(\x03R\x0fsemanticModelId\x12\x17\n" +
 	"\afile_id\x18\x02 \x01(\tR\x06fileId\x12\x16\n" +
 	"\x06cursor\x18\x03 \x01(\tR\x06cursor\x12\x1b\n" +
-	"\tpage_size\x18\x04 \x01(\x05R\bpageSize\"\xe2\x02\n" +
+	"\tpage_size\x18\x04 \x01(\x05R\bpageSize\"\xf2\x03\n" +
 	"\x16KnowledgeSearchRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x1a\n" +
@@ -4250,7 +4526,12 @@ const file_product_semantic_proto_rawDesc = "" +
 	"\vsource_page\x18\t \x01(\v2+.matrixflow.sdk.product.KnowledgeSourcePageR\n" +
 	"sourcePage\x12#\n" +
 	"\rfulltext_only\x18\n" +
-	" \x01(\bR\ffulltextOnly\"\xa0\x01\n" +
+	" \x01(\bR\ffulltextOnly\x12*\n" +
+	"\x11semantic_model_id\x18\v \x01(\x03R\x0fsemanticModelId\x12,\n" +
+	"\x12knowledge_base_ids\x18\f \x03(\x03R\x10knowledgeBaseIds\x12$\n" +
+	"\vsource_name\x18\r \x01(\tH\x00R\n" +
+	"sourceName\x88\x01\x01B\x0e\n" +
+	"\f_source_name\"\xa0\x01\n" +
 	"\x1cKnowledgeReadDocumentRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12(\n" +
@@ -4265,7 +4546,7 @@ const file_product_semantic_proto_rawDesc = "" +
 	"\x05query\x18\x03 \x01(\tR\x05query\x12\x1f\n" +
 	"\vmax_matches\x18\x04 \x01(\x05R\n" +
 	"maxMatches\x12#\n" +
-	"\rcontext_chars\x18\x05 \x01(\x05R\fcontextChars\"\xcb\x01\n" +
+	"\rcontext_chars\x18\x05 \x01(\x05R\fcontextChars\"\xf9\x01\n" +
 	"\x1cKnowledgeSearchImagesRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x1d\n" +
@@ -4273,7 +4554,8 @@ const file_product_semantic_proto_rawDesc = "" +
 	"query_text\x18\x02 \x01(\tR\tqueryText\x12/\n" +
 	"\x14query_visual_file_id\x18\x03 \x01(\tR\x11queryVisualFileId\x12'\n" +
 	"\x0franking_profile\x18\x04 \x01(\tR\x0erankingProfile\x12\x13\n" +
-	"\x05top_k\x18\x05 \x01(\x05R\x04topK\"\xe4\x03\n" +
+	"\x05top_k\x18\x05 \x01(\x05R\x04topK\x12,\n" +
+	"\x12knowledge_base_ids\x18\x06 \x03(\x03R\x10knowledgeBaseIds\"\xe4\x03\n" +
 	"\x1cKnowledgeReadEvidenceRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x1f\n" +
@@ -4300,7 +4582,7 @@ const file_product_semantic_proto_rawDesc = "" +
 	"\afile_id\x18\x03 \x01(\tR\x06fileId\x12/\n" +
 	"\x11semantic_model_id\x18\x04 \x01(\x03H\x00R\x0fsemanticModelId\x88\x01\x01\x120\n" +
 	"\x14local_content_sha256\x18\x05 \x01(\tR\x12localContentSha256B\x14\n" +
-	"\x12_semantic_model_id\"\xc9\x01\n" +
+	"\x12_semantic_model_id\"\xf7\x01\n" +
 	"\x1eKnowledgeDescribeTablesRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x1f\n" +
@@ -4308,13 +4590,15 @@ const file_product_semantic_proto_rawDesc = "" +
 	"tableNames\x12'\n" +
 	"\x0finclude_samples\x18\x03 \x01(\x05R\x0eincludeSamples\x12\"\n" +
 	"\rmax_ddl_chars\x18\x04 \x01(\x05R\vmaxDdlChars\x12\x1a\n" +
-	"\bkeywords\x18\x05 \x03(\tR\bkeywords\"\x8c\x01\n" +
+	"\bkeywords\x18\x05 \x03(\tR\bkeywords\x12,\n" +
+	"\x12knowledge_base_ids\x18\x06 \x03(\x03R\x10knowledgeBaseIds\"\xba\x01\n" +
 	"\x15KnowledgeQueryRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x10\n" +
 	"\x03sql\x18\x02 \x01(\tR\x03sql\x12\x19\n" +
 	"\bmax_rows\x18\x03 \x01(\x05R\amaxRows\x12'\n" +
-	"\x0fsemantic_claims\x18\x04 \x03(\tR\x0esemanticClaims\"\xa6\x01\n" +
+	"\x0fsemantic_claims\x18\x04 \x03(\tR\x0esemanticClaims\x12,\n" +
+	"\x12knowledge_base_ids\x18\x05 \x03(\x03R\x10knowledgeBaseIds\"\xa6\x01\n" +
 	"\x14KnowledgeCiteRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x121\n" +
@@ -4325,7 +4609,24 @@ const file_product_semantic_proto_rawDesc = "" +
 	"\x06output\x18\x02 \x01(\v2\x17.google.protobuf.StructR\x06output\x125\n" +
 	"\tartifacts\x18\x03 \x03(\v2\x17.google.protobuf.StructR\tartifacts\x123\n" +
 	"\bmetadata\x18\x04 \x01(\v2\x17.google.protobuf.StructR\bmetadata\x12\x16\n" +
-	"\x06failed\x18\x05 \x01(\bR\x06failedB/Z-github.com/matrixorigin/moi-go-sdk/v5/productb\x06proto3"
+	"\x06failed\x18\x05 \x01(\bR\x06failed\"o\n" +
+	"\x19KnowledgeEmbeddingSetting\x12\x14\n" +
+	"\x05model\x18\x01 \x01(\tR\x05model\x12\x1c\n" +
+	"\tdimension\x18\x02 \x01(\x05R\tdimension\x12\x1e\n" +
+	"\n" +
+	"backend_id\x18\x03 \x01(\tR\n" +
+	"backend_id\"\xac\x01\n" +
+	"\x1aKnowledgeEmbeddingSettings\x12E\n" +
+	"\x04text\x18\x01 \x01(\v21.matrixflow.sdk.product.KnowledgeEmbeddingSettingR\x04text\x12G\n" +
+	"\x05image\x18\x02 \x01(\v21.matrixflow.sdk.product.KnowledgeEmbeddingSettingR\x05image\"\xd1\x01\n" +
+	"\x1fKnowledgeEmbeddingUpdateRequest\x12E\n" +
+	"\x04text\x18\x01 \x01(\v21.matrixflow.sdk.product.KnowledgeEmbeddingSettingR\x04text\x12G\n" +
+	"\x05image\x18\x02 \x01(\v21.matrixflow.sdk.product.KnowledgeEmbeddingSettingR\x05image\x12\x1e\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tR\n" +
+	"request_id\"D\n" +
+	"\x1eKnowledgeEmbeddingUpdateResult\x12\"\n" +
+	"\fexecution_id\x18\x01 \x01(\tR\fexecution_idB/Z-github.com/matrixorigin/moi-go-sdk/v5/productb\x06proto3"
 
 var (
 	file_product_semantic_proto_rawDescOnce sync.Once
@@ -4339,7 +4640,7 @@ func file_product_semantic_proto_rawDescGZIP() []byte {
 	return file_product_semantic_proto_rawDescData
 }
 
-var file_product_semantic_proto_msgTypes = make([]protoimpl.MessageInfo, 46)
+var file_product_semantic_proto_msgTypes = make([]protoimpl.MessageInfo, 50)
 var file_product_semantic_proto_goTypes = []any{
 	(*SemanticModelSourceCounts)(nil),                 // 0: matrixflow.sdk.product.SemanticModelSourceCounts
 	(*SemanticModelInfo)(nil),                         // 1: matrixflow.sdk.product.SemanticModelInfo
@@ -4387,17 +4688,21 @@ var file_product_semantic_proto_goTypes = []any{
 	(*KnowledgeQueryRequest)(nil),                     // 43: matrixflow.sdk.product.KnowledgeQueryRequest
 	(*KnowledgeCiteRequest)(nil),                      // 44: matrixflow.sdk.product.KnowledgeCiteRequest
 	(*KnowledgeRuntimeResult)(nil),                    // 45: matrixflow.sdk.product.KnowledgeRuntimeResult
-	(*structpb.Value)(nil),                            // 46: google.protobuf.Value
-	(*structpb.Struct)(nil),                           // 47: google.protobuf.Struct
+	(*KnowledgeEmbeddingSetting)(nil),                 // 46: matrixflow.sdk.product.KnowledgeEmbeddingSetting
+	(*KnowledgeEmbeddingSettings)(nil),                // 47: matrixflow.sdk.product.KnowledgeEmbeddingSettings
+	(*KnowledgeEmbeddingUpdateRequest)(nil),           // 48: matrixflow.sdk.product.KnowledgeEmbeddingUpdateRequest
+	(*KnowledgeEmbeddingUpdateResult)(nil),            // 49: matrixflow.sdk.product.KnowledgeEmbeddingUpdateResult
+	(*structpb.Value)(nil),                            // 50: google.protobuf.Value
+	(*structpb.Struct)(nil),                           // 51: google.protobuf.Struct
 }
 var file_product_semantic_proto_depIdxs = []int32{
-	46, // 0: matrixflow.sdk.product.SemanticModelInfo.tables:type_name -> google.protobuf.Value
-	46, // 1: matrixflow.sdk.product.SemanticModelInfo.files:type_name -> google.protobuf.Value
+	50, // 0: matrixflow.sdk.product.SemanticModelInfo.tables:type_name -> google.protobuf.Value
+	50, // 1: matrixflow.sdk.product.SemanticModelInfo.files:type_name -> google.protobuf.Value
 	0,  // 2: matrixflow.sdk.product.SemanticModelInfo.source_counts:type_name -> matrixflow.sdk.product.SemanticModelSourceCounts
 	1,  // 3: matrixflow.sdk.product.SemanticModelListResult.items:type_name -> matrixflow.sdk.product.SemanticModelInfo
 	3,  // 4: matrixflow.sdk.product.KnowledgeReferencingAgentsPage.items:type_name -> matrixflow.sdk.product.KnowledgeReferencingAgent
 	5,  // 5: matrixflow.sdk.product.SemanticModelTagListResult.items:type_name -> matrixflow.sdk.product.SemanticModelTagStat
-	46, // 6: matrixflow.sdk.product.SemanticEntry.spec:type_name -> google.protobuf.Value
+	50, // 6: matrixflow.sdk.product.SemanticEntry.spec:type_name -> google.protobuf.Value
 	7,  // 7: matrixflow.sdk.product.SemanticEntryListResult.items:type_name -> matrixflow.sdk.product.SemanticEntry
 	1,  // 8: matrixflow.sdk.product.SemanticExportResult.model:type_name -> matrixflow.sdk.product.SemanticModelInfo
 	7,  // 9: matrixflow.sdk.product.SemanticExportResult.entries:type_name -> matrixflow.sdk.product.SemanticEntry
@@ -4412,9 +4717,9 @@ var file_product_semantic_proto_depIdxs = []int32{
 	15, // 18: matrixflow.sdk.product.SemanticModelAppendSourcesResult.jobs:type_name -> matrixflow.sdk.product.KnowledgeBaseSourceJobRun
 	14, // 19: matrixflow.sdk.product.SemanticModelSourceListResult.items:type_name -> matrixflow.sdk.product.SemanticModelSource
 	16, // 20: matrixflow.sdk.product.SemanticModelSourceJobListResult.items:type_name -> matrixflow.sdk.product.KnowledgeBaseSourceJobView
-	46, // 21: matrixflow.sdk.product.SemanticModelSegment.bbox:type_name -> google.protobuf.Value
-	46, // 22: matrixflow.sdk.product.SemanticModelSegment.metadata:type_name -> google.protobuf.Value
-	46, // 23: matrixflow.sdk.product.SemanticModelDocumentSegment.metadata:type_name -> google.protobuf.Value
+	50, // 21: matrixflow.sdk.product.SemanticModelSegment.bbox:type_name -> google.protobuf.Value
+	50, // 22: matrixflow.sdk.product.SemanticModelSegment.metadata:type_name -> google.protobuf.Value
+	50, // 23: matrixflow.sdk.product.SemanticModelDocumentSegment.metadata:type_name -> google.protobuf.Value
 	14, // 24: matrixflow.sdk.product.SemanticModelSourceDocument.source:type_name -> matrixflow.sdk.product.SemanticModelSource
 	24, // 25: matrixflow.sdk.product.SemanticModelSourceDocument.preview:type_name -> matrixflow.sdk.product.SemanticModelSourcePreview
 	25, // 26: matrixflow.sdk.product.SemanticModelSourceDocument.file_info:type_name -> matrixflow.sdk.product.SemanticModelSourceFileInfo
@@ -4422,22 +4727,26 @@ var file_product_semantic_proto_depIdxs = []int32{
 	28, // 28: matrixflow.sdk.product.SemanticModelSourceDocument.segments:type_name -> matrixflow.sdk.product.SemanticModelDocumentSegment
 	29, // 29: matrixflow.sdk.product.SemanticModelSegmentMutationResult.document:type_name -> matrixflow.sdk.product.SemanticModelSourceDocument
 	14, // 30: matrixflow.sdk.product.SemanticModelSourceGovernanceResult.source:type_name -> matrixflow.sdk.product.SemanticModelSource
-	46, // 31: matrixflow.sdk.product.SemanticModelImportEntry.spec:type_name -> google.protobuf.Value
-	46, // 32: matrixflow.sdk.product.SemanticModelImportRequest.tables:type_name -> google.protobuf.Value
-	46, // 33: matrixflow.sdk.product.SemanticModelImportRequest.files:type_name -> google.protobuf.Value
+	50, // 31: matrixflow.sdk.product.SemanticModelImportEntry.spec:type_name -> google.protobuf.Value
+	50, // 32: matrixflow.sdk.product.SemanticModelImportRequest.tables:type_name -> google.protobuf.Value
+	50, // 33: matrixflow.sdk.product.SemanticModelImportRequest.files:type_name -> google.protobuf.Value
 	32, // 34: matrixflow.sdk.product.SemanticModelImportRequest.entries:type_name -> matrixflow.sdk.product.SemanticModelImportEntry
 	35, // 35: matrixflow.sdk.product.KnowledgeSearchRequest.source_page:type_name -> matrixflow.sdk.product.KnowledgeSourcePage
-	46, // 36: matrixflow.sdk.product.KnowledgeReadEvidenceRequest.cursor:type_name -> google.protobuf.Value
+	50, // 36: matrixflow.sdk.product.KnowledgeReadEvidenceRequest.cursor:type_name -> google.protobuf.Value
 	41, // 37: matrixflow.sdk.product.KnowledgeReadEvidenceRequest.local_reads:type_name -> matrixflow.sdk.product.KnowledgeLocalEvidenceRead
-	47, // 38: matrixflow.sdk.product.KnowledgeCiteRequest.sources:type_name -> google.protobuf.Struct
-	47, // 39: matrixflow.sdk.product.KnowledgeRuntimeResult.output:type_name -> google.protobuf.Struct
-	47, // 40: matrixflow.sdk.product.KnowledgeRuntimeResult.artifacts:type_name -> google.protobuf.Struct
-	47, // 41: matrixflow.sdk.product.KnowledgeRuntimeResult.metadata:type_name -> google.protobuf.Struct
-	42, // [42:42] is the sub-list for method output_type
-	42, // [42:42] is the sub-list for method input_type
-	42, // [42:42] is the sub-list for extension type_name
-	42, // [42:42] is the sub-list for extension extendee
-	0,  // [0:42] is the sub-list for field type_name
+	51, // 38: matrixflow.sdk.product.KnowledgeCiteRequest.sources:type_name -> google.protobuf.Struct
+	51, // 39: matrixflow.sdk.product.KnowledgeRuntimeResult.output:type_name -> google.protobuf.Struct
+	51, // 40: matrixflow.sdk.product.KnowledgeRuntimeResult.artifacts:type_name -> google.protobuf.Struct
+	51, // 41: matrixflow.sdk.product.KnowledgeRuntimeResult.metadata:type_name -> google.protobuf.Struct
+	46, // 42: matrixflow.sdk.product.KnowledgeEmbeddingSettings.text:type_name -> matrixflow.sdk.product.KnowledgeEmbeddingSetting
+	46, // 43: matrixflow.sdk.product.KnowledgeEmbeddingSettings.image:type_name -> matrixflow.sdk.product.KnowledgeEmbeddingSetting
+	46, // 44: matrixflow.sdk.product.KnowledgeEmbeddingUpdateRequest.text:type_name -> matrixflow.sdk.product.KnowledgeEmbeddingSetting
+	46, // 45: matrixflow.sdk.product.KnowledgeEmbeddingUpdateRequest.image:type_name -> matrixflow.sdk.product.KnowledgeEmbeddingSetting
+	46, // [46:46] is the sub-list for method output_type
+	46, // [46:46] is the sub-list for method input_type
+	46, // [46:46] is the sub-list for extension type_name
+	46, // [46:46] is the sub-list for extension extendee
+	0,  // [0:46] is the sub-list for field type_name
 }
 
 func init() { file_product_semantic_proto_init() }
@@ -4446,6 +4755,7 @@ func file_product_semantic_proto_init() {
 		return
 	}
 	file_product_semantic_proto_msgTypes[28].OneofWrappers = []any{}
+	file_product_semantic_proto_msgTypes[36].OneofWrappers = []any{}
 	file_product_semantic_proto_msgTypes[40].OneofWrappers = []any{}
 	file_product_semantic_proto_msgTypes[41].OneofWrappers = []any{}
 	type x struct{}
@@ -4454,7 +4764,7 @@ func file_product_semantic_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_product_semantic_proto_rawDesc), len(file_product_semantic_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   46,
+			NumMessages:   50,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

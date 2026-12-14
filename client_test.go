@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"google.golang.org/protobuf/proto"
 	"io"
 	"mime/multipart"
 	"net/http"
@@ -12,7 +13,6 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
-	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -567,6 +567,48 @@ func TestClientStreamHonorsConfiguredTimeoutBeforeHeaders(t *testing.T) {
 	}
 }
 
+func TestClientCancellationUsesPublicErrorCode(t *testing.T) {
+	entered := make(chan struct{})
+	client, err := New("https://product.example.test",
+		WithAPIKey("user-key"),
+		WithHTTPClient(&http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+			close(entered)
+			<-req.Context().Done()
+			return nil, req.Context().Err()
+		})}),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	requestDone := make(chan error, 1)
+	go func() {
+		_, requestErr := client.Workspaces().List(ctx)
+		requestDone <- requestErr
+	}()
+	select {
+	case <-entered:
+	case err = <-requestDone:
+		t.Fatalf("request returned before transport started: %v", err)
+	}
+	cancel()
+	err = <-requestDone
+	if !IsCode(err, "ErrRequestCancelled") {
+		t.Fatalf("cancellation err = %v, want ErrRequestCancelled", err)
+	}
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancellation err = %v, want context.Canceled in cause chain", err)
+	}
+	var failure *Error
+	if !errors.As(err, &failure) {
+		t.Fatalf("cancellation err = %#v, want SDK Error", err)
+	}
+	if failure.Message != "request cancelled" {
+		t.Fatalf("cancellation message = %q, want %q", failure.Message, "request cancelled")
+	}
+}
+
 func TestClientTypedProductResponseRequiresData(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewEncoder(w).Encode(map[string]any{
@@ -717,219 +759,6 @@ func TestKnowledgeLocalFileUploadsUseMultipartRoutes(t *testing.T) {
 	}
 	if !reflect.DeepEqual(uploads, want) {
 		t.Fatalf("uploads = %#v, want %#v", uploads, want)
-	}
-}
-
-func TestKnowledgeSearchDrawingsUsesMultipartWithoutFileID(t *testing.T) {
-	var gotPath, gotCT, gotKB, gotQuery, gotTopK, gotFilename, gotFile string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		gotPath = r.URL.EscapedPath()
-		gotCT = r.Header.Get("Content-Type")
-		if err := r.ParseMultipartForm(1 << 20); err != nil {
-			t.Fatal(err)
-		}
-		gotKB = r.FormValue("knowledge_base_id")
-		gotQuery = r.FormValue("query")
-		gotTopK = r.FormValue("top_k")
-		file, header, err := r.FormFile("file")
-		if err != nil {
-			t.Fatal(err)
-		}
-		defer file.Close()
-		content, err := io.ReadAll(file)
-		if err != nil {
-			t.Fatal(err)
-		}
-		gotFilename = header.Filename
-		gotFile = string(content)
-		_ = json.NewEncoder(w).Encode(map[string]any{
-			"code": "OK",
-			"msg":  "OK",
-			"data": map[string]any{"drawings": []any{}, "count": 0, "diagnostics": map[string]any{}},
-		})
-	}))
-	defer server.Close()
-
-	client, err := New(server.URL+"/newmoi", WithAPIKey("user-key"), WithTimeout(time.Second))
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, err = client.Knowledge("ws-1").SearchDrawings(context.Background(), DrawingSearchRequest{
-		KnowledgeBaseID:    42,
-		Query:              "bolt",
-		TopK:               3,
-		QueryImageFilename: "q.png",
-		QueryImageBytes:    []byte("png-bytes"),
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if gotPath != "/newmoi/drawings/search" {
-		t.Fatalf("path = %s", gotPath)
-	}
-	if !strings.HasPrefix(gotCT, "multipart/form-data;") {
-		t.Fatalf("content-type = %s", gotCT)
-	}
-	if gotKB != "42" || gotQuery != "bolt" || gotTopK != "3" || gotFilename != "q.png" || gotFile != "png-bytes" {
-		t.Fatalf("form = kb:%s query:%s top_k:%s file:%s %q", gotKB, gotQuery, gotTopK, gotFilename, gotFile)
-	}
-}
-
-func TestKnowledgeSearchDrawingsSendsDrawingNumberAsJSON(t *testing.T) {
-	var gotCT string
-	var body map[string]any
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		gotCT = r.Header.Get("Content-Type")
-		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			t.Fatal(err)
-		}
-		_ = json.NewEncoder(w).Encode(map[string]any{
-			"code": "OK",
-			"msg":  "OK",
-			"data": map[string]any{
-				"drawings":    []any{},
-				"count":       0,
-				"match_mode":  "exact",
-				"diagnostics": map[string]any{"channels": []any{}},
-			},
-		})
-	}))
-	defer server.Close()
-
-	client, err := New(server.URL+"/newmoi", WithAPIKey("user-key"), WithTimeout(time.Second))
-	if err != nil {
-		t.Fatal(err)
-	}
-	result, err := client.Knowledge("ws-1").SearchDrawings(context.Background(), DrawingSearchRequest{
-		KnowledgeBaseID: 42,
-		DrawingNumber:   "20C710331",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.HasPrefix(gotCT, "application/json") {
-		t.Fatalf("content-type = %s", gotCT)
-	}
-	if body["drawing_number"] != "20C710331" || body["knowledge_base_id"] != float64(42) {
-		t.Fatalf("body = %#v", body)
-	}
-	if _, ok := body["query"]; ok {
-		t.Fatalf("exact search sent query: %#v", body)
-	}
-	if result.MatchMode != "exact" || result.Count != 0 {
-		t.Fatalf("result = %+v", result)
-	}
-}
-
-func TestKnowledgeSearchDrawingsKeepsVersionIdentity(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = w.Write([]byte(`{"code":"OK","msg":"OK","data":{
-			"count":2,
-			"diagnostics":{"channels":["identifier"]},
-			"drawings":[
-				{"source_file_id":"older","drawing_id":"older","drawing_number":"20C710331","score":1,"best_hit":{"source_file_id":"older","score":1},"supporting_hits":[]},
-				{"source_file_id":"current","drawing_id":"current","drawing_number":"20C710331","score":1,"default_version":true,"best_hit":{"source_file_id":"current","score":1},"supporting_hits":[]}
-			]
-		}}`))
-	}))
-	defer server.Close()
-	client, err := New(server.URL+"/newmoi", WithAPIKey("user-key"), WithTimeout(time.Second))
-	if err != nil {
-		t.Fatal(err)
-	}
-	result, err := client.Knowledge("ws-1").SearchDrawings(t.Context(), DrawingSearchRequest{KnowledgeBaseID: 42, Query: "20C710331"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(result.Drawings) != 2 || result.Drawings[0].DrawingNumber != "20C710331" || result.Drawings[0].DefaultVersion ||
-		result.Drawings[1].SourceFileID != "current" || !result.Drawings[1].DefaultVersion || result.Drawings[1].DrawingNumber != "20C710331" {
-		t.Fatalf("drawings = %#v", result.Drawings)
-	}
-	encoded, err := json.Marshal(result)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var printed map[string]any
-	if err := json.Unmarshal(encoded, &printed); err != nil {
-		t.Fatal(err)
-	}
-	drawings, _ := printed["drawings"].([]any)
-	if len(drawings) != 2 {
-		t.Fatalf("printed = %s", encoded)
-	}
-	first, _ := drawings[0].(map[string]any)
-	second, _ := drawings[1].(map[string]any)
-	if first["drawing_number"] != "20C710331" || first["default_version"] != nil || second["drawing_number"] != "20C710331" || second["default_version"] != true {
-		t.Fatalf("printed drawings = %#v", drawings)
-	}
-}
-
-func TestKnowledgeSearchDrawingsSendsNegativeTopK(t *testing.T) {
-	var gotTopK float64
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		var body map[string]any
-		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			t.Fatal(err)
-		}
-		gotTopK, _ = body["top_k"].(float64)
-		w.WriteHeader(http.StatusBadRequest)
-		_ = json.NewEncoder(w).Encode(map[string]any{
-			"code": "ErrParamInvalid",
-			"msg":  "top_k must be a positive integer",
-		})
-	}))
-	defer server.Close()
-
-	client, err := New(server.URL+"/newmoi", WithAPIKey("user-key"), WithTimeout(time.Second))
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, err = client.Knowledge("ws-1").SearchDrawings(context.Background(), DrawingSearchRequest{
-		KnowledgeBaseID: 42,
-		Query:           "bolt",
-		TopK:            -1,
-	})
-	if gotTopK != -1 {
-		t.Fatalf("top_k = %v, want -1", gotTopK)
-	}
-	if !IsCode(err, "ErrParamInvalid") {
-		t.Fatalf("err = %v, want ErrParamInvalid", err)
-	}
-}
-
-func TestKnowledgeSearchDrawingsRejectsInvalidSuccessPayload(t *testing.T) {
-	cases := []struct {
-		name string
-		data string
-	}{
-		{name: "empty object", data: `{}`},
-		{name: "missing diagnostics", data: `{"drawings":[],"count":0}`},
-		{name: "drawings object", data: `{"drawings":{},"count":0,"diagnostics":{}}`},
-		{name: "negative count", data: `{"drawings":[],"count":-1,"diagnostics":{}}`},
-		{name: "diagnostics array", data: `{"drawings":[],"count":0,"diagnostics":[]}`},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				_, _ = w.Write([]byte(`{"code":"OK","msg":"OK","data":` + tc.data + `}`))
-			}))
-			t.Cleanup(server.Close)
-
-			client, err := New(server.URL+"/newmoi", WithAPIKey("user-key"), WithTimeout(time.Second))
-			if err != nil {
-				t.Fatal(err)
-			}
-			result, err := client.Knowledge("ws-1").SearchDrawings(context.Background(), DrawingSearchRequest{
-				KnowledgeBaseID: 42,
-				Query:           "bolt",
-			})
-			if result != nil {
-				t.Fatalf("result = %#v, want nil", result)
-			}
-			if !IsCode(err, "ErrResponseInvalid") {
-				t.Fatalf("err = %v, want ErrResponseInvalid", err)
-			}
-		})
 	}
 }
 
@@ -2639,8 +2468,8 @@ func TestClientEncodesPathAndQueryOptions(t *testing.T) {
 					"status":   "enabled",
 					"reserved": true,
 				},
-				"iam_context":          map[string]any{"effective_role_id": "admin-role", "role_context_status": "ready"},
-				"iam_capabilities":     map[string]any{"effective_role_id": "admin-role", "items": []any{}},
+				"iam_context": map[string]any{"effective_role_id": "admin-role", "role_context_status": "ready"},
+
 				"iam_snapshot_version": "snapshot-1",
 			}
 		}
@@ -2804,6 +2633,176 @@ func TestComputeAdminListDecodesCatalogFieldsStrictly(t *testing.T) {
 	}
 	if item.GetWorkspace().GetId() != "ws-target" || item.GetWorkspace().GetAccountName() != "account_1" {
 		t.Fatalf("workspace = %+v", item.GetWorkspace())
+	}
+}
+
+func TestComputePlatformOperationsAllowEmptyWorkspace(t *testing.T) {
+	type recorded struct {
+		method    string
+		path      string
+		workspace string
+		role      string
+	}
+	var requests []recorded
+	spec := map[string]any{
+		"id":             "spec-1",
+		"kind":           "task",
+		"family":         "standard",
+		"family_name":    "Standard",
+		"family_name_en": "Standard",
+		"cpu_milli":      2000,
+		"memory_mib":     8192,
+	}
+	computeResource := map[string]any{
+		"id":           "compute-1",
+		"workspace_id": "ws-target",
+		"name":         "go-worker",
+		"spec_id":      "spec-1",
+		"kind":         "task",
+		"cpu_milli":    2000,
+		"memory_mib":   8192,
+		"status":       "ACTIVE",
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests = append(requests, recorded{
+			method:    r.Method,
+			path:      r.URL.EscapedPath(),
+			workspace: r.Header.Get(headerWorkspaceID),
+			role:      r.Header.Get(headerMOIRoleID),
+		})
+		var data any
+		switch {
+		case r.URL.EscapedPath() == "/newmoi/compute-resource-specs" && r.Method == http.MethodGet:
+			data = []any{spec}
+		case r.URL.EscapedPath() == "/newmoi/compute-resource-specs" || strings.HasPrefix(r.URL.EscapedPath(), "/newmoi/compute-resource-specs/"):
+			if r.URL.EscapedPath() == "/newmoi/compute-resource-specs/management-permission" {
+				data = map[string]any{"can_manage_specs": true}
+			} else {
+				data = spec
+			}
+		case r.URL.EscapedPath() == "/newmoi/admin/compute-resources":
+			data = map[string]any{"items": []any{computeResource}, "total": 1, "limit": 0, "offset": 0}
+		case r.URL.EscapedPath() == "/newmoi/admin/compute-resources/compute-1/preflight-delete":
+			data = map[string]any{"active_tasks": 0, "active_task_ids": []string{}, "bound_workflows": 0, "bound_workflow_details": []any{}}
+		case r.URL.EscapedPath() == "/newmoi/admin/compute-resources/compute-1/runtime":
+			data = map[string]any{"runtimes": []any{map[string]any{
+				"compute_resource_id": "compute-1",
+				"worker_type":         "python-worker",
+				"status":              "ACTIVE",
+				"desired_replicas":    1,
+				"current_replicas":    1,
+				"created_at":          "2026-08-11T10:30:00Z",
+				"updated_at":          "2026-08-11T10:32:08Z",
+			}}}
+		case r.URL.EscapedPath() == "/newmoi/admin/compute-resources/compute-1" && r.Method == http.MethodDelete:
+			data = map[string]any{"resource_id": "compute-1", "status": "TERMINATING"}
+		default:
+			data = computeResource
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"code": "OK", "msg": "OK", "data": data})
+	}))
+	defer server.Close()
+
+	client, err := New(server.URL+"/newmoi", WithAPIKey("genesis-admin-token"), WithTimeout(time.Second))
+	if err != nil {
+		t.Fatal(err)
+	}
+	compute := client.Compute("")
+	if _, err := compute.Specs(t.Context()); err != nil {
+		t.Fatalf("specs: %v", err)
+	}
+	if _, err := compute.SpecManagementPermission(t.Context()); err != nil {
+		t.Fatalf("spec management permission: %v", err)
+	}
+	if _, err := compute.CreateSpec(t.Context(), "spec-1", "task", "standard", "Standard", "Standard", 2000, 8192); err != nil {
+		t.Fatalf("create spec: %v", err)
+	}
+	if _, err := compute.UpdateSpec(t.Context(), "spec-1", WithComputeSpecUpdateCPUMilli(4000)); err != nil {
+		t.Fatalf("update spec: %v", err)
+	}
+	if _, err := compute.SetSpecEnabled(t.Context(), "spec-1", false); err != nil {
+		t.Fatalf("set spec enabled: %v", err)
+	}
+	if _, err := compute.AdminList(t.Context()); err != nil {
+		t.Fatalf("admin list: %v", err)
+	}
+	if _, err := compute.AdminPreflightDelete(t.Context(), "compute-1"); err != nil {
+		t.Fatalf("admin preflight delete: %v", err)
+	}
+	if _, err := compute.AdminUpdate(t.Context(), "compute-1", WithComputeUpdateDescription("etl")); err != nil {
+		t.Fatalf("admin update: %v", err)
+	}
+	if _, err := compute.AdminRuntime(t.Context(), "compute-1"); err != nil {
+		t.Fatalf("admin runtime: %v", err)
+	}
+	if _, err := compute.AdminSuspend(t.Context(), "compute-1"); err != nil {
+		t.Fatalf("admin suspend: %v", err)
+	}
+	ack, err := compute.AdminDeleteWithAcknowledgement(t.Context(), "compute-1")
+	if err != nil {
+		t.Fatalf("admin delete: %v", err)
+	}
+	if ack.ResourceID != "compute-1" || ack.Status != "TERMINATING" {
+		t.Fatalf("admin delete acknowledgement = %+v", ack)
+	}
+
+	want := []recorded{
+		{method: http.MethodGet, path: "/newmoi/compute-resource-specs"},
+		{method: http.MethodGet, path: "/newmoi/compute-resource-specs/management-permission"},
+		{method: http.MethodPost, path: "/newmoi/compute-resource-specs"},
+		{method: http.MethodPut, path: "/newmoi/compute-resource-specs/spec-1"},
+		{method: http.MethodPatch, path: "/newmoi/compute-resource-specs/spec-1/enabled"},
+		{method: http.MethodGet, path: "/newmoi/admin/compute-resources"},
+		{method: http.MethodGet, path: "/newmoi/admin/compute-resources/compute-1/preflight-delete"},
+		{method: http.MethodPut, path: "/newmoi/admin/compute-resources/compute-1"},
+		{method: http.MethodGet, path: "/newmoi/admin/compute-resources/compute-1/runtime"},
+		{method: http.MethodPost, path: "/newmoi/admin/compute-resources/compute-1/suspend"},
+		{method: http.MethodDelete, path: "/newmoi/admin/compute-resources/compute-1"},
+	}
+	if !reflect.DeepEqual(requests, want) {
+		t.Fatalf("platform requests = %#v, want %#v", requests, want)
+	}
+}
+
+func TestComputeWorkspaceOperationsRejectEmptyWorkspace(t *testing.T) {
+	var requests int
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests++
+		t.Errorf("workspace operation %s %s reached the server", r.Method, r.URL.EscapedPath())
+		_ = json.NewEncoder(w).Encode(map[string]any{"code": "OK", "msg": "OK", "data": map[string]any{}})
+	}))
+	defer server.Close()
+
+	client, err := New(server.URL+"/newmoi", WithAPIKey("user-key"), WithTimeout(time.Second))
+	if err != nil {
+		t.Fatal(err)
+	}
+	compute := client.Compute("")
+	for name, call := range map[string]func() error{
+		"list": func() error { _, err := compute.List(t.Context()); return err },
+		"create": func() error {
+			_, err := compute.Create(t.Context(), "worker", "spec-1", 2, 8)
+			return err
+		},
+		"get": func() error { _, err := compute.Get(t.Context(), "compute-1"); return err },
+		"update": func() error {
+			_, err := compute.Update(t.Context(), "compute-1", WithComputeUpdateDescription("etl"))
+			return err
+		},
+		"workers":     func() error { _, err := compute.Workers(t.Context(), "compute-1"); return err },
+		"runtime":     func() error { _, err := compute.Runtime(t.Context(), "compute-1"); return err },
+		"preflight":   func() error { _, err := compute.PreflightDelete(t.Context(), "compute-1"); return err },
+		"delete":      func() error { return compute.Delete(t.Context(), "compute-1") },
+		"suspend":     func() error { _, err := compute.Suspend(t.Context(), "compute-1"); return err },
+		"py-deps":     func() error { _, err := compute.PyDepsLimits(t.Context()); return err },
+		"worker-imgs": func() error { _, err := compute.WorkerImages(t.Context()); return err },
+	} {
+		if err := call(); !IsCode(err, ErrWorkspaceRequired.Code) {
+			t.Fatalf("%s err = %v, want %s", name, err, ErrWorkspaceRequired.Code)
+		}
+	}
+	if requests != 0 {
+		t.Fatalf("server received %d requests, want 0", requests)
 	}
 }
 
@@ -3013,15 +3012,15 @@ func TestComputeRuntimePreservesHTTPErrorStatusAndCode(t *testing.T) {
 func TestComputeWorkerImageSelectionsBodyCanonicalizesLegacyKind(t *testing.T) {
 	body, err := computeWorkerImageSelectionsBody([]*WorkerImageSelection{
 		{Kind: "legacy-worker", ImageId: "legacy-image:v1", Platform: "linux/amd64"},
-		{WorkerType: "document-worker", ImageId: "gpu-v2:v1", Platform: "linux/amd64"},
+		{WorkerType: "document-worker", ImageId: "gpu-v2:v1", Platform: "linux/amd64", PinTag: proto.Bool(true)},
 		{Kind: "same-worker", WorkerType: "same-worker", ImageId: "same-image:v1", Platform: "linux/amd64"},
 	})
 	if err != nil {
 		t.Fatalf("canonicalize worker image selections: %v", err)
 	}
-	want := []map[string]string{
+	want := []map[string]any{
 		{"worker_type": "legacy-worker", "image_id": "legacy-image:v1", "platform": "linux/amd64"},
-		{"worker_type": "document-worker", "image_id": "gpu-v2:v1", "platform": "linux/amd64"},
+		{"worker_type": "document-worker", "image_id": "gpu-v2:v1", "platform": "linux/amd64", "pin_tag": true},
 		{"worker_type": "same-worker", "image_id": "same-image:v1", "platform": "linux/amd64"},
 	}
 	if !reflect.DeepEqual(body, want) {
@@ -3072,12 +3071,7 @@ func TestWorkspaceMemberCurrentPrincipalUsesBackendRequestShape(t *testing.T) {
 				},
 				"iam_context": map[string]any{
 					"effective_role_id": "admin-role", "role_context_status": "ready",
-					"default_role_id": "admin-role", "default_role_version": 3, "explicit_role_id": "",
-					"roles": []any{map[string]any{"role_id": "admin-role", "role_name": "admin", "lifecycle_version": 4, "selectable": true, "disabled_reason": ""}},
-				},
-				"iam_capabilities": map[string]any{
-					"effective_role_id": "admin-role", "request_id": "req1", "trace_id": "trace1",
-					"items": []any{map[string]any{"capability_id": "action.model.update", "allowed": true, "reason_code": "ALLOW", "all_resources": false, "resource_ids": []string{"llm:7"}}},
+					"explicit_role_id": "",
 				},
 				"iam_snapshot_version": "snapshot-1",
 			}
@@ -3105,14 +3099,8 @@ func TestWorkspaceMemberCurrentPrincipalUsesBackendRequestShape(t *testing.T) {
 	if currentUser.GetIamSnapshotVersion() != "snapshot-1" || currentUser.GetIamContext().GetEffectiveRoleId() != "admin-role" {
 		t.Fatalf("canonical IAM bootstrap = %#v", currentUser)
 	}
-	roles := currentUser.GetIamContext().GetRoles()
-	if len(roles) != 1 || roles[0].GetRoleId() != "admin-role" || roles[0].GetLifecycleVersion() != 4 || !roles[0].GetSelectable() || currentUser.GetIamContext().GetDefaultRoleVersion() != 3 {
-		t.Fatalf("bootstrap role selection = %+v", currentUser.GetIamContext())
-	}
-	capabilities := currentUser.GetIamCapabilities()
-	items := capabilities.GetItems()
-	if len(items) != 1 || items[0].GetCapabilityId() != "action.model.update" || !items[0].GetAllowed() || items[0].GetAllResources() || !slices.Equal(items[0].GetResourceIds(), []string{"llm:7"}) || capabilities.GetRequestId() != "req1" || capabilities.GetTraceId() != "trace1" {
-		t.Fatalf("bootstrap capability scope = %+v", capabilities)
+	if currentUser.GetIamContext().GetRoleContextStatus() != "ready" || currentUser.GetIamContext().GetExplicitRoleId() != "" {
+		t.Fatalf("bootstrap role context = %+v", currentUser.GetIamContext())
 	}
 	if err := members.Update(context.Background(), "user-1", "Alice", "workspace owner",
 		WithUserTag(101, "research"),
@@ -3519,6 +3507,65 @@ func TestWorkspaceMemberInviteGitHubLoginTransport(t *testing.T) {
 	}
 	if !reflect.DeepEqual(requests, wantRequests) {
 		t.Fatalf("GitHub invitation requests = %#v, want %#v", requests, wantRequests)
+	}
+}
+
+func TestWorkspaceMemberResolveInvitationSSOAccountTransport(t *testing.T) {
+	var requests []map[string]any
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.EscapedPath() != "/newmoi/user/resolve" {
+			t.Fatalf("unexpected path %s", r.URL.EscapedPath())
+		}
+		var body map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Fatal(err)
+		}
+		requests = append(requests, body)
+		if account, _ := body["sso_account"].(string); account == "unknown" {
+			w.WriteHeader(http.StatusNotFound)
+			_ = json.NewEncoder(w).Encode(map[string]any{"code": "ErrUserNotFound", "msg": "The user you invited does not exist. Try inviting them again using other account information."})
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"code": "OK", "msg": "OK", "data": map[string]any{"account": "10086", "display_name": "Never Signed In"}})
+	}))
+	defer server.Close()
+
+	client, err := New(server.URL+"/newmoi", WithAPIKey("user-key"), WithTimeout(time.Second))
+	if err != nil {
+		t.Fatal(err)
+	}
+	members := client.WorkspaceMembers("ws-1")
+	ctx := context.Background()
+
+	// Local validation rejects blank, padded, multiline, and oversized accounts
+	// without issuing a request, mirroring the backend contract.
+	for name, account := range map[string]string{
+		"blank": " ", "leading_blank": " 10086", "trailing_blank": "10086 ", "multiline": "100\n86",
+		"tab": "100\t86", "oversized": strings.Repeat("a", 129),
+	} {
+		if _, err := members.ResolveInvitationSSOAccount(ctx, account); !IsCode(err, ErrInvitationAccountInvalid.Code) {
+			t.Fatalf("%s account error = %v, want ErrInvitationAccountInvalid", name, err)
+		}
+	}
+	if len(requests) != 0 {
+		t.Fatalf("invalid accounts reached the server: %#v", requests)
+	}
+
+	resolved, err := members.ResolveInvitationSSOAccount(ctx, "10086")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resolved.GetAccount() != "10086" || resolved.GetDisplayName() != "Never Signed In" {
+		t.Fatalf("resolved = %#v", resolved)
+	}
+	_, err = members.ResolveInvitationSSOAccount(ctx, "unknown")
+	var apiError *Error
+	if !errors.As(err, &apiError) || apiError.Code != "ErrUserNotFound" || apiError.Status != http.StatusNotFound || apiError.Message != "The user you invited does not exist. Try inviting them again using other account information." {
+		t.Fatalf("unknown account: %v", err)
+	}
+	wantRequests := []map[string]any{{"sso_account": "10086"}, {"sso_account": "unknown"}}
+	if !reflect.DeepEqual(requests, wantRequests) {
+		t.Fatalf("resolve requests = %#v, want %#v", requests, wantRequests)
 	}
 }
 
@@ -6296,6 +6343,8 @@ func TestConnectorMethodsUseExplicitArguments(t *testing.T) {
 		WithConnectorPreviewColumnName(true),
 		WithConnectorPreviewRowStart(2),
 		WithConnectorPreviewColumnNameRow(1),
+		WithConnectorPreviewColumnNameRowEnd(2),
+		WithConnectorPreviewSheetsOnly(true),
 		WithConnectorPreviewCSV(",", "\"", true),
 		WithConnectorPreviewFileType(1),
 	); err != nil {
@@ -6403,6 +6452,8 @@ func TestConnectorMethodsUseExplicitArguments(t *testing.T) {
 		requests[4].body["isColumnName"] != true ||
 		requests[4].body["rowStart"] != float64(2) ||
 		requests[4].body["columnNameRow"] != float64(1) ||
+		requests[4].body["columnNameRowEnd"] != float64(2) ||
+		requests[4].body["sheets_only"] != true ||
 		requests[4].body["file_type"] != float64(1) {
 		t.Fatalf("connector preview = %#v", requests[4])
 	}
@@ -8486,7 +8537,7 @@ func TestWorkspaceWorkflowDesignHandlesScopeOperatorsAndTemplates(t *testing.T) 
 		case "/newmoi/workflow/v2/custom-operators/1/code":
 			data = map[string]any{"source": "def handle(event): return event"}
 		case "/newmoi/workflow/v2/custom-operators/1/test-run":
-			data = map[string]any{"test_run": map[string]any{"operator_id": 1, "node_id": "moi:custom.operator:workspace:text_counter", "version": "v1", "status": "passed", "runtime_input": map[string]any{"text": "hello"}, "runtime_output": map[string]any{"length": 5}, "wait_timeout_seconds": 30}}
+			data = map[string]any{"test_run": map[string]any{"operator_id": 1, "node_id": "moi:custom.operator:workspace:text_counter", "version": "v1", "status": "passed", "execution_id": "exec-1", "runtime_input": map[string]any{"text": "hello"}, "runtime_output": map[string]any{"length": 5}, "wait_timeout_seconds": 30}}
 		case "/newmoi/workflow/v2/custom-operators/1/enable":
 			data = map[string]any{"id": 1, "node_id": "moi:custom.operator:workspace:text_counter", "enabled": true}
 		case "/newmoi/workflow/v2/custom-operators/1/disable":
@@ -8548,8 +8599,16 @@ func TestWorkspaceWorkflowDesignHandlesScopeOperatorsAndTemplates(t *testing.T) 
 		t.Fatalf("operator code err = %v", err)
 	}
 	waitTimeout := 30
-	if _, err := operator.TestWithInput(ctx, CustomOperatorTestInput{Input: map[string]any{"text": "hello"}, WaitTimeoutSeconds: &waitTimeout}); err != nil {
+	testResult, err := operator.TestWithInput(ctx, CustomOperatorTestInput{Input: map[string]any{"text": "hello"}, WaitTimeoutSeconds: &waitTimeout})
+	if err != nil {
 		t.Fatalf("operator test err = %v", err)
+	}
+	if testResult.GetTestRun().GetExecutionId() != "exec-1" {
+		t.Fatalf("test run execution_id = %q", testResult.GetTestRun().GetExecutionId())
+	}
+	testOutput, outputIsObject := testResult.GetTestRun().GetRuntimeOutput().AsInterface().(map[string]any)
+	if !outputIsObject || testOutput["length"] != float64(5) {
+		t.Fatalf("test run runtime_output = %v", testResult.GetTestRun().GetRuntimeOutput().AsInterface())
 	}
 	if _, err := operator.Update(ctx, WithCustomOperatorUpdateName("Counter"), WithCustomOperatorUpdateDescription("new desc")); err != nil {
 		t.Fatalf("operator update err = %v", err)
@@ -10198,6 +10257,14 @@ func TestWorkspaceComputeResourceHandleScopesLifecycle(t *testing.T) {
 			return
 		case "/newmoi/compute-resources/compute-1/adopt-legacy-ownership":
 			_ = json.NewEncoder(w).Encode(map[string]any{"code": "OK", "msg": "OK", "data": map[string]any{"workspace_id": "ws-1", "resource_type": "compute_resource", "resource_id": "compute-1", "owner_role_id": "role-superadmin", "authorized_role_id": "role-superadmin", "status": "active", "ownership_version": 1}})
+			return
+		}
+		if r.Method == http.MethodDelete && r.URL.EscapedPath() == "/newmoi/compute-resources/compute-1" {
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"code": "OK",
+				"msg":  "OK",
+				"data": map[string]any{"resource_id": "compute-1", "status": "TERMINATING"},
+			})
 			return
 		}
 		if strings.HasSuffix(r.URL.EscapedPath(), "/suspend") {

@@ -19,6 +19,7 @@ type WorkspaceMemberListResult = product.WorkspaceMemberListResult
 type WorkspaceMember = product.WorkspaceMember
 type WorkspaceMemberInviteResult = product.WorkspaceMemberInviteResult
 type WorkspaceInvitationAcceptResult = product.WorkspaceInvitationAcceptResult
+type WorkspaceMemberResolveResult = product.WorkspaceMemberResolveResult
 
 // AcceptInvitation accepts a pending invitation as the authenticated target user.
 func (s *WorkspaceMemberService) AcceptInvitation(ctx context.Context, invitationID string) (*WorkspaceInvitationAcceptResult, error) {
@@ -105,6 +106,22 @@ func (s *WorkspaceMemberService) Invite(ctx context.Context, name string, defaul
 	}
 	out := &product.WorkspaceMemberInviteResult{}
 	err := s.do(ctx, http.MethodPost, "/user/create", body, out)
+	return out, err
+}
+
+// ResolveInvitationSSOAccount performs the read-only enterprise SSO account
+// search used by the invitation dialog: POST /user/resolve. The backend
+// resolves the deployment's single configured enterprise identity source
+// server-side; unknown or unconfigured identities return ErrUserNotFound and
+// nothing is created. The account must be a single-line value with no
+// surrounding or embedded whitespace, mirroring the backend contract; blank,
+// padded, or multiline input is rejected locally as invalid.
+func (s *WorkspaceMemberService) ResolveInvitationSSOAccount(ctx context.Context, account string) (*WorkspaceMemberResolveResult, error) {
+	if account == "" || len(account) > 128 || account != strings.TrimSpace(account) || strings.ContainsAny(account, " \t\r\n") {
+		return nil, ErrInvitationAccountInvalid
+	}
+	out := &product.WorkspaceMemberResolveResult{}
+	err := s.do(ctx, http.MethodPost, "/user/resolve", map[string]any{"sso_account": account}, out)
 	return out, err
 }
 
@@ -210,9 +227,9 @@ func (s *WorkspaceMemberService) AuditLogs(ctx context.Context, opts ...AuditLog
 	return out, err
 }
 
-func (s *WorkspaceMemberService) AuditLogOverview(ctx context.Context) (*AuditLogOverviewResult, error) {
+func (s *WorkspaceMemberService) AuditLogOverview(ctx context.Context, opts ...AuditLogOption) (*AuditLogOverviewResult, error) {
 	out := &product.AuditLogOverviewResult{}
-	err := s.do(ctx, http.MethodGet, "/audit/logs/overview", nil, out)
+	err := s.do(ctx, http.MethodGet, withQuery("/audit/logs/overview", opts), nil, out)
 	return out, err
 }
 

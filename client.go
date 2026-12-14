@@ -216,6 +216,15 @@ func (s workspaceService) do(ctx context.Context, method, path string, body, res
 	return s.client.do(ctx, method, path, s.workspaceID, body, result)
 }
 
+// doPlatform forwards the workspace verbatim, including an empty one, for the
+// platform administrator operations that the backend serves for Genesis
+// administrators as well as workspace users. An empty workspace simply omits
+// the X-Workspace-ID header. Only those operations may use it; every workspace
+// operation must go through do so an empty workspace stays rejected.
+func (s workspaceService) doPlatform(ctx context.Context, method, path string, body, result any) error {
+	return s.client.do(ctx, method, path, s.workspaceID, body, result)
+}
+
 func (s workspaceService) doStream(ctx context.Context, method, path string, body any) (*StreamResponse, error) {
 	if s.workspaceID == "" {
 		return nil, ErrWorkspaceRequired
@@ -241,7 +250,7 @@ func (s workspaceService) doRaw(ctx context.Context, method, path string, body i
 // that need retry must implement it at the business layer after confirming safety.
 func (c *Client) do(ctx context.Context, method, path, workspaceID string, body, result any) error {
 	if err := ctx.Err(); err != nil {
-		return err
+		return productDeadlineError(ctx, err)
 	}
 	return c.doOnce(ctx, method, path, workspaceID, body, result)
 }
@@ -251,6 +260,10 @@ func (c *Client) doOnce(ctx context.Context, method, path, workspaceID string, b
 }
 
 func (c *Client) doURL(ctx context.Context, method, endpointURL, workspaceID string, body, result any) error {
+	return c.doURLWithHeaders(ctx, method, endpointURL, workspaceID, body, result, nil)
+}
+
+func (c *Client) doURLWithHeaders(ctx context.Context, method, endpointURL, workspaceID string, body, result any, operationHeaders http.Header) error {
 	var bodyReader io.Reader
 	if body != nil {
 		data, err := json.Marshal(body)
@@ -281,6 +294,9 @@ func (c *Client) doURL(ctx context.Context, method, endpointURL, workspaceID str
 	}
 	for _, modifier := range c.requestModifier {
 		modifier(req)
+	}
+	for name, values := range operationHeaders {
+		req.Header[name] = values
 	}
 	c.applyWorkspaceScope(req.Header, workspaceID)
 	resp, err := c.httpClient.Do(req)

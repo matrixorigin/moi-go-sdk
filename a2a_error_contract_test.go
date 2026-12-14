@@ -5,6 +5,9 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -50,13 +53,73 @@ func TestA2AHTTPErrorRejectsMalformedProtocol(t *testing.T) {
 		`{"jsonrpc":"2.0","id":"x","error":{"code":null,"message":"denied"}}`,
 		`{"jsonrpc":"2.0","id":"x","error":{"code":1.5,"message":"denied"}}`,
 		`{"jsonrpc":"2.0","id":"x","error":{"code":true,"message":"denied"}}`,
+		`{"jsonrpc":"2.0","id":"x","error":{"code":0,"message":"denied"}}`,
+		`{"jsonrpc":"2.0","id":"x","error":{"code":200,"message":"denied"}}`,
 		`{"jsonrpc":"2.0","id":"x","error":{"code":-32005,"message":null}}`,
+		`{"jsonrpc":"2.0","id":"x","error":{"code":-32005,"message":""}}`,
+		`{"jsonrpc":"2.0","id":"x","error":{"code":-32005,"message":" \t\n"}}`,
 		`{"jsonrpc":"2.0","id":"x","result":{},"error":{"code":-32005,"message":"denied"}}`,
 	} {
+		body = strings.Replace(body, `"error":{`, `"error":{"data":{"user_code":"`+oauthUserCodeMarker+`","verification_url":"`+oauthVerificationURLMarker+`"},`, 1)
 		var failure *Error
 		if err := parseHTTPError(403, []byte(body), "header-request"); !errors.As(err, &failure) || failure.Code != "ErrResponseInvalid" || failure.Status != 403 || failure.RequestID != "header-request" {
 			t.Fatalf("invalid protocol accepted: %s: %v", body, err)
 		}
+		assertInvalidResponseOmitsUnverifiedData(t, failure)
+	}
+}
+
+func TestA2AErrorFramesMatchSharedStrictContract(t *testing.T) {
+	var cases []struct {
+		Name            string
+		Frame           json.RawMessage
+		ExpectedCode    string          `json:"expected_code"`
+		ExpectedMessage string          `json:"expected_message"`
+		ExpectedData    json.RawMessage `json:"expected_data"`
+		SSEOnly         bool            `json:"sse_only"`
+	}
+	data, err := os.ReadFile("testdata/a2a_error_frame_contract.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, &cases); err != nil {
+		t.Fatal(err)
+	}
+	for _, scenario := range cases {
+		t.Run(scenario.Name, func(t *testing.T) {
+			if !scenario.SSEOnly {
+				var httpFailure *Error
+				if err := parseHTTPError(http.StatusForbidden, scenario.Frame, "header-request"); !errors.As(err, &httpFailure) || httpFailure.Code != scenario.ExpectedCode {
+					t.Fatalf("HTTP error = %#v, %v; want %s", httpFailure, err, scenario.ExpectedCode)
+				}
+			}
+			frame, err := decodeA2ASSEFrame(7, string(scenario.Frame))
+			if err != nil {
+				t.Fatalf("SSE decode error = %v", err)
+			}
+			if frame.rpcError == nil || frame.rpcError.Code != scenario.ExpectedCode || frame.seq != 7 {
+				t.Fatalf("SSE error = %#v; want code %s and sequence 7", frame.rpcError, scenario.ExpectedCode)
+			}
+			if scenario.ExpectedCode == CodeErrResponseInvalid {
+				if frame.rpcError.Message == "" {
+					t.Fatal("invalid SSE error has an empty public message")
+				}
+				return
+			}
+			if frame.rpcError.Message != scenario.ExpectedMessage {
+				t.Fatalf("SSE message = %q, want %q", frame.rpcError.Message, scenario.ExpectedMessage)
+			}
+			var actualData, expectedData any
+			if err := json.Unmarshal(frame.rpcError.Data, &actualData); err != nil {
+				t.Fatal(err)
+			}
+			if err := json.Unmarshal(scenario.ExpectedData, &expectedData); err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(actualData, expectedData) {
+				t.Fatalf("SSE data = %#v, want %#v", actualData, expectedData)
+			}
+		})
 	}
 }
 

@@ -139,7 +139,7 @@ func TestFrontendMissingSDKRoutesPreserveErrorEnvelope(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Request-ID", "request-id")
 		w.WriteHeader(http.StatusForbidden)
-		_, _ = io.WriteString(w, `{"code":"SANDBOX_FORBIDDEN","msg":"无访问权限","data":null}`)
+		_, _ = io.WriteString(w, `{"code":"ErrSandboxForbidden","msg":"无访问权限","data":null}`)
 	}))
 	defer server.Close()
 	client, err := New(server.URL+"/newmoi", WithAPIKey("key"))
@@ -178,7 +178,7 @@ func TestFrontendMissingSDKRoutesPreserveErrorEnvelope(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			err := call()
 			public, ok := err.(*Error)
-			if !ok || public.Code != "SANDBOX_FORBIDDEN" || public.Message != "无访问权限" || public.RequestID != "request-id" || public.Status != http.StatusForbidden {
+			if !ok || public.Code != "ErrSandboxForbidden" || public.Message != "无访问权限" || public.RequestID != "request-id" || public.Status != http.StatusForbidden {
 				t.Fatalf("public error changed: %v", err)
 			}
 		})

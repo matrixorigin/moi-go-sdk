@@ -426,6 +426,10 @@ type ImportTaskUpdateSpec struct {
 	LoadModeConfig   map[string]any
 	FileFilterConfig map[string]any
 	URIs             []string
+	// These fields opt into saving and running an edited connector definition.
+	StructuredLoadConfig  map[string]any
+	ExpectedConfigVersion string
+	ReplaceExistingTarget bool
 }
 
 // SourceConfig returns the product source_config for a file import task.
@@ -476,6 +480,13 @@ func (s ImportTaskUpdateSpec) Updates() (map[string]any, error) {
 			return nil, ErrURLRequired
 		}
 		updates["uris"] = s.URIs
+	}
+	if s.StructuredLoadConfig != nil {
+		updates["structured_load_config"] = s.StructuredLoadConfig
+		updates["expected_config_version"] = s.ExpectedConfigVersion
+		if s.ReplaceExistingTarget {
+			updates["replace_existing_target"] = true
+		}
 	}
 	if len(updates) == 0 {
 		return nil, ErrSourceConfigRequired
@@ -1464,6 +1475,11 @@ func (t *TableHandle) Truncate(ctx context.Context) error {
 	return t.Service().TruncateTable(ctx, t.id)
 }
 
+// UpdateDescription sets the description shown in Catalog.
+func (t *TableHandle) UpdateDescription(ctx context.Context, description string) error {
+	return t.Service().UpdateTableDescription(ctx, t.id, description)
+}
+
 // Delete deletes this table.
 func (t *TableHandle) Delete(ctx context.Context) error {
 	return t.Service().DeleteTable(ctx, t.id)
@@ -1913,11 +1929,11 @@ func (run *WorkflowRunHandle) Result(ctx context.Context) (*WorkflowExecutionRes
 }
 
 // ImportContext returns this workflow execution import context.
-func (run *WorkflowRunHandle) ImportContext(ctx context.Context) (*WorkflowImportContextEnvelope, error) {
+func (run *WorkflowRunHandle) ImportContext(ctx context.Context, opts ...QueryOption) (*WorkflowImportContextEnvelope, error) {
 	if run.id == "" {
 		return nil, ErrIDRequired
 	}
-	return run.workflow.Service().GetRunImportContext(ctx, run.workflow.id, run.id)
+	return run.workflow.Service().GetRunImportContext(ctx, run.workflow.id, run.id, opts...)
 }
 
 // ImportFiles lists files imported by this workflow execution.
@@ -2478,8 +2494,8 @@ func (t *ImportTaskHandle) Resume(ctx context.Context) error {
 }
 
 // Runs lists this import task's runs.
-func (t *ImportTaskHandle) Runs(ctx context.Context) (*ImportTaskRunListResult, error) {
-	return t.connector.Service().TaskRuns(ctx, t.id)
+func (t *ImportTaskHandle) Runs(ctx context.Context, opts ...QueryOption) (*ImportTaskRunListResult, error) {
+	return t.connector.Service().TaskRuns(ctx, t.id, opts...)
 }
 
 // Files lists import task files filtered to this task id.
@@ -2574,7 +2590,7 @@ func (w *WorkspaceHandle) SetupLLMBackend(ctx context.Context, name, address str
 		return nil, nil, err
 	}
 	if result.GetBackend().GetId() == 0 {
-		return nil, nil, &Error{Code: "ErrResponseInvalid", Message: "provider setup backend data missing backend id"}
+		return nil, nil, &Error{Code: CodeErrResponseInvalid, Message: "provider setup backend data missing backend id"}
 	}
 	return &ProviderBackendHandle{provider: w.LLMProvider(), id: strconv.FormatInt(result.GetBackend().GetId(), 10)}, result, nil
 }
@@ -2604,7 +2620,7 @@ func (p *ModelProviderHandle) CreateBackend(ctx context.Context, name string, op
 		return nil, nil, err
 	}
 	if result.GetId() == 0 {
-		return nil, nil, &Error{Code: "ErrResponseInvalid", Message: "provider backend data missing id"}
+		return nil, nil, &Error{Code: CodeErrResponseInvalid, Message: "provider backend data missing id"}
 	}
 	return &ProviderBackendHandle{provider: p, id: strconv.FormatInt(result.GetId(), 10)}, result, nil
 }
@@ -3195,7 +3211,7 @@ func agentA2AStringField(result *AgentA2AResult, field, label string) (string, e
 
 func agentA2AResultFieldError(label, reason string) error {
 	return &Error{
-		Code:    "ErrResponseInvalid",
+		Code:    CodeErrResponseInvalid,
 		Message: fmt.Sprintf("A2A result missing %s", label),
 		Details: map[string]any{
 			"field":  label,
@@ -3469,7 +3485,7 @@ func (w *WorkspaceHandle) Member(userID string) (*WorkspaceMemberHandle, error) 
 // InviteMember invites by email, mobile, or GitHub login. Email/mobile remain
 // pending until the target accepts. A GitHub directory hit seats immediately
 // and the result ID is the canonical user id (treat as already a member); a
-// miss returns USER_NOT_FOUND without creating an invitation.
+// miss returns ErrUserNotFound without creating an invitation.
 func (w *WorkspaceHandle) InviteMember(ctx context.Context, name string, defaultRoleID int, opts ...CreateUserOption) (*WorkspaceMemberInviteResult, error) {
 	return w.Members().Invite(ctx, name, defaultRoleID, opts...)
 }
@@ -3570,7 +3586,7 @@ func duplicateNameError(kind, name string) error {
 func parsePositiveIntID(value int64, kind string) (int, error) {
 	if value <= 0 {
 		return 0, &Error{
-			Code:    "ErrResponseInvalid",
+			Code:    CodeErrResponseInvalid,
 			Message: fmt.Sprintf("%s id is invalid: %d", kind, value),
 			Details: map[string]any{
 				"kind": kind,
@@ -3604,7 +3620,7 @@ func createdUintPathID(value uint64, kind string) (string, error) {
 
 func createdIDError(kind string) error {
 	return &Error{
-		Code:    "ErrResponseInvalid",
+		Code:    CodeErrResponseInvalid,
 		Message: kind + " create response missing id",
 		Details: map[string]any{
 			"kind": kind,

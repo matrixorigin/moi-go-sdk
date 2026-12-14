@@ -4,11 +4,14 @@ package sdk
 func AccountAndMemberRouteMappings() []RouteMapping {
 	return []RouteMapping{
 		{Language: "go", SDKMethod: "Client.Account().CurrentCredit", Method: "GET", Path: "/newmoi/billing/credits/current", Kind: "read"},
+		{Language: "go", SDKMethod: "Client.Account().ListBillingAccounts", Method: "GET", Path: "/newmoi/billing/accounts/current", Kind: "read"},
+		{Language: "go", SDKMethod: "Client.Account().ListUsageAggregates", Method: "GET", Path: "/newmoi/billing/accounts/:account_id/usage-aggregates", Kind: "read"},
 		{Language: "go", SDKMethod: "Client.Account().DBConnection", Method: "GET", Path: "/newmoi/user/me/db-connection", Kind: "read"},
 
 		{Language: "go", SDKMethod: "Client.WorkspaceMembers(workspaceID).CurrentPrincipal", Method: "POST", Path: "/newmoi/user/info", Kind: "read"},
 		{Language: "go", SDKMethod: "Client.WorkspaceMembers(workspaceID).Members", Method: "POST", Path: "/newmoi/user/list", Kind: "read"},
 		{Language: "go", SDKMethod: "Client.WorkspaceMembers(workspaceID).Invite", Method: "POST", Path: "/newmoi/user/create", Kind: "write"},
+		{Language: "go", SDKMethod: "Client.WorkspaceMembers(workspaceID).ResolveInvitationSSOAccount", Method: "POST", Path: "/newmoi/user/resolve", Kind: "read"},
 		{Language: "go", SDKMethod: "Client.WorkspaceMembers(workspaceID).AcceptInvitation", Method: "POST", Path: "/newmoi/workspaces/invitations/:invitation_id/accept", Kind: "write"},
 		{Language: "go", SDKMethod: "Client.WorkspaceMembers(workspaceID).Member", Method: "POST", Path: "/newmoi/user/detail_info", Kind: "read"},
 		{Language: "go", SDKMethod: "Client.WorkspaceMembers(workspaceID).Update", Method: "POST", Path: "/newmoi/user/update_info", Kind: "write"},

@@ -144,7 +144,7 @@ func (session *DashboardWebSocket) Receive(ctx context.Context) (*DataDashboardW
 			return productTransportError(ctx, err)
 		}
 		if kind != websocket.TextMessage {
-			return &Error{Code: "ErrResponseInvalid", Message: "dashboard response must be text"}
+			return &Error{Code: CodeErrResponseInvalid, Message: "dashboard response must be text"}
 		}
 		payload = data
 		return nil
@@ -154,7 +154,7 @@ func (session *DashboardWebSocket) Receive(ctx context.Context) (*DataDashboardW
 	}
 	frame := &DataDashboardWebSocketMessage{}
 	if err := protojson.Unmarshal(payload, frame); err != nil {
-		return nil, &Error{Code: "ErrResponseInvalid", Message: "dashboard response is invalid", cause: err}
+		return nil, &Error{Code: CodeErrResponseInvalid, Message: "dashboard response is invalid", cause: err}
 	}
 	if frame.GetMessageType() == DashboardMessageError {
 		failure := &DataDashboardWebSocketError{}
@@ -163,7 +163,7 @@ func (session *DashboardWebSocket) Receive(ctx context.Context) (*DataDashboardW
 			err = protojson.Unmarshal(data, failure)
 		}
 		if err != nil || failure.GetStatus() < 400 || failure.GetStatus() > 599 || failure.GetCode() == "" || failure.GetMsg() == "" {
-			return frame, &Error{Code: "ErrResponseInvalid", Message: "dashboard error response is invalid", cause: err}
+			return frame, &Error{Code: CodeErrResponseInvalid, Message: "dashboard error response is invalid", cause: err}
 		}
 		return frame, &Error{Status: int(failure.GetStatus()), Code: failure.GetCode(), Message: failure.GetMsg(), Data: payload}
 	}
@@ -171,6 +171,6 @@ func (session *DashboardWebSocket) Receive(ctx context.Context) (*DataDashboardW
 	case DashboardMessagePong, DashboardMessagePreviewResult, DashboardMessageChartCreateResult, DashboardMessageChartUpdateResult:
 		return frame, nil
 	default:
-		return frame, &Error{Code: "ErrResponseInvalid", Message: "dashboard response has an unknown message type"}
+		return frame, &Error{Code: CodeErrResponseInvalid, Message: "dashboard response has an unknown message type"}
 	}
 }

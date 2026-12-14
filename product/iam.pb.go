@@ -5629,12 +5629,11 @@ func (x *IAMRoleMembersResult) GetTraceId() string {
 }
 
 type IAMSetDefaultRoleRequest struct {
-	state                      protoimpl.MessageState `protogen:"open.v1"`
-	TargetRoleId               string                 `protobuf:"bytes,1,opt,name=target_role_id,json=targetRoleId,proto3" json:"target_role_id,omitempty"`
-	ExpectedDefaultRoleVersion int64                  `protobuf:"varint,2,opt,name=expected_default_role_version,json=expectedDefaultRoleVersion,proto3" json:"expected_default_role_version,omitempty"`
-	RequestId                  string                 `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
-	unknownFields              protoimpl.UnknownFields
-	sizeCache                  protoimpl.SizeCache
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TargetRoleId  string                 `protobuf:"bytes,1,opt,name=target_role_id,json=targetRoleId,proto3" json:"target_role_id,omitempty"`
+	RequestId     string                 `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *IAMSetDefaultRoleRequest) Reset() {
@@ -5672,13 +5671,6 @@ func (x *IAMSetDefaultRoleRequest) GetTargetRoleId() string {
 		return x.TargetRoleId
 	}
 	return ""
-}
-
-func (x *IAMSetDefaultRoleRequest) GetExpectedDefaultRoleVersion() int64 {
-	if x != nil {
-		return x.ExpectedDefaultRoleVersion
-	}
-	return 0
 }
 
 func (x *IAMSetDefaultRoleRequest) GetRequestId() string {
@@ -7150,12 +7142,11 @@ const file_product_iam_proto_rawDesc = "" +
 	"nextCursor\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x04 \x01(\tR\trequestId\x12\x19\n" +
-	"\btrace_id\x18\x05 \x01(\tR\atraceId\"\xa2\x01\n" +
+	"\btrace_id\x18\x05 \x01(\tR\atraceId\"\x84\x01\n" +
 	"\x18IAMSetDefaultRoleRequest\x12$\n" +
-	"\x0etarget_role_id\x18\x01 \x01(\tR\ftargetRoleId\x12A\n" +
-	"\x1dexpected_default_role_version\x18\x02 \x01(\x03R\x1aexpectedDefaultRoleVersion\x12\x1d\n" +
+	"\x0etarget_role_id\x18\x01 \x01(\tR\ftargetRoleId\x12\x1d\n" +
 	"\n" +
-	"request_id\x18\x03 \x01(\tR\trequestId\"\xd6\x02\n" +
+	"request_id\x18\x03 \x01(\tR\trequestIdJ\x04\b\x02\x10\x03R\x1dexpected_default_role_version\"\xd6\x02\n" +
 	"\x17IAMSetDefaultRoleResult\x12&\n" +
 	"\x0fdefault_role_id\x18\x01 \x01(\tR\rdefaultRoleId\x120\n" +
 	"\x14default_role_version\x18\x02 \x01(\x03R\x12defaultRoleVersion\x12%\n" +

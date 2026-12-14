@@ -11,6 +11,7 @@ import (
 
 type IAMCurrentPrincipalRolesResult = product.WorkspaceIAMPrincipalContext
 type IAMCurrentPrincipalCapabilitiesResult = product.WorkspaceIAMCapabilities
+type IAMCurrentPrincipalCapabilityDecisionsResult = product.WorkspaceIAMCapabilityDecisions
 
 type IAMRoleInheritanceEdge = product.IAMRoleInheritanceEdge
 type IAMRoleInheritanceResult = product.IAMRoleInheritanceResult
@@ -712,12 +713,21 @@ func (s *IAMService) CurrentPrincipalRoles(ctx context.Context) (*IAMCurrentPrin
 // IDs returns the full projection. Unsupported IDs are reported separately in the
 // result; supported items preserve their authorization decisions and scope.
 func (s *IAMService) CurrentPrincipalCapabilities(ctx context.Context, capabilityIDs ...string) (*IAMCurrentPrincipalCapabilitiesResult, error) {
+	return queryPrincipalCapabilities[IAMCurrentPrincipalCapabilitiesResult](ctx, s, capabilityIDs)
+}
+
+// CurrentPrincipalCapabilityDecisions returns page-level decisions without object scopes.
+func (s *IAMService) CurrentPrincipalCapabilityDecisions(ctx context.Context, capabilityIDs ...string) (*IAMCurrentPrincipalCapabilityDecisionsResult, error) {
+	return queryPrincipalCapabilities[IAMCurrentPrincipalCapabilityDecisionsResult](ctx, s, capabilityIDs, WithQueryValues("view", "decisions"))
+}
+
+func queryPrincipalCapabilities[T any](ctx context.Context, s *IAMService, ids []string, opts ...QueryOption) (*T, error) {
 	workspaceID, err := s.workspacePathID()
 	if err != nil {
 		return nil, err
 	}
-	result := &IAMCurrentPrincipalCapabilitiesResult{}
-	path := withQuery("/workspaces/"+workspaceID+"/iam/me/capabilities", []QueryOption{WithQueryValues("capability_id", capabilityIDs...)})
+	path := withQuery("/workspaces/"+workspaceID+"/iam/me/capabilities", append(opts, WithQueryValues("capability_id", ids...)))
+	result := new(T)
 	err = s.do(ctx, http.MethodGet, path, nil, result)
 	return result, err
 }
