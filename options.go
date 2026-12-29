@@ -1857,11 +1857,13 @@ func WithSemanticModelFiles(files any) SemanticModelOption {
 }
 
 type semanticModelWithSourcesOptions struct {
-	description       *string
-	targetCatalogID   *int64
-	files             any
-	imageIndexEnabled *bool
-	sourceSelections  []SemanticModelSourceSelectionInput
+	description             *string
+	targetCatalogID         *int64
+	files                   any
+	imageIndexEnabled       *bool
+	sourceSelections        []SemanticModelSourceSelectionInput
+	embeddingDimension      *int
+	imageEmbeddingDimension *int
 }
 
 // SemanticModelWithSourcesOption configures semantic model creation with initial sources.
@@ -1885,6 +1887,18 @@ func WithSemanticModelWithSourcesFiles(files any) SemanticModelWithSourcesOption
 	}
 }
 
+func WithSemanticModelWithSourcesEmbeddingDimension(dimension int) SemanticModelWithSourcesOption {
+	return func(o *semanticModelWithSourcesOptions) {
+		o.embeddingDimension = &dimension
+	}
+}
+
+func WithSemanticModelWithSourcesImageEmbeddingDimension(dimension int) SemanticModelWithSourcesOption {
+	return func(o *semanticModelWithSourcesOptions) {
+		o.imageEmbeddingDimension = &dimension
+	}
+}
+
 func WithSemanticModelWithSourcesImageIndexEnabled(enabled bool) SemanticModelWithSourcesOption {
 	return func(o *semanticModelWithSourcesOptions) {
 		o.imageIndexEnabled = &enabled
@@ -1900,8 +1914,10 @@ func WithSemanticModelWithSourcesSourceSelections(selections ...SemanticModelSou
 }
 
 type semanticModelEmptyOptions struct {
-	description       *string
-	imageIndexEnabled *bool
+	description             *string
+	imageIndexEnabled       *bool
+	embeddingDimension      *int
+	imageEmbeddingDimension *int
 }
 
 // SemanticModelEmptyOption configures data-side knowledge base creation without sources.
@@ -1910,6 +1926,18 @@ type SemanticModelEmptyOption func(*semanticModelEmptyOptions)
 func WithSemanticModelEmptyDescription(description string) SemanticModelEmptyOption {
 	return func(o *semanticModelEmptyOptions) {
 		o.description = &description
+	}
+}
+
+func WithSemanticModelEmptyEmbeddingDimension(dimension int) SemanticModelEmptyOption {
+	return func(o *semanticModelEmptyOptions) {
+		o.embeddingDimension = &dimension
+	}
+}
+
+func WithSemanticModelEmptyImageEmbeddingDimension(dimension int) SemanticModelEmptyOption {
+	return func(o *semanticModelEmptyOptions) {
+		o.imageEmbeddingDimension = &dimension
 	}
 }
 
@@ -1929,7 +1957,8 @@ type SemanticModelSourceInput struct {
 	TableConfig string
 	FileID      string
 	VolumeID    int64
-	TableID     int64
+	DBName      string
+	TableName   string
 }
 
 // SemanticModelSourceSelectionFilters describes optional catalog leaf filters.
@@ -1941,15 +1970,16 @@ type SemanticModelSourceSelectionFilters struct {
 
 // SemanticModelSourceSelectionInput describes one database-table or volume-file selection.
 type SemanticModelSourceSelectionInput struct {
-	Kind             string
-	DatabaseID       int64
-	VolumeID         int64
-	AllSelected      bool
-	SelectedTableIDs []int64
-	ExcludedTableIDs []int64
-	SelectedFileIDs  []string
-	ExcludedFileIDs  []string
-	Filters          SemanticModelSourceSelectionFilters
+	DBName             string
+	Kind               string
+	DatabaseID         int64
+	VolumeID           int64
+	AllSelected        bool
+	SelectedTableNames []string
+	ExcludedTableNames []string
+	SelectedFileIDs    []string
+	ExcludedFileIDs    []string
+	Filters            SemanticModelSourceSelectionFilters
 }
 
 type semanticModelAppendSourcesOptions struct {
@@ -2450,34 +2480,11 @@ func WithColumnLoadOption(column, dataFrom string) CreateTableOption {
 
 type tableLookupOptions struct {
 	includeExternalSource bool
-	name                  *string
-	databaseID            *int
-	databaseName          *string
 	includeStats          *bool
 }
 
-// TableLookupOption configures table lookup by name and database.
+// TableLookupOption configures table metadata.
 type TableLookupOption func(*tableLookupOptions)
-
-func WithTableLookupName(name string) TableLookupOption {
-	return func(o *tableLookupOptions) {
-		o.name = &name
-	}
-}
-
-func WithTableLookupDatabaseID(databaseID int) TableLookupOption {
-	return func(o *tableLookupOptions) {
-		o.databaseID = &databaseID
-	}
-}
-
-// WithTableLookupDatabaseName looks up a MatrixOne system table by system database name.
-// Mutually exclusive with WithTableLookupDatabaseID.
-func WithTableLookupDatabaseName(databaseName string) TableLookupOption {
-	return func(o *tableLookupOptions) {
-		o.databaseName = &databaseName
-	}
-}
 
 // WithTableLookupIncludeStats controls whether table metadata includes statistics.
 func WithTableLookupIncludeStats(include bool) TableLookupOption {
@@ -2494,9 +2501,6 @@ func WithTableLookupExternalSource() TableLookupOption {
 type tableDataOptions struct {
 	page         *int
 	pageSize     *int
-	name         *string
-	databaseID   *int
-	databaseName *string
 	previewLines *int
 	includeTotal *bool
 }
@@ -2513,26 +2517,6 @@ func WithTableDataPage(page int) TableDataOption {
 func WithTableDataPageSize(pageSize int) TableDataOption {
 	return func(o *tableDataOptions) {
 		o.pageSize = &pageSize
-	}
-}
-
-func WithTableDataName(name string) TableDataOption {
-	return func(o *tableDataOptions) {
-		o.name = &name
-	}
-}
-
-func WithTableDataDatabaseID(databaseID int) TableDataOption {
-	return func(o *tableDataOptions) {
-		o.databaseID = &databaseID
-	}
-}
-
-// WithTableDataDatabaseName reads sample/preview data for a MatrixOne system table by database name.
-// Mutually exclusive with WithTableDataDatabaseID.
-func WithTableDataDatabaseName(databaseName string) TableDataOption {
-	return func(o *tableDataOptions) {
-		o.databaseName = &databaseName
 	}
 }
 
@@ -2680,10 +2664,11 @@ type createUserOptions struct {
 	email       *string
 	mobile      *string
 	githubLogin *string
+	ssoAccount  *string
 	description *string
 	roleIDs     []int
 	tags        []userTag
-	autoAccept  bool
+	autoAccept  *bool
 }
 
 // CreateUserOption configures workspace member invitations.
@@ -2710,6 +2695,13 @@ func WithUserGithubLogin(login string) CreateUserOption {
 	}
 }
 
+// WithUserSSOAccount selects an exact enterprise SSO account as the sole invitation contact.
+func WithUserSSOAccount(account string) CreateUserOption {
+	return func(o *createUserOptions) {
+		o.ssoAccount = &account
+	}
+}
+
 func WithUserDescription(description string) CreateUserOption {
 	return func(o *createUserOptions) {
 		o.description = &description
@@ -2722,11 +2714,11 @@ func WithUserRoleIDs(roleIDs ...int) CreateUserOption {
 	}
 }
 
-// WithUserAutoAccept asks MOI to complete the invitation through its durable
-// acceptance saga without waiting for invitee confirmation.
+// WithUserAutoAccept sends an explicit acceptance preference. Omit this option
+// to use the server default. Existing GitHub users are always seated immediately.
 func WithUserAutoAccept(autoAccept bool) CreateUserOption {
 	return func(o *createUserOptions) {
-		o.autoAccept = autoAccept
+		o.autoAccept = &autoAccept
 	}
 }
 

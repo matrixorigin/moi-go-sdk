@@ -14,26 +14,27 @@ const (
 
 // ChannelInstanceRecord is one workspace channel provider configuration instance.
 type ChannelInstanceRecord struct {
-	ID                string            `json:"id"`
-	WorkspaceID       string            `json:"workspace_id"`
-	Provider          string            `json:"provider"`
-	ChannelType       string            `json:"channel_type"`
-	Name              string            `json:"name"`
-	Description       string            `json:"description,omitempty"`
-	Status            string            `json:"status"`
-	CredentialRef     string            `json:"credential_ref"`
-	CallbackPath      string            `json:"callback_path,omitempty"`
-	Capabilities      []string          `json:"capabilities,omitempty"`
-	ToolIDs           []string          `json:"tool_ids,omitempty"`
-	Config            map[string]any    `json:"config,omitempty"`
-	LastTestStatus    string            `json:"last_test_status,omitempty"`
-	LastTestedAt      string            `json:"last_tested_at,omitempty"`
-	LastTestError     string            `json:"last_test_error,omitempty"`
-	LastTestErrorCode string            `json:"last_test_error_code,omitempty"`
-	Labels            map[string]string `json:"labels,omitempty"`
-	CreatedAt         string            `json:"created_at"`
-	UpdatedAt         string            `json:"updated_at"`
-	Version           int               `json:"version"`
+	ID                     string            `json:"id"`
+	WorkspaceID            string            `json:"workspace_id"`
+	Provider               string            `json:"provider"`
+	ChannelType            string            `json:"channel_type"`
+	Name                   string            `json:"name"`
+	Description            string            `json:"description,omitempty"`
+	Status                 string            `json:"status"`
+	CredentialRef          string            `json:"credential_ref"`
+	CallbackPath           string            `json:"callback_path,omitempty"`
+	Capabilities           []string          `json:"capabilities,omitempty"`
+	ToolIDs                []string          `json:"tool_ids,omitempty"`
+	ToolUnavailableReasons map[string]string `json:"tool_unavailable_reasons,omitempty"`
+	Config                 map[string]any    `json:"config,omitempty"`
+	LastTestStatus         string            `json:"last_test_status,omitempty"`
+	LastTestedAt           string            `json:"last_tested_at,omitempty"`
+	LastTestError          string            `json:"last_test_error,omitempty"`
+	LastTestErrorCode      string            `json:"last_test_error_code,omitempty"`
+	Labels                 map[string]string `json:"labels,omitempty"`
+	CreatedAt              string            `json:"created_at"`
+	UpdatedAt              string            `json:"updated_at"`
+	Version                int               `json:"version"`
 }
 
 // ChannelInstanceListResult is the channel instance list response.
@@ -440,20 +441,34 @@ type publicRawResponse struct {
 }
 
 func (c *Client) doPublicRawResponse(ctx context.Context, method, path string, body io.Reader, contentType, accept string) (*publicRawResponse, error) {
+	return c.doPublicRequest(ctx, publicRequest{
+		method: method, path: path, body: body, contentType: contentType, accept: accept,
+	})
+}
+
+type publicRequest struct {
+	method, path        string
+	body                io.Reader
+	contentType, accept string
+	workspaceID         string
+	publicationLinkID   string
+}
+
+func (c *Client) doPublicRequest(ctx context.Context, request publicRequest) (*publicRawResponse, error) {
 	if c.timeout > 0 {
 		var cancel context.CancelFunc
 		ctx, cancel = context.WithTimeout(ctx, c.timeout)
 		defer cancel()
 	}
-	req, err := http.NewRequestWithContext(ctx, method, c.productURL(path), body)
+	req, err := http.NewRequestWithContext(ctx, request.method, c.productURL(request.path), request.body)
 	if err != nil {
 		return nil, fmt.Errorf("create product public request: %w", err)
 	}
-	if accept != "" {
-		req.Header.Set("Accept", accept)
+	if request.accept != "" {
+		req.Header.Set("Accept", request.accept)
 	}
-	if contentType != "" {
-		req.Header.Set(headerContentType, contentType)
+	if request.contentType != "" {
+		req.Header.Set(headerContentType, request.contentType)
 	}
 	for k, v := range c.customHeaders {
 		req.Header.Set(k, v)
@@ -463,9 +478,19 @@ func (c *Client) doPublicRawResponse(ctx context.Context, method, path string, b
 	}
 	clearPublicProductHeaders(req.Header)
 	httpClient := c.httpClient
-	if httpClient.Jar != nil {
+	if httpClient.Jar != nil || request.publicationLinkID != "" {
 		clone := *httpClient
 		clone.Jar = nil
+		if request.publicationLinkID != "" {
+			// The link is scoped to this request. Do not forward it to a redirect target.
+			for _, key := range []string{"X-Webapp-Link", "X-Webapp-Session", "X-MOI-Publication"} {
+				deleteHeaderFold(req.Header, key)
+			}
+			// The route requires the publication workspace, never the client's role.
+			req.Header.Set(headerWorkspaceID, request.workspaceID)
+			req.Header.Set("X-MOI-Publication", request.publicationLinkID)
+			clone.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+		}
 		httpClient = &clone
 	}
 	resp, err := httpClient.Do(req)
@@ -478,7 +503,7 @@ func (c *Client) doPublicRawResponse(ctx context.Context, method, path string, b
 		return nil, productResponseReadError(ctx, resp.StatusCode, resp.Header.Get(headerRequestID), err)
 	}
 	result := &publicRawResponse{status: resp.StatusCode, requestID: resp.Header.Get(headerRequestID), body: respBody}
-	if resp.StatusCode >= 400 {
+	if resp.StatusCode >= 400 || (request.publicationLinkID != "" && resp.StatusCode >= 300) {
 		return nil, parseHTTPError(resp.StatusCode, respBody, resp.Header.Get(headerRequestID))
 	}
 	return result, nil

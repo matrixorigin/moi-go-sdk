@@ -1122,29 +1122,30 @@ func (x *AdminComputeResourceListResult) GetOffset() int32 {
 }
 
 type ComputeResourceSpec struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Kind          string                 `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
-	Family        string                 `protobuf:"bytes,3,opt,name=family,proto3" json:"family,omitempty"`
-	FamilyName    string                 `protobuf:"bytes,4,opt,name=family_name,proto3" json:"family_name,omitempty"`
-	FamilyNameEn  string                 `protobuf:"bytes,5,opt,name=family_name_en,proto3" json:"family_name_en,omitempty"`
-	CpuMilli      int32                  `protobuf:"varint,6,opt,name=cpu_milli,proto3" json:"cpu_milli,omitempty"`
-	MemoryMib     int32                  `protobuf:"varint,7,opt,name=memory_mib,proto3" json:"memory_mib,omitempty"`
-	GpuCount      int32                  `protobuf:"varint,8,opt,name=gpu_count,proto3" json:"gpu_count,omitempty"`
-	GpuMemoryMib  int32                  `protobuf:"varint,9,opt,name=gpu_memory_mib,proto3" json:"gpu_memory_mib,omitempty"`
-	GpuCores      int32                  `protobuf:"varint,10,opt,name=gpu_cores,proto3" json:"gpu_cores,omitempty"`
-	CreditPerHour float64                `protobuf:"fixed64,11,opt,name=credit_per_hour,proto3" json:"credit_per_hour,omitempty"`
-	Description   string                 `protobuf:"bytes,12,opt,name=description,proto3" json:"description,omitempty"`
-	Enabled       bool                   `protobuf:"varint,13,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	DescriptionEn string                 `protobuf:"bytes,14,opt,name=description_en,proto3" json:"description_en,omitempty"`
-	NodePlacement *structpb.Struct       `protobuf:"bytes,15,opt,name=node_placement,proto3" json:"node_placement,omitempty"`
-	IsSystem      bool                   `protobuf:"varint,16,opt,name=is_system,proto3" json:"is_system,omitempty"`
-	CreatedBy     string                 `protobuf:"bytes,17,opt,name=created_by,proto3" json:"created_by,omitempty"`
-	UpdatedBy     string                 `protobuf:"bytes,18,opt,name=updated_by,proto3" json:"updated_by,omitempty"`
-	CreatedAt     string                 `protobuf:"bytes,19,opt,name=created_at,proto3" json:"created_at,omitempty"`
-	UpdatedAt     string                 `protobuf:"bytes,20,opt,name=updated_at,proto3" json:"updated_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Id             string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Kind           string                 `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	Family         string                 `protobuf:"bytes,3,opt,name=family,proto3" json:"family,omitempty"`
+	FamilyName     string                 `protobuf:"bytes,4,opt,name=family_name,proto3" json:"family_name,omitempty"`
+	FamilyNameEn   string                 `protobuf:"bytes,5,opt,name=family_name_en,proto3" json:"family_name_en,omitempty"`
+	CpuMilli       int32                  `protobuf:"varint,6,opt,name=cpu_milli,proto3" json:"cpu_milli,omitempty"`
+	MemoryMib      int32                  `protobuf:"varint,7,opt,name=memory_mib,proto3" json:"memory_mib,omitempty"`
+	GpuCount       int32                  `protobuf:"varint,8,opt,name=gpu_count,proto3" json:"gpu_count,omitempty"`
+	GpuMemoryMib   int32                  `protobuf:"varint,9,opt,name=gpu_memory_mib,proto3" json:"gpu_memory_mib,omitempty"`
+	GpuCores       int32                  `protobuf:"varint,10,opt,name=gpu_cores,proto3" json:"gpu_cores,omitempty"`
+	CreditPerHour  float64                `protobuf:"fixed64,11,opt,name=credit_per_hour,proto3" json:"credit_per_hour,omitempty"`
+	Description    string                 `protobuf:"bytes,12,opt,name=description,proto3" json:"description,omitempty"`
+	Enabled        bool                   `protobuf:"varint,13,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	DescriptionEn  string                 `protobuf:"bytes,14,opt,name=description_en,proto3" json:"description_en,omitempty"`
+	NodePlacement  *structpb.Struct       `protobuf:"bytes,15,opt,name=node_placement,proto3" json:"node_placement,omitempty"`
+	IsSystem       bool                   `protobuf:"varint,16,opt,name=is_system,proto3" json:"is_system,omitempty"`
+	CreatedBy      string                 `protobuf:"bytes,17,opt,name=created_by,proto3" json:"created_by,omitempty"`
+	UpdatedBy      string                 `protobuf:"bytes,18,opt,name=updated_by,proto3" json:"updated_by,omitempty"`
+	CreatedAt      string                 `protobuf:"bytes,19,opt,name=created_at,proto3" json:"created_at,omitempty"`
+	UpdatedAt      string                 `protobuf:"bytes,20,opt,name=updated_at,proto3" json:"updated_at,omitempty"`
+	RuntimeProfile string                 `protobuf:"bytes,21,opt,name=runtime_profile,proto3" json:"runtime_profile,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ComputeResourceSpec) Reset() {
@@ -1313,6 +1314,13 @@ func (x *ComputeResourceSpec) GetCreatedAt() string {
 func (x *ComputeResourceSpec) GetUpdatedAt() string {
 	if x != nil {
 		return x.UpdatedAt
+	}
+	return ""
+}
+
+func (x *ComputeResourceSpec) GetRuntimeProfile() string {
+	if x != nil {
+		return x.RuntimeProfile
 	}
 	return ""
 }
@@ -2029,7 +2037,7 @@ const file_product_compute_proto_rawDesc = "" +
 	"\x05items\x18\x01 \x03(\v2,.matrixflow.sdk.product.AdminComputeResourceR\x05items\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x05R\x05total\x12\x14\n" +
 	"\x05limit\x18\x03 \x01(\x05R\x05limit\x12\x16\n" +
-	"\x06offset\x18\x04 \x01(\x05R\x06offset\"\xaa\x05\n" +
+	"\x06offset\x18\x04 \x01(\x05R\x06offset\"\xd4\x05\n" +
 	"\x13ComputeResourceSpec\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x16\n" +
@@ -2061,7 +2069,8 @@ const file_product_compute_proto_rawDesc = "" +
 	"created_at\x12\x1e\n" +
 	"\n" +
 	"updated_at\x18\x14 \x01(\tR\n" +
-	"updated_at\"U\n" +
+	"updated_at\x12(\n" +
+	"\x0fruntime_profile\x18\x15 \x01(\tR\x0fruntime_profile\"U\n" +
 	"'ComputeResourceSpecManagementPermission\x12*\n" +
 	"\x10can_manage_specs\x18\x01 \x01(\bR\x10can_manage_specs\"\xdf\x02\n" +
 	"\vWorkerImage\x12\x0e\n" +

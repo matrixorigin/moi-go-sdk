@@ -8,6 +8,18 @@ import (
 )
 
 // GET /connectors/list -> ConnectorListResult strict-decode contract.
+func TestConnectorListSummary(t *testing.T) {
+	body := []byte(`{"code":"OK","msg":"OK","data":{"connectors":[{"related_task_count":0},{"related_task_count":10001},{"related_task_ids":[]}],"total":3}}`)
+	var out product.ConnectorListResult
+	if err := parseProductResponse(body, &out, ""); err != nil {
+		t.Fatal(err)
+	}
+	items := out.GetConnectors()
+	if len(items) != 3 || items[0].RelatedTaskCount == nil || items[0].GetRelatedTaskCount() != 0 || items[1].GetRelatedTaskCount() != 10001 || items[2].RelatedTaskCount != nil {
+		t.Fatal("connector summary lost count or presence")
+	}
+}
+
 func TestConnectorListStrictContract(t *testing.T) {
 	for _, fixture := range []string{
 		"connector_list_mysql.json",
@@ -44,16 +56,17 @@ func TestConnectorProtoFieldNumbers(t *testing.T) {
 		"total":      2,
 	})
 	assertProductMessageFieldNumbers(t, &product.Connector{}, map[string]int{
-		"id":               1,
-		"name":             2,
-		"source_type":      3,
-		"created_at":       4,
-		"updated_at":       5,
-		"status":           6,
-		"username":         7,
-		"related_task_ids": 8,
-		"usage_type":       9,
-		"config":           10,
+		"id":                 1,
+		"name":               2,
+		"source_type":        3,
+		"created_at":         4,
+		"updated_at":         5,
+		"status":             6,
+		"username":           7,
+		"related_task_ids":   8,
+		"related_task_count": 12,
+		"usage_type":         9,
+		"config":             10,
 	})
 }
 

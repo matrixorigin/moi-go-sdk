@@ -34,7 +34,7 @@ func (s *WorkspaceMemberService) AcceptInvitation(ctx context.Context, invitatio
 
 func (s *WorkspaceMemberService) CurrentPrincipal(ctx context.Context) (*CurrentWorkspacePrincipalResult, error) {
 	out := &product.CurrentWorkspacePrincipalResult{}
-	err := s.do(ctx, http.MethodPost, "/user/info", nil, out)
+	err := s.do(ctx, http.MethodPost, "/user/info", map[string]bool{"include_invitation_default": true, "include_external_identities": true}, out)
 	return out, err
 }
 
@@ -58,7 +58,7 @@ func (s *WorkspaceMemberService) Invite(ctx context.Context, name string, defaul
 	hasMobile := options.mobile != nil && strings.TrimSpace(*options.mobile) != ""
 	hasGitHub := options.githubLogin != nil && strings.TrimSpace(*options.githubLogin) != ""
 	contacts := 0
-	for _, present := range []bool{hasEmail, hasMobile, hasGitHub} {
+	for _, present := range []bool{hasEmail, hasMobile, hasGitHub, options.ssoAccount != nil} {
 		if present {
 			contacts++
 		}
@@ -68,6 +68,12 @@ func (s *WorkspaceMemberService) Invite(ctx context.Context, name string, defaul
 	}
 	if contacts > 1 {
 		return nil, ErrInvitationContactConflict
+	}
+	if options.ssoAccount != nil {
+		if !validInvitationSSOAccount(*options.ssoAccount) {
+			return nil, ErrInvitationAccountInvalid
+		}
+		body["sso_account"] = *options.ssoAccount
 	}
 	if hasMobile && !mainlandChinaInvitationMobileNumberRegexp.MatchString(*options.mobile) {
 		return nil, ErrInvitationMobileNumberInvalid
@@ -83,13 +89,13 @@ func (s *WorkspaceMemberService) Invite(ctx context.Context, name string, defaul
 		return nil, err
 	}
 	body["default_role_id"] = defaultRoleID
-	if options.email != nil {
+	if hasEmail {
 		body["email"] = *options.email
 	}
-	if options.mobile != nil {
+	if hasMobile {
 		body["mobile_number"] = *options.mobile
 	}
-	if options.githubLogin != nil {
+	if hasGitHub {
 		body["github_login"] = *options.githubLogin
 	}
 	if options.description != nil {
@@ -101,12 +107,16 @@ func (s *WorkspaceMemberService) Invite(ctx context.Context, name string, defaul
 	if options.tags != nil {
 		body["tag_list"] = options.tags
 	}
-	if options.autoAccept {
-		body["auto_accept"] = true
+	if options.autoAccept != nil {
+		body["auto_accept"] = *options.autoAccept
 	}
 	out := &product.WorkspaceMemberInviteResult{}
 	err := s.do(ctx, http.MethodPost, "/user/create", body, out)
 	return out, err
+}
+
+func validInvitationSSOAccount(account string) bool {
+	return account != "" && len(account) <= 128 && account == strings.TrimSpace(account) && !strings.ContainsAny(account, " \t\r\n")
 }
 
 // ResolveInvitationSSOAccount performs the read-only enterprise SSO account
@@ -117,11 +127,12 @@ func (s *WorkspaceMemberService) Invite(ctx context.Context, name string, defaul
 // surrounding or embedded whitespace, mirroring the backend contract; blank,
 // padded, or multiline input is rejected locally as invalid.
 func (s *WorkspaceMemberService) ResolveInvitationSSOAccount(ctx context.Context, account string) (*WorkspaceMemberResolveResult, error) {
-	if account == "" || len(account) > 128 || account != strings.TrimSpace(account) || strings.ContainsAny(account, " \t\r\n") {
+	if !validInvitationSSOAccount(account) {
 		return nil, ErrInvitationAccountInvalid
 	}
 	out := &product.WorkspaceMemberResolveResult{}
-	err := s.do(ctx, http.MethodPost, "/user/resolve", map[string]any{"sso_account": account}, out)
+	body := map[string]any{"sso_account": account, "include_invitation_state": true}
+	err := s.do(ctx, http.MethodPost, "/user/resolve", body, out)
 	return out, err
 }
 

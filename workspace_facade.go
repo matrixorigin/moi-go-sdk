@@ -172,6 +172,10 @@ type WorkitemAPIServiceInvokeSpec struct {
 	Type        string          `json:"type"`
 	Version     string          `json:"version"`
 	Payload     json.RawMessage `json:"payload"`
+	// PreferReceipt asks for early delivery of the committed execution ID and
+	// accepts a synchronous result when the server does not negotiate a receipt.
+	// After a valid receipt, errors carry its ID in Details["execution_id"].
+	PreferReceipt bool `json:"-"`
 }
 
 // DynamicServiceInvokeSpec describes one workspace dynamic service invocation.
@@ -1325,12 +1329,12 @@ func (d *DatabaseHandle) UpdateDescription(ctx context.Context, description stri
 	return d, nil
 }
 
-// Table returns a handle for a known table under this database.
-func (d *DatabaseHandle) Table(tableID int) (*TableHandle, error) {
-	if tableID == 0 {
-		return nil, ErrIDRequired
+// Table selects a table by name within this database.
+func (d *DatabaseHandle) Table(name string) (*TableHandle, error) {
+	if d.name == "" || name == "" {
+		return nil, ErrNameRequired
 	}
-	return &TableHandle{database: d, id: tableID}, nil
+	return &TableHandle{database: d, name: name}, nil
 }
 
 // Children returns UI children under this database.
@@ -1373,7 +1377,12 @@ func (d *DatabaseHandle) Tables(ctx context.Context) ([]*TableHandle, *DatabaseC
 		if err != nil {
 			return nil, nil, err
 		}
-		handles = append(handles, &TableHandle{database: d, id: tableID, name: child.GetName()})
+		table, err := d.Table(child.GetName())
+		if err != nil {
+			return nil, nil, err
+		}
+		table.id = tableID
+		handles = append(handles, table)
 	}
 	return handles, children, nil
 }
@@ -1430,12 +1439,12 @@ func (d *DatabaseHandle) PrepareVolume(ctx context.Context, name string, opts ..
 	return &VolumeHandle{database: d, id: int(created.GetId()), name: name}, nil
 }
 
-// ID returns the catalog table id.
+// ID returns the Catalog ID from creation or discovery, or zero for a name-only handle.
 func (t *TableHandle) ID() int {
 	return t.id
 }
 
-// Name returns the table name when this handle was created by name.
+// Name returns the table name used for reads.
 func (t *TableHandle) Name() string {
 	return t.name
 }
@@ -1447,42 +1456,42 @@ func (t *TableHandle) Service() *CatalogService {
 
 // Info returns table metadata.
 func (t *TableHandle) Info(ctx context.Context, opts ...TableLookupOption) (*CatalogTableInfoResult, error) {
-	return t.Service().TableInfo(ctx, t.id, opts...)
+	return t.Service().TableInfo(ctx, t.database.name, t.name, opts...)
 }
 
 // Data returns table data for UI preview grids.
 func (t *TableHandle) Data(ctx context.Context, opts ...TableDataOption) (*CatalogTableDataResult, error) {
-	return t.Service().TableData(ctx, t.id, opts...)
+	return t.Service().TableData(ctx, t.database.name, t.name, opts...)
 }
 
 // Preview returns table preview data.
 func (t *TableHandle) Preview(ctx context.Context, opts ...TableDataOption) (*CatalogTableDataResult, error) {
-	return t.Service().PreviewTable(ctx, t.id, opts...)
+	return t.Service().PreviewTable(ctx, t.database.name, t.name, opts...)
 }
 
 // Download streams this table download.
 func (t *TableHandle) Download(ctx context.Context) (*StreamResponse, error) {
-	return t.Service().DownloadTable(ctx, t.id)
+	return t.Service().DownloadTable(ctx, t.database.name, t.name)
 }
 
 // FullPath returns the UI full path for this table.
 func (t *TableHandle) FullPath(ctx context.Context) (*PathResult, error) {
-	return t.Service().TableFullPath(ctx, t.id)
+	return t.Service().TableFullPath(ctx, t.database.name, t.name)
 }
 
 // Truncate clears this table's data.
 func (t *TableHandle) Truncate(ctx context.Context) error {
-	return t.Service().TruncateTable(ctx, t.id)
+	return t.Service().TruncateTable(ctx, t.database.name, t.name)
 }
 
 // UpdateDescription sets the description shown in Catalog.
 func (t *TableHandle) UpdateDescription(ctx context.Context, description string) error {
-	return t.Service().UpdateTableDescription(ctx, t.id, description)
+	return t.Service().UpdateTableDescription(ctx, t.database.name, t.name, description)
 }
 
 // Delete deletes this table.
 func (t *TableHandle) Delete(ctx context.Context) error {
-	return t.Service().DeleteTable(ctx, t.id)
+	return t.Service().DeleteTable(ctx, t.database.name, t.name)
 }
 
 // ID returns the volume id used for catalog API calls.
@@ -2070,6 +2079,16 @@ func (o *CustomOperatorHandle) TestWithInput(ctx context.Context, input CustomOp
 		return nil, err
 	}
 	return o.Service().TestCustomOperator(ctx, o.id, input)
+}
+
+// TestRuns lists persisted test runs for this operator version.
+func (o *CustomOperatorHandle) TestRuns(ctx context.Context, opts ...QueryOption) (*CustomOperatorTestListEnvelope, error) {
+	return o.Service().listCustomOperatorTestRuns(ctx, o.id, opts...)
+}
+
+// TestRun reads one persisted test run without executing it again.
+func (o *CustomOperatorHandle) TestRun(ctx context.Context, executionID string) (*CustomOperatorTestEnvelope, error) {
+	return o.Service().getCustomOperatorTestRun(ctx, o.id, executionID)
 }
 
 // Update updates this workflow custom operator.

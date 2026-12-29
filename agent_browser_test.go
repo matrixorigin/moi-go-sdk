@@ -120,7 +120,7 @@ func TestAgentBrowserWebSocketProtocol(t *testing.T) {
 	}
 	select {
 	case request := <-handshake:
-		if request.URL.EscapedPath() != "/newmoi/workspaces/workspace%20%2F1/agent-runtime-tasks/task%2F1%20%3F/browser/stream" || request.URL.RawQuery != "" {
+		if request.URL.EscapedPath() != "/newmoi/workspaces/workspace%20%2F1/agent-runtime-tasks/task%2F1%20%3F/browser/stream" || request.URL.RawQuery != "workspace_id=workspace+%2F1" {
 			t.Fatalf("handshake URL=%s", request.URL.String())
 		}
 		protocols := agentBrowserRequestedProtocols(request)
@@ -202,8 +202,8 @@ func TestAgentBrowserTransport(t *testing.T) {
 					}
 					_ = json.NewEncoder(w).Encode(map[string]any{"code": "OK", "data": map[string]string{"token": proof}})
 				case path + "/stream":
-					if (r.URL.Query().Get("mode") == "view") != scenario.view {
-						http.Error(w, "unexpected browser mode", http.StatusBadRequest)
+					if r.URL.Query().Get("workspace_id") != "ws" || (r.URL.Query().Get("mode") == "view") != scenario.view {
+						http.Error(w, "unexpected browser workspace or mode", http.StatusBadRequest)
 						return
 					}
 					if protocols := gorillawebsocket.Subprotocols(r); !slices.Equal(protocols, []string{"moi-browser.v1", proof}) {

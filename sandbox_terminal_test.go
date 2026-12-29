@@ -18,14 +18,14 @@ func TestSandboxTerminalProtocol(t *testing.T) {
 		Text bool
 		Data string
 	}
-	frames := make(chan frame, 2)
+	frames := make(chan frame, 3)
 	serverErr := make(chan error, 1)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/newmoi/agent-sandboxes/sandbox-1/terminal/ws" || r.Header.Get("Origin") != "http://"+r.Host {
 			serverErr <- &Error{Code: "unexpected-handshake", Message: r.URL.String()}
 			return
 		}
-		wantQuery := url.Values{"token": {"signed token"}, "cols": {"100"}, "rows": {"30"}}
+		wantQuery := url.Values{"workspace_id": {"workspace-1"}, "token": {"signed token"}, "cols": {"100"}, "rows": {"30"}}
 		if !reflect.DeepEqual(r.URL.Query(), wantQuery) {
 			serverErr <- &Error{Code: "unexpected-query", Message: r.URL.RawQuery}
 			return
@@ -44,9 +44,21 @@ func TestSandboxTerminalProtocol(t *testing.T) {
 				return
 			}
 			frames <- frame{Text: true, Data: resize}
+			var renewal string
+			if err := websocket.Message.Receive(connection, &renewal); err != nil {
+				serverErr <- err
+				return
+			}
+			frames <- frame{Text: true, Data: renewal}
 			if err := websocket.Message.Send(connection, []byte{0, 1, 0xff}); err != nil {
 				serverErr <- err
 				return
+			}
+			for _, data := range []any{[]byte(`{"type":"renewed"}`), `{"type":"renewed"}`} {
+				if err := websocket.Message.Send(connection, data); err != nil {
+					serverErr <- err
+					return
+				}
 			}
 			if err := websocket.Message.Send(connection, `{"type":"exit","code":0}`); err != nil {
 				serverErr <- err
@@ -75,9 +87,20 @@ func TestSandboxTerminalProtocol(t *testing.T) {
 	if err := terminal.Resize(t.Context(), 120, 40); err != nil {
 		t.Fatal(err)
 	}
+	if err := terminal.Renew(t.Context(), "fresh-ticket"); err != nil {
+		t.Fatal(err)
+	}
 	output, err := terminal.Receive(t.Context())
 	if err != nil || !reflect.DeepEqual(output, []byte{0, 1, 0xff}) {
 		t.Fatalf("binary output=%v error=%v", output, err)
+	}
+	data, err := terminal.ReceiveFrame(t.Context())
+	if err != nil || data.Text || string(data.Data) != `{"type":"renewed"}` {
+		t.Fatalf("expected binary terminal output, got %v (%v)", data, err)
+	}
+	ack, err := terminal.ReceiveFrame(t.Context())
+	if err != nil || !ack.Text || !reflect.DeepEqual(ack.Data, data.Data) {
+		t.Fatalf("expected a distinct renewal control, got %v (%v)", ack, err)
 	}
 	control, err := terminal.Receive(t.Context())
 	if err != nil || string(control) != `{"type":"exit","code":0}` {
@@ -94,6 +117,11 @@ func TestSandboxTerminalProtocol(t *testing.T) {
 	var resize map[string]any
 	if !second.Text || json.Unmarshal([]byte(second.Data), &resize) != nil || !reflect.DeepEqual(resize, map[string]any{"type": "resize", "cols": float64(120), "rows": float64(40)}) {
 		t.Fatalf("resize frame=%#v decoded=%v", second, resize)
+	}
+	renewal := <-frames
+	var message map[string]string
+	if !renewal.Text || json.Unmarshal([]byte(renewal.Data), &message) != nil || !reflect.DeepEqual(message, map[string]string{"type": "renew", "token": "fresh-ticket"}) {
+		t.Fatal("expected a separate renewal control frame")
 	}
 	select {
 	case err := <-serverErr:

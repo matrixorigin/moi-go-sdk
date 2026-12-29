@@ -4,6 +4,7 @@ import (
 	"context"
 	product "github.com/matrixorigin/moi-go-sdk/v5/product"
 	"net/http"
+	"net/url"
 )
 
 type SystemService struct{ client *Client }
@@ -78,10 +79,13 @@ type ServiceAccountRoleList = product.ServiceAccountRoleList
 
 // ServiceAccountWorkspaces accepts a user PAT or a provisioner bearer and
 // actor assertion. Both use the service-account contract-version header.
-func (s *SystemService) ServiceAccountWorkspaces(ctx context.Context) (*ServiceAccountWorkspaceList, error) {
+func (s *SystemService) ServiceAccountWorkspaces(ctx context.Context, cursor string) (*ServiceAccountWorkspaceList, error) {
 	endpoint, err := s.client.nativeURL("/api/v1/service-accounts/workspaces")
 	if err != nil {
 		return nil, err
+	}
+	if cursor != "" {
+		endpoint += "?limit=20&cursor=" + url.QueryEscape(cursor)
 	}
 	out := &ServiceAccountWorkspaceList{}
 	err = s.client.doURL(ctx, http.MethodGet, endpoint, "", nil, out)

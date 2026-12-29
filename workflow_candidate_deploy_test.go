@@ -83,7 +83,11 @@ func TestWorkflowCandidateAcceptThenTypedDeploy(t *testing.T) {
 	if accepted.Ref() != ref {
 		t.Fatalf("accepted ref = %#v, want %#v", accepted.Ref(), ref)
 	}
-	if _, err := service.DeployCandidate(context.Background(), "accepted workflow", accepted, WithWorkflowID("workflow-1")); err != nil {
+	defaults := map[string]any{"table_ref": map[string]any{
+		"kind": "table", "resource_type": "table", "database_name": "sales", "table_name": "orders",
+	}}
+	if _, err := service.DeployCandidate(context.Background(), "accepted workflow", accepted, WithWorkflowID("workflow-1"),
+		WithWorkflowExecutionMode("cron"), WithWorkflowCronExpression("0 * * * *"), WithWorkflowDefaultValues(defaults)); err != nil {
 		t.Fatal(err)
 	}
 
@@ -98,6 +102,9 @@ func TestWorkflowCandidateAcceptThenTypedDeploy(t *testing.T) {
 	}
 	if requests[1].path != "/newmoi/workflow/v2/workflow-deployments" {
 		t.Fatalf("deploy request = %#v", requests[1])
+	}
+	if got := requests[1].body["default_values"]; !reflect.DeepEqual(got, defaults) {
+		t.Fatalf("cron default values = %#v, want %#v", got, defaults)
 	}
 	for _, forbidden := range []string{"dsl_yaml", "runtime_fields", "runtime_layout", "envelope_digest", "source_code"} {
 		if _, ok := requests[1].body[forbidden]; ok {

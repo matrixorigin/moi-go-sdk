@@ -328,6 +328,7 @@ type FileInfoResult = product.FileInfoResult
 type CreateFolderResult = product.CreateFolderResult
 type DataTag = product.DataTag
 type DataTagListResult = product.DataTagListResult
+type VolumePathsResult = product.VolumePathsResult
 type PathResult = product.PathResult
 type URLResult = product.URLResult
 type BoolDataResult = product.BoolDataResult
@@ -448,6 +449,7 @@ type CustomOperatorListEnvelope = product.CustomOperatorListEnvelope
 type CustomOperatorCodeEnvelope = product.CustomOperatorCodeEnvelope
 type CustomOperatorSourceEnvelope = product.CustomOperatorSourceEnvelope
 type CustomOperatorTestEnvelope = product.CustomOperatorTestEnvelope
+type CustomOperatorTestListEnvelope = product.CustomOperatorTestListEnvelope
 type CustomOperatorTestResult = product.CustomOperatorTestResult
 
 type WorkflowTemplateList = product.WorkflowTemplateList
@@ -555,6 +557,7 @@ type KnowledgeEmbeddingSettings = product.KnowledgeEmbeddingSettings
 type KnowledgeEmbeddingUpdateRequest = product.KnowledgeEmbeddingUpdateRequest
 type KnowledgeEmbeddingUpdateResult = product.KnowledgeEmbeddingUpdateResult
 type SemanticModelSourceJobListResult = product.SemanticModelSourceJobListResult
+type KnowledgeTableName = product.KnowledgeTableName
 type SemanticModelSourceExistenceResult = product.SemanticModelSourceExistenceResult
 type SemanticModelSourcePreview = product.SemanticModelSourcePreview
 type SemanticModelSourceFileInfo = product.SemanticModelSourceFileInfo
@@ -714,6 +717,25 @@ func (s *AgentService) AgentCard(ctx context.Context, opts ...QueryOption) (*Age
 	return out, err
 }
 
+// Only code-based selectors need the product gateway to resolve the Agent.
+func (s *AgentService) a2aPath(selector AgentSelector) (string, error) {
+	if selector.AgentID == "" {
+		return "/agents/a2a", nil
+	}
+	id, err := pathID(selector.AgentID)
+	if err != nil {
+		return "", err
+	}
+	path, err := agentResourcePath(s.workspaceID, "agents", "/"+id+"/a2a")
+	if err != nil {
+		return "", err
+	}
+	if selector.AgentWorkspaceID != "" {
+		path += "?agent_workspace_id=" + url.QueryEscape(selector.AgentWorkspaceID)
+	}
+	return path, nil
+}
+
 // A2A sends a generic A2A JSON-RPC request through the product endpoint.
 // It is an explicit protocol-control escape hatch; prefer AgentHandle typed A2A helpers for promoted workflows.
 // A message/send result carrying a non-terminal task (submitted/working) is
@@ -723,8 +745,12 @@ func (s *AgentService) A2A(ctx context.Context, req AgentA2ARequest) (*AgentA2AR
 	if err := validateAgentA2ARequest(req, false); err != nil {
 		return nil, err
 	}
+	path, err := s.a2aPath(req.AgentSelector)
+	if err != nil {
+		return nil, err
+	}
 	out := &product.AgentA2AResult{}
-	if err := s.do(ctx, http.MethodPost, "/agents/a2a", req, out); err != nil {
+	if err := s.do(ctx, http.MethodPost, path, req, out); err != nil {
 		return out, err
 	}
 	return s.foldA2ASendResult(ctx, req, out)
@@ -736,7 +762,11 @@ func (s *AgentService) A2AStream(ctx context.Context, req AgentA2ARequest) (*Str
 	if err := validateAgentA2ARequest(req, true); err != nil {
 		return nil, err
 	}
-	return s.doStream(ctx, http.MethodPost, "/agents/a2a", req)
+	path, err := s.a2aPath(req.AgentSelector)
+	if err != nil {
+		return nil, err
+	}
+	return s.doStream(ctx, http.MethodPost, path, req)
 }
 
 const agentPackageMediaType = "application/vnd.moi.agent+zip"
@@ -753,8 +783,8 @@ func (s *AgentService) LoadAgentPackage(ctx context.Context, archive io.Reader) 
 }
 
 // UploadWorkspaceFile uploads a file to the workspace file resource.
-func (s *AgentService) UploadWorkspaceFile(ctx context.Context, filename string, reader io.Reader) (*ProductData, error) {
-	return s.uploadAgentResource(ctx, "files", "", filename, reader)
+func (s *AgentService) UploadWorkspaceFile(ctx context.Context, filename string, reader io.Reader, opts ...QueryOption) (*ProductData, error) {
+	return s.uploadAgentResourceWithFields(ctx, "files", "", filename, reader, nil, opts...)
 }
 
 // InspectSkillPackage validates a skill package before importing it.
@@ -884,7 +914,7 @@ func (s *AgentService) uploadAgentResource(ctx context.Context, resource, tailPa
 	return s.uploadAgentResourceWithFields(ctx, resource, tailPath, filename, reader, nil)
 }
 
-func (s *AgentService) uploadAgentResourceWithFields(ctx context.Context, resource, tailPath, filename string, reader io.Reader, fields map[string]string) (*ProductData, error) {
+func (s *AgentService) uploadAgentResourceWithFields(ctx context.Context, resource, tailPath, filename string, reader io.Reader, fields map[string]string, opts ...QueryOption) (*ProductData, error) {
 	buf, contentType, err := multipartBody(fields, []MultipartFile{{FieldName: "file", Filename: filename, Reader: reader}})
 	if err != nil {
 		return nil, err
@@ -894,7 +924,7 @@ func (s *AgentService) uploadAgentResourceWithFields(ctx context.Context, resour
 		return nil, err
 	}
 	var out ProductData
-	err = s.doRaw(ctx, http.MethodPost, path, buf, contentType, contentTypeJSON, &out)
+	err = s.doRaw(ctx, http.MethodPost, withQuery(path, opts), buf, contentType, contentTypeJSON, &out)
 	return &out, err
 }
 
@@ -975,7 +1005,7 @@ func (s *WorkspaceService) Delete(ctx context.Context, workspaceID string, opts 
 	if err != nil {
 		return err
 	}
-	return s.client.do(ctx, http.MethodDelete, withQuery("/workspaces/"+id, opts), "", nil, nil)
+	return s.client.do(ctx, http.MethodDelete, withQuery("/workspaces/"+id, opts), workspaceID, nil, nil)
 }
 
 // Health checks product catalog routing through moi-backend.
@@ -1440,6 +1470,21 @@ func (s *CatalogService) VolumeFullPath(ctx context.Context, volumeID int) (*Pat
 	return &out, err
 }
 
+// VolumeFullPaths returns paths keyed by volume ID for a batch of up to 100 IDs.
+func (s *CatalogService) VolumeFullPaths(ctx context.Context, volumeIDs []int) (*VolumePathsResult, error) {
+	if len(volumeIDs) == 0 {
+		return nil, ErrIDRequired
+	}
+	for _, id := range volumeIDs {
+		if id <= 0 {
+			return nil, ErrIDRequired
+		}
+	}
+	var out VolumePathsResult
+	err := s.do(ctx, http.MethodPost, "/catalog/volume/full_paths", map[string]any{"volume_ids": volumeIDs}, &out)
+	return &out, err
+}
+
 // CreateTable creates a UI-visible table.
 func (s *CatalogService) CreateTable(ctx context.Context, databaseID int, name string, columns []TableColumn, opts ...CreateTableOption) (*CatalogCreateTableResult, error) {
 	if databaseID == 0 {
@@ -1475,59 +1520,94 @@ func (s *CatalogService) CreateTable(ctx context.Context, databaseID int, name s
 }
 
 // TableInfo returns table metadata.
-func (s *CatalogService) TableInfo(ctx context.Context, tableID int, opts ...TableLookupOption) (*CatalogTableInfoResult, error) {
-	body := tableLookupBody(tableID, opts...)
+func (s *CatalogService) TableInfo(ctx context.Context, database, table string, opts ...TableLookupOption) (*CatalogTableInfoResult, error) {
+	return s.tableInfo(ctx, map[string]any{"db_name": database, "table_name": table}, opts...)
+}
+
+// SystemTableInfo reads a MatrixOne system table.
+func (s *CatalogService) SystemTableInfo(ctx context.Context, database, table string, opts ...TableLookupOption) (*CatalogTableInfoResult, error) {
+	return s.tableInfo(ctx, map[string]any{"database_name": database, "name": table}, opts...)
+}
+
+func (s *CatalogService) tableInfo(ctx context.Context, selector map[string]any, opts ...TableLookupOption) (*CatalogTableInfoResult, error) {
+	body := tableLookupBody(selector, opts...)
 	body["include_relation_type"] = true
 	var out CatalogTableInfoResult
 	err := s.do(ctx, http.MethodPost, "/catalog/table/info", body, &out)
 	return &out, err
 }
 
+type CatalogTableRef struct {
+	DBName    string `json:"db_name"`
+	TableName string `json:"table_name"`
+}
+
 // MultiTableInfo returns metadata for multiple tables.
-func (s *CatalogService) MultiTableInfo(ctx context.Context, tableIDs ...int) (*CatalogMultiTableInfoResult, error) {
+func (s *CatalogService) MultiTableInfo(ctx context.Context, tables ...CatalogTableRef) (*CatalogMultiTableInfoResult, error) {
 	var out CatalogMultiTableInfoResult
-	err := s.do(ctx, http.MethodPost, "/catalog/table/multi_info", map[string]any{"ids": tableIDs, "include_relation_type": true}, &out)
+	err := s.do(ctx, http.MethodPost, "/catalog/table/multi_info", map[string]any{"tables": tables, "include_relation_type": true}, &out)
 	return &out, err
 }
 
 // UpdateTableDescription sets the Catalog description, including an empty description.
-func (s *CatalogService) UpdateTableDescription(ctx context.Context, tableID int, description string) error {
-	if tableID <= 0 {
-		return ErrIDRequired
+func (s *CatalogService) UpdateTableDescription(ctx context.Context, database, table, description string) error {
+	if database == "" || table == "" {
+		return ErrNameRequired
 	}
-	return s.do(ctx, http.MethodPost, "/catalog/table/update", map[string]any{"id": tableID, "description": description}, nil)
+	return s.do(ctx, http.MethodPost, "/catalog/table/update", map[string]any{"db_name": database, "table_name": table, "description": description}, nil)
 }
 
 // DeleteTable deletes one table.
-func (s *CatalogService) DeleteTable(ctx context.Context, tableID int) error {
-	if tableID == 0 {
-		return ErrIDRequired
+func (s *CatalogService) DeleteTable(ctx context.Context, database, table string) error {
+	if database == "" || table == "" {
+		return ErrNameRequired
 	}
-	return s.do(ctx, http.MethodPost, "/catalog/table/delete", map[string]any{"id": tableID}, nil)
+	return s.do(ctx, http.MethodPost, "/catalog/table/delete", map[string]any{"db_name": database, "table_name": table}, nil)
 }
 
 // TableData returns table data for UI preview grids.
-func (s *CatalogService) TableData(ctx context.Context, tableID int, opts ...TableDataOption) (*CatalogTableDataResult, error) {
-	body := tableDataBody(tableID, opts...)
+func (s *CatalogService) TableData(ctx context.Context, database, table string, opts ...TableDataOption) (*CatalogTableDataResult, error) {
+	return s.tableData(ctx, map[string]any{"db_name": database, "table_name": table}, opts...)
+}
+
+// SystemTableData reads a MatrixOne system table.
+func (s *CatalogService) SystemTableData(ctx context.Context, database, table string, opts ...TableDataOption) (*CatalogTableDataResult, error) {
+	return s.tableData(ctx, map[string]any{"database_name": database, "name": table}, opts...)
+}
+
+func (s *CatalogService) tableData(ctx context.Context, selector map[string]any, opts ...TableDataOption) (*CatalogTableDataResult, error) {
+	body := tableDataBody(selector, opts...)
 	var out CatalogTableDataResult
 	err := s.do(ctx, http.MethodPost, "/catalog/table/data", body, &out)
 	return &out, err
 }
 
 // PreviewTable returns table preview data.
-func (s *CatalogService) PreviewTable(ctx context.Context, tableID int, opts ...TableDataOption) (*CatalogTableDataResult, error) {
-	body := tableDataBody(tableID, opts...)
+func (s *CatalogService) PreviewTable(ctx context.Context, database, table string, opts ...TableDataOption) (*CatalogTableDataResult, error) {
+	return s.previewTable(ctx, map[string]any{"db_name": database, "table_name": table}, opts...)
+}
+
+// PreviewSystemTable reads a MatrixOne system table.
+func (s *CatalogService) PreviewSystemTable(ctx context.Context, database, table string, opts ...TableDataOption) (*CatalogTableDataResult, error) {
+	return s.previewTable(ctx, map[string]any{"database_name": database, "name": table}, opts...)
+}
+
+func (s *CatalogService) previewTable(ctx context.Context, selector map[string]any, opts ...TableDataOption) (*CatalogTableDataResult, error) {
+	body := tableDataBody(selector, opts...)
 	var out CatalogTableDataResult
 	err := s.do(ctx, http.MethodPost, "/catalog/table/preview", body, &out)
 	return &out, err
 }
 
-// DownloadTable streams a CSV table download. Callers own the response body.
-func (s *CatalogService) DownloadTable(ctx context.Context, tableID int) (*StreamResponse, error) {
-	if tableID == 0 {
-		return nil, ErrIDRequired
+// DownloadTable streams a named Catalog table as CSV. Callers own the response body.
+func (s *CatalogService) DownloadTable(ctx context.Context, database, table string) (*StreamResponse, error) {
+	if database == "" {
+		return nil, ErrDatabaseRequired
 	}
-	return s.doDownload(ctx, http.MethodPost, "/catalog/table/download", map[string]any{"id": tableID})
+	if table == "" {
+		return nil, ErrTableRequired
+	}
+	return s.doDownload(ctx, http.MethodPost, "/catalog/table/download", map[string]any{"db_name": database, "table_name": table})
 }
 
 // TableExists checks whether a table exists under a database.
@@ -1544,21 +1624,21 @@ func (s *CatalogService) TableExists(ctx context.Context, databaseID int, name s
 }
 
 // TableFullPath returns the UI full path for one table.
-func (s *CatalogService) TableFullPath(ctx context.Context, tableID int) (*PathResult, error) {
-	if tableID == 0 {
-		return nil, ErrIDRequired
+func (s *CatalogService) TableFullPath(ctx context.Context, database, table string) (*PathResult, error) {
+	if database == "" || table == "" {
+		return nil, ErrNameRequired
 	}
 	var out PathResult
-	err := s.do(ctx, http.MethodPost, "/catalog/table/full_path", map[string]any{"id": tableID}, &out)
+	err := s.do(ctx, http.MethodPost, "/catalog/table/full_path", map[string]any{"db_name": database, "table_name": table}, &out)
 	return &out, err
 }
 
 // TruncateTable clears table data.
-func (s *CatalogService) TruncateTable(ctx context.Context, tableID int) error {
-	if tableID == 0 {
-		return ErrIDRequired
+func (s *CatalogService) TruncateTable(ctx context.Context, database, table string) error {
+	if database == "" || table == "" {
+		return ErrNameRequired
 	}
-	return s.do(ctx, http.MethodPost, "/catalog/table/truncate", map[string]any{"id": tableID}, nil)
+	return s.do(ctx, http.MethodPost, "/catalog/table/truncate", map[string]any{"db_name": database, "table_name": table}, nil)
 }
 
 // TableOverview returns the catalog table overview.
@@ -1571,23 +1651,10 @@ func (s *CatalogService) TableOverview(ctx context.Context, databaseID int) (*Ca
 	return &out, err
 }
 
-func tableLookupBody(tableID int, opts ...TableLookupOption) map[string]any {
+func tableLookupBody(body map[string]any, opts ...TableLookupOption) map[string]any {
 	options := tableLookupOptions{}
 	for _, opt := range opts {
 		opt(&options)
-	}
-	body := map[string]any{}
-	if tableID != 0 {
-		body["id"] = tableID
-	}
-	if options.name != nil {
-		body["name"] = *options.name
-	}
-	if options.databaseID != nil {
-		body["database_id"] = *options.databaseID
-	}
-	if options.databaseName != nil {
-		body["database_name"] = *options.databaseName
 	}
 	if options.includeStats != nil {
 		body["include_stats"] = *options.includeStats
@@ -1598,29 +1665,16 @@ func tableLookupBody(tableID int, opts ...TableLookupOption) map[string]any {
 	return body
 }
 
-func tableDataBody(tableID int, opts ...TableDataOption) map[string]any {
+func tableDataBody(body map[string]any, opts ...TableDataOption) map[string]any {
 	options := tableDataOptions{}
 	for _, opt := range opts {
 		opt(&options)
-	}
-	body := map[string]any{}
-	if tableID != 0 {
-		body["id"] = tableID
 	}
 	if options.page != nil {
 		body["page"] = *options.page
 	}
 	if options.pageSize != nil {
 		body["page_size"] = *options.pageSize
-	}
-	if options.name != nil {
-		body["name"] = *options.name
-	}
-	if options.databaseID != nil {
-		body["database_id"] = *options.databaseID
-	}
-	if options.databaseName != nil {
-		body["database_name"] = *options.databaseName
 	}
 	if options.previewLines != nil {
 		body["preview_lines"] = *options.previewLines
@@ -3349,6 +3403,12 @@ func semanticModelWithSourcesBody(name string, sources []SemanticModelSourceInpu
 	if options.sourceSelections != nil {
 		body["source_selections"] = semanticModelSourceSelectionsBody(options.sourceSelections)
 	}
+	if options.embeddingDimension != nil {
+		body["embedding_dimension"] = *options.embeddingDimension
+	}
+	if options.imageEmbeddingDimension != nil {
+		body["image_embedding_dimension"] = *options.imageEmbeddingDimension
+	}
 	return body
 }
 
@@ -3363,6 +3423,12 @@ func semanticModelEmptyBody(name string, opts ...SemanticModelEmptyOption) map[s
 	}
 	if options.imageIndexEnabled != nil {
 		body["image_index_enabled"] = *options.imageIndexEnabled
+	}
+	if options.embeddingDimension != nil {
+		body["embedding_dimension"] = *options.embeddingDimension
+	}
+	if options.imageEmbeddingDimension != nil {
+		body["image_embedding_dimension"] = *options.imageEmbeddingDimension
 	}
 	return body
 }
@@ -3389,8 +3455,8 @@ func semanticModelSourcesBody(sources []SemanticModelSourceInput) []map[string]a
 		if source.VolumeID != 0 {
 			body["volume_id"] = source.VolumeID
 		}
-		if source.TableID != 0 {
-			body["table_id"] = source.TableID
+		if source.DBName != "" || source.TableName != "" {
+			body["db_name"], body["table_name"] = source.DBName, source.TableName
 		}
 		items = append(items, body)
 	}
@@ -3404,17 +3470,20 @@ func semanticModelSourceSelectionsBody(selections []SemanticModelSourceSelection
 			"kind":         selection.Kind,
 			"all_selected": selection.AllSelected,
 		}
+		if selection.DBName != "" {
+			item["db_name"] = selection.DBName
+		}
 		if selection.DatabaseID != 0 {
 			item["database_id"] = selection.DatabaseID
 		}
 		if selection.VolumeID != 0 {
 			item["volume_id"] = selection.VolumeID
 		}
-		if len(selection.SelectedTableIDs) > 0 {
-			item["selected_table_ids"] = selection.SelectedTableIDs
+		if len(selection.SelectedTableNames) > 0 {
+			item["selected_table_names"] = selection.SelectedTableNames
 		}
-		if len(selection.ExcludedTableIDs) > 0 {
-			item["excluded_table_ids"] = selection.ExcludedTableIDs
+		if len(selection.ExcludedTableNames) > 0 {
+			item["excluded_table_names"] = selection.ExcludedTableNames
 		}
 		if len(selection.SelectedFileIDs) > 0 {
 			item["selected_file_ids"] = selection.SelectedFileIDs
@@ -5178,8 +5247,13 @@ func (s *WorkflowService) InvokeWorkitemAPIService(ctx context.Context, nodeID s
 	if err := spec.Validate(); err != nil {
 		return nil, err
 	}
+	path := "/workflow/v2/workitems/catalog/" + id + "/api-service/invoke"
+	body := workitemAPIServiceInvokeBody(spec)
+	if spec.PreferReceipt {
+		return s.invokeWorkitemWithReceipt(ctx, path, body)
+	}
 	var out WorkitemAPIServiceInvokeEnvelope
-	err = s.do(ctx, http.MethodPost, "/workflow/v2/workitems/catalog/"+id+"/api-service/invoke", workitemAPIServiceInvokeBody(spec), &out)
+	err = s.do(ctx, http.MethodPost, path, body, &out)
 	return &out, err
 }
 
@@ -5322,6 +5396,30 @@ func (s *WorkflowService) TestCustomOperator(ctx context.Context, operatorID str
 	}
 	var out CustomOperatorTestEnvelope
 	err = s.do(ctx, http.MethodPost, "/workflow/v2/custom-operators/"+id+"/test-run", body, &out)
+	return &out, err
+}
+
+func (s *WorkflowService) listCustomOperatorTestRuns(ctx context.Context, operatorID string, opts ...QueryOption) (*CustomOperatorTestListEnvelope, error) {
+	id, err := pathID(operatorID)
+	if err != nil {
+		return nil, err
+	}
+	var out CustomOperatorTestListEnvelope
+	err = s.do(ctx, http.MethodGet, withQuery("/workflow/v2/custom-operators/"+id+"/test-runs", opts), nil, &out)
+	return &out, err
+}
+
+func (s *WorkflowService) getCustomOperatorTestRun(ctx context.Context, operatorID, executionID string) (*CustomOperatorTestEnvelope, error) {
+	id, err := pathID(operatorID)
+	if err != nil {
+		return nil, err
+	}
+	execution, err := pathID(executionID)
+	if err != nil {
+		return nil, err
+	}
+	var out CustomOperatorTestEnvelope
+	err = s.do(ctx, http.MethodGet, "/workflow/v2/custom-operators/"+id+"/test-runs/"+execution, nil, &out)
 	return &out, err
 }
 
@@ -5772,16 +5870,16 @@ func (s *KnowledgeService) ListSourcesPage(ctx context.Context, modelID string, 
 	return &out, err
 }
 
-// CheckSourceExistence returns requested source IDs already present in one semantic model.
-func (s *KnowledgeService) CheckSourceExistence(ctx context.Context, modelID string, fileIDs []string, tableIDs []int64) (*SemanticModelSourceExistenceResult, error) {
+// CheckSourceExistence returns requested file IDs and qualified table names already present in one semantic model.
+func (s *KnowledgeService) CheckSourceExistence(ctx context.Context, modelID string, fileIDs []string, tables []*KnowledgeTableName) (*SemanticModelSourceExistenceResult, error) {
 	id, err := pathID(modelID)
 	if err != nil {
 		return nil, err
 	}
 	var out SemanticModelSourceExistenceResult
 	err = s.do(ctx, http.MethodPost, "/semantic-models/"+id+"/sources/existence", map[string]any{
-		"file_ids":  fileIDs,
-		"table_ids": tableIDs,
+		"file_ids": fileIDs,
+		"tables":   tables,
 	}, &out)
 	return &out, err
 }
@@ -5802,17 +5900,6 @@ func (s *KnowledgeService) AppendSources(ctx context.Context, modelID string, so
 		body["source_selections"] = semanticModelSourceSelectionsBody(options.selections)
 	}
 	err = s.do(ctx, http.MethodPost, "/semantic-models/"+id+"/sources", body, &out)
-	return &out, err
-}
-
-// BackfillLegacySources creates source rows for legacy semantic model lineage.
-func (s *KnowledgeService) BackfillLegacySources(ctx context.Context, modelID string) (*SemanticMutationResult, error) {
-	id, err := pathID(modelID)
-	if err != nil {
-		return nil, err
-	}
-	var out SemanticMutationResult
-	err = s.do(ctx, http.MethodPost, "/semantic-models/"+id+"/sources/backfill-legacy", nil, &out)
 	return &out, err
 }
 
@@ -6329,9 +6416,9 @@ func (s *ComputeService) Update(ctx context.Context, id string, opts ...ComputeU
 	return &out, err
 }
 
-// AdoptLegacyOwnership explicitly records canonical Ownership for a historical
-// ComputeResource. The product API admits only the audited repair permission
-// and a Core-verified SuperAdmin; activation paths never call this method.
+// AdoptLegacyOwnership records missing ownership for a historical compute resource.
+// The caller's verified effective role in the target workspace must be admin or
+// superadmin. The API records that role as the owner and audits the registration.
 func (s *ComputeService) AdoptLegacyOwnership(ctx context.Context, id string) (*ComputeResourceOwnership, error) {
 	path, err := pathID(id)
 	if err != nil {
@@ -6493,7 +6580,7 @@ func (s *DataShareService) PublishSummary(ctx context.Context) (*PublishSummaryR
 	return &out, err
 }
 
-// SourceTables lists publishable Tables using stable MatrixOne rel_id values.
+// SourceTables lists publishable tables by name in the selected database.
 func (s *DataShareService) SourceTables(ctx context.Context, sourceDatabaseID string, opts ...QueryOption) (*DataShareSourceTableListResult, error) {
 	id, err := pathID(sourceDatabaseID)
 	if err != nil {
@@ -6571,9 +6658,9 @@ func validDataShareScope(scope *DataShareScope) bool {
 	}
 	switch scope.GetMode() {
 	case "all":
-		return len(scope.GetObjectIds()) == 0
+		return len(scope.GetTableNames()) == 0
 	case "selected":
-		return len(scope.GetObjectIds()) > 0
+		return len(scope.GetTableNames()) > 0
 	default:
 		return false
 	}

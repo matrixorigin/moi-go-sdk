@@ -268,7 +268,7 @@ func (x *DataShareWorkspaceNameListResult) GetWorkspaces() []*DataShareWorkspace
 type DataShareScope struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Mode          string                 `protobuf:"bytes,1,opt,name=mode,proto3" json:"mode,omitempty"`
-	ObjectIds     []string               `protobuf:"bytes,2,rep,name=object_ids,proto3" json:"object_ids,omitempty"`
+	TableNames    []string               `protobuf:"bytes,3,rep,name=table_names,proto3" json:"table_names,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -310,16 +310,15 @@ func (x *DataShareScope) GetMode() string {
 	return ""
 }
 
-func (x *DataShareScope) GetObjectIds() []string {
+func (x *DataShareScope) GetTableNames() []string {
 	if x != nil {
-		return x.ObjectIds
+		return x.TableNames
 	}
 	return nil
 }
 
 type DataShareSourceTable struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -353,13 +352,6 @@ func (x *DataShareSourceTable) ProtoReflect() protoreflect.Message {
 // Deprecated: Use DataShareSourceTable.ProtoReflect.Descriptor instead.
 func (*DataShareSourceTable) Descriptor() ([]byte, []int) {
 	return file_product_data_share_proto_rawDescGZIP(), []int{6}
-}
-
-func (x *DataShareSourceTable) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
 }
 
 func (x *DataShareSourceTable) GetName() string {
@@ -1229,15 +1221,13 @@ const file_product_data_share_proto_rawDesc = "" +
 	" DataShareWorkspaceNameListResult\x12N\n" +
 	"\n" +
 	"workspaces\x18\x01 \x03(\v2..matrixflow.sdk.product.DataShareWorkspaceNameR\n" +
-	"workspaces\"D\n" +
+	"workspaces\"X\n" +
 	"\x0eDataShareScope\x12\x12\n" +
-	"\x04mode\x18\x01 \x01(\tR\x04mode\x12\x1e\n" +
-	"\n" +
-	"object_ids\x18\x02 \x03(\tR\n" +
-	"object_ids\":\n" +
-	"\x14DataShareSourceTable\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\"\xaa\x01\n" +
+	"\x04mode\x18\x01 \x01(\tR\x04mode\x12 \n" +
+	"\vtable_names\x18\x03 \x03(\tR\vtable_namesJ\x04\b\x02\x10\x03R\n" +
+	"object_ids\"4\n" +
+	"\x14DataShareSourceTable\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04nameJ\x04\b\x01\x10\x02R\x02id\"\xaa\x01\n" +
 	"\x1eDataShareSourceTableListResult\x12@\n" +
 	"\x04list\x18\x01 \x03(\v2,.matrixflow.sdk.product.DataShareSourceTableR\x04list\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x03R\x05total\x12\x12\n" +

@@ -402,13 +402,13 @@ func TestCatalogSystemTableLookupAndDataUseDatabaseName(t *testing.T) {
 	}
 	catalog := client.Catalog("ws-1")
 	ctx := context.Background()
-	if _, err := catalog.TableInfo(ctx, 0, WithTableLookupName("tables"), WithTableLookupDatabaseName("system")); err != nil {
+	if _, err := catalog.SystemTableInfo(ctx, "system", "tables"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := catalog.TableData(ctx, 0, WithTableDataName("tables"), WithTableDataDatabaseName("system"), WithTableDataPage(1), WithTableDataPageSize(20)); err != nil {
+	if _, err := catalog.SystemTableData(ctx, "system", "tables", WithTableDataPage(1), WithTableDataPageSize(20)); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := catalog.PreviewTable(ctx, 0, WithTableDataName("tables"), WithTableDataDatabaseName("system"), WithTablePreviewLines(10)); err != nil {
+	if _, err := catalog.PreviewSystemTable(ctx, "system", "tables", WithTablePreviewLines(10)); err != nil {
 		t.Fatal(err)
 	}
 	if len(requests) != 3 {
@@ -685,7 +685,7 @@ func TestKnowledgeCheckSourceExistenceUsesTypedContract(t *testing.T) {
 		_ = json.NewEncoder(w).Encode(map[string]any{
 			"code": "OK",
 			"msg":  "OK",
-			"data": map[string]any{"file_ids": []string{"file-1"}, "table_ids": []int64{10}},
+			"data": map[string]any{"file_ids": []string{"file-1"}, "tables": []*KnowledgeTableName{{DbName: "sales", TableName: "orders"}}},
 		})
 	}))
 	defer server.Close()
@@ -694,14 +694,14 @@ func TestKnowledgeCheckSourceExistenceUsesTypedContract(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	result, err := client.Knowledge("ws-1").CheckSourceExistence(context.Background(), "101", []string{"file-1", "file-2"}, []int64{10, 20})
+	result, err := client.Knowledge("ws-1").CheckSourceExistence(context.Background(), "101", []string{"file-1", "file-2"}, []*KnowledgeTableName{{DbName: "sales", TableName: "orders"}, {DbName: "other", TableName: "orders"}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(result.GetFileIds(), []string{"file-1"}) || !reflect.DeepEqual(result.GetTableIds(), []int64{10}) {
+	if !reflect.DeepEqual(result.GetFileIds(), []string{"file-1"}) || len(result.GetTables()) != 1 || result.GetTables()[0].GetDbName() != "sales" || result.GetTables()[0].GetTableName() != "orders" {
 		t.Fatalf("result = %+v", result)
 	}
-	if !reflect.DeepEqual(gotBody["file_ids"], []any{"file-1", "file-2"}) || !reflect.DeepEqual(gotBody["table_ids"], []any{float64(10), float64(20)}) {
+	if !reflect.DeepEqual(gotBody["file_ids"], []any{"file-1", "file-2"}) || !reflect.DeepEqual(gotBody["tables"], []any{map[string]any{"db_name": "sales", "table_name": "orders"}, map[string]any{"db_name": "other", "table_name": "orders"}}) {
 		t.Fatalf("body = %#v", gotBody)
 	}
 }
@@ -890,7 +890,7 @@ func TestKnowledgeAppendSelectionsPreservesDuplicateFeedback(t *testing.T) {
 			t.Error(err)
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"code":"OK","msg":"OK","data":{"sources":[],"jobs":[],"skipped_existing_file_ids":["file-existing"],"skipped_existing_table_ids":[42]}}`))
+		_, _ = w.Write([]byte(`{"code":"OK","msg":"OK","data":{"sources":[],"jobs":[],"skipped_existing_file_ids":["file-existing"],"skipped_existing_tables":[{"db_name":"sales","table_name":"orders"}]}}`))
 	}))
 	defer server.Close()
 	client, err := New(server.URL+"/newmoi", WithAPIKey("user-key"))
@@ -906,7 +906,7 @@ func TestKnowledgeAppendSelectionsPreservesDuplicateFeedback(t *testing.T) {
 	if !reflect.DeepEqual(received["source_selections"], []any{selection}) {
 		t.Fatalf("source selections=%#v", received)
 	}
-	if !reflect.DeepEqual(result.GetSkippedExistingFileIds(), []string{"file-existing"}) || !reflect.DeepEqual(result.GetSkippedExistingTableIds(), []int64{42}) {
+	if !reflect.DeepEqual(result.GetSkippedExistingFileIds(), []string{"file-existing"}) || len(result.GetSkippedExistingTables()) != 1 || result.GetSkippedExistingTables()[0].GetTableName() != "orders" {
 		t.Fatalf("duplicate feedback was lost: %v", result)
 	}
 }
@@ -2366,7 +2366,7 @@ func TestWorkspaceCatalogBrowseHandlesScopeDiscoveredResources(t *testing.T) {
 			t.Fatalf("children body %d = %#v", index, requests[index].body)
 		}
 	}
-	if requests[5].body["id"] != float64(30) || requests[6].body["id"] != float64(31) {
+	if requests[5].body["id"] != float64(30) || !reflect.DeepEqual(requests[6].body, map[string]any{"db_name": "raw", "table_name": "orders"}) {
 		t.Fatalf("path bodies = %#v %#v", requests[5].body, requests[6].body)
 	}
 }
@@ -3116,7 +3116,7 @@ func TestWorkspaceMemberCurrentPrincipalUsesBackendRequestShape(t *testing.T) {
 		t.Fatalf("request count = %d", len(requests))
 	}
 	if requests[0].method != http.MethodPost || requests[0].path != "/newmoi/user/info" ||
-		requests[0].workspace != "workspace 1" || requests[0].rawBody != "" {
+		requests[0].workspace != "workspace 1" || requests[0].body["include_invitation_default"] != true {
 		t.Fatalf("user info request = %#v", requests[0])
 	}
 	if requests[1].method != http.MethodPost || requests[1].path != "/newmoi/user/update_info" ||
@@ -3452,6 +3452,11 @@ func TestWorkspaceMemberInviteValidatesRequiredArguments(t *testing.T) {
 	if _, err := members.Invite(ctx, "alice", 10, WithUserEmail("alice@example.test"), WithUserGithubLogin("octocat")); !IsCode(err, ErrInvitationContactConflict.Code) {
 		t.Fatalf("email+github invitation contact err = %v", err)
 	}
+	for _, contact := range []CreateUserOption{WithUserEmail("alice@example.test"), WithUserMobileNumber("13800138000"), WithUserGithubLogin("octocat")} {
+		if _, err := members.Invite(ctx, "alice", 10, WithUserSSOAccount("10086"), contact); !IsCode(err, ErrInvitationContactConflict.Code) {
+			t.Fatalf("SSO contact conflict err = %v", err)
+		}
+	}
 	if _, err := members.Invite(ctx, "alice", 0, WithUserGithubLogin("-octocat")); !IsCode(err, ErrInvitationGitHubLoginInvalid.Code) {
 		t.Fatalf("invalid github login err = %v", err)
 	}
@@ -3526,7 +3531,7 @@ func TestWorkspaceMemberResolveInvitationSSOAccountTransport(t *testing.T) {
 			_ = json.NewEncoder(w).Encode(map[string]any{"code": "ErrUserNotFound", "msg": "The user you invited does not exist. Try inviting them again using other account information."})
 			return
 		}
-		_ = json.NewEncoder(w).Encode(map[string]any{"code": "OK", "msg": "OK", "data": map[string]any{"account": "10086", "display_name": "Never Signed In"}})
+		_ = json.NewEncoder(w).Encode(map[string]any{"code": "OK", "msg": "OK", "data": map[string]any{"account": "10086", "display_name": "Never Signed In", "invitation_state": "pending"}})
 	}))
 	defer server.Close()
 
@@ -3543,6 +3548,9 @@ func TestWorkspaceMemberResolveInvitationSSOAccountTransport(t *testing.T) {
 		"blank": " ", "leading_blank": " 10086", "trailing_blank": "10086 ", "multiline": "100\n86",
 		"tab": "100\t86", "oversized": strings.Repeat("a", 129),
 	} {
+		if _, err := members.Invite(ctx, "alice", 10, WithUserSSOAccount(account), WithUserRoleIDs(10)); !IsCode(err, ErrInvitationAccountInvalid.Code) {
+			t.Fatalf("%s invitation account error = %v, want ErrInvitationAccountInvalid", name, err)
+		}
 		if _, err := members.ResolveInvitationSSOAccount(ctx, account); !IsCode(err, ErrInvitationAccountInvalid.Code) {
 			t.Fatalf("%s account error = %v, want ErrInvitationAccountInvalid", name, err)
 		}
@@ -3555,7 +3563,7 @@ func TestWorkspaceMemberResolveInvitationSSOAccountTransport(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if resolved.GetAccount() != "10086" || resolved.GetDisplayName() != "Never Signed In" {
+	if resolved.GetAccount() != "10086" || resolved.GetDisplayName() != "Never Signed In" || resolved.GetInvitationState() != "pending" {
 		t.Fatalf("resolved = %#v", resolved)
 	}
 	_, err = members.ResolveInvitationSSOAccount(ctx, "unknown")
@@ -3563,7 +3571,10 @@ func TestWorkspaceMemberResolveInvitationSSOAccountTransport(t *testing.T) {
 	if !errors.As(err, &apiError) || apiError.Code != "ErrUserNotFound" || apiError.Status != http.StatusNotFound || apiError.Message != "The user you invited does not exist. Try inviting them again using other account information." {
 		t.Fatalf("unknown account: %v", err)
 	}
-	wantRequests := []map[string]any{{"sso_account": "10086"}, {"sso_account": "unknown"}}
+	wantRequests := []map[string]any{
+		{"sso_account": "10086", "include_invitation_state": true},
+		{"sso_account": "unknown", "include_invitation_state": true},
+	}
 	if !reflect.DeepEqual(requests, wantRequests) {
 		t.Fatalf("resolve requests = %#v, want %#v", requests, wantRequests)
 	}
@@ -3889,6 +3900,21 @@ func TestWorkspaceMemberHandleScopesRequests(t *testing.T) {
 		}
 	}
 }
+func TestAgentA2APathUsesSelectorNotIdentity(t *testing.T) {
+	for _, headers := range []map[string]string{nil, {"X-Webapp-Link": "link", "X-Webapp-Session": "session"}} {
+		service := (&Client{customHeaders: headers}).Agents("ws")
+		for selector, want := range map[AgentSelector]string{
+			{AgentCode: "explore"}:                         "/agents/a2a",
+			{AgentID: "agent"}:                             "/workspaces/ws/agents/agent/a2a",
+			{AgentID: "agent", AgentWorkspaceID: "system"}: "/workspaces/ws/agents/agent/a2a?agent_workspace_id=system",
+		} {
+			if got, err := service.a2aPath(selector); err != nil || got != want {
+				t.Fatalf("%v: got %q, %v; want %q", selector, got, err, want)
+			}
+		}
+	}
+}
+
 func TestAgentA2AUsesProductRequestShape(t *testing.T) {
 	var gotMethod, gotPath, gotWorkspace string
 	var gotBody map[string]any
@@ -4949,13 +4975,13 @@ func TestCatalogTableSimpleMethodsUseExplicitArguments(t *testing.T) {
 		t.Fatal(err)
 	}
 	catalog := client.Catalog("ws-1")
-	if _, err := catalog.MultiTableInfo(context.Background(), 31, 32); err != nil {
+	if _, err := catalog.MultiTableInfo(context.Background(), CatalogTableRef{DBName: "db", TableName: "table_1"}, CatalogTableRef{DBName: "other", TableName: "table_1"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := catalog.DeleteTable(context.Background(), 31); err != nil {
+	if err := catalog.DeleteTable(context.Background(), "db", "table"); err != nil {
 		t.Fatal(err)
 	}
-	resp, err := catalog.DownloadTable(context.Background(), 31)
+	resp, err := catalog.DownloadTable(context.Background(), "db", "table_1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -4965,12 +4991,12 @@ func TestCatalogTableSimpleMethodsUseExplicitArguments(t *testing.T) {
 	} else if !exists.GetData() {
 		t.Fatalf("table exists = %#v", exists)
 	}
-	if fullPath, err := catalog.TableFullPath(context.Background(), 31); err != nil {
+	if fullPath, err := catalog.TableFullPath(context.Background(), "db", "table"); err != nil {
 		t.Fatal(err)
 	} else if fullPath.GetPath() != "catalog/db/table" {
 		t.Fatalf("table full path = %#v", fullPath)
 	}
-	if err := catalog.TruncateTable(context.Background(), 31); err != nil {
+	if err := catalog.TruncateTable(context.Background(), "db", "table"); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := catalog.TableOverview(context.Background(), 20); err != nil {
@@ -4980,25 +5006,23 @@ func TestCatalogTableSimpleMethodsUseExplicitArguments(t *testing.T) {
 	if len(requests) != 7 {
 		t.Fatalf("request count = %d", len(requests))
 	}
-	tableIDs, ok := requests[0].body["ids"].([]any)
-	if requests[0].path != "/newmoi/catalog/table/multi_info" || !ok || len(tableIDs) != 2 ||
-		tableIDs[0] != float64(31) || tableIDs[1] != float64(32) {
+	if requests[0].path != "/newmoi/catalog/table/multi_info" || !reflect.DeepEqual(requests[0].body["tables"], []any{map[string]any{"db_name": "db", "table_name": "table_1"}, map[string]any{"db_name": "other", "table_name": "table_1"}}) {
 		t.Fatalf("multi table info = %#v", requests[0])
 	}
-	if requests[1].path != "/newmoi/catalog/table/delete" || requests[1].body["id"] != float64(31) {
+	if requests[1].path != "/newmoi/catalog/table/delete" || !reflect.DeepEqual(requests[1].body, map[string]any{"db_name": "db", "table_name": "table"}) {
 		t.Fatalf("delete table = %#v", requests[1])
 	}
-	if requests[2].path != "/newmoi/catalog/table/download" || requests[2].body["id"] != float64(31) {
+	if requests[2].path != "/newmoi/catalog/table/download" || requests[2].body["db_name"] != "db" || requests[2].body["table_name"] != "table_1" {
 		t.Fatalf("download table = %#v", requests[2])
 	}
 	if requests[3].path != "/newmoi/catalog/table/exist" || requests[3].body["database_id"] != float64(20) ||
 		requests[3].body["name"] != "table_1" {
 		t.Fatalf("table exists = %#v", requests[3])
 	}
-	if requests[4].path != "/newmoi/catalog/table/full_path" || requests[4].body["id"] != float64(31) {
+	if requests[4].path != "/newmoi/catalog/table/full_path" || !reflect.DeepEqual(requests[4].body, map[string]any{"db_name": "db", "table_name": "table"}) {
 		t.Fatalf("table full path = %#v", requests[4])
 	}
-	if requests[5].path != "/newmoi/catalog/table/truncate" || requests[5].body["id"] != float64(31) {
+	if requests[5].path != "/newmoi/catalog/table/truncate" || !reflect.DeepEqual(requests[5].body, map[string]any{"db_name": "db", "table_name": "table"}) {
 		t.Fatalf("truncate table = %#v", requests[5])
 	}
 	if requests[6].path != "/newmoi/catalog/table/overview" || requests[6].body["id"] != float64(20) {
@@ -5013,10 +5037,10 @@ func TestCatalogTableSimpleMethodsValidateRequiredArguments(t *testing.T) {
 	}
 	catalog := client.Catalog("ws-1")
 	ctx := context.Background()
-	if err := catalog.DeleteTable(ctx, 0); !IsCode(err, ErrIDRequired.Code) {
+	if err := catalog.DeleteTable(ctx, "", "table"); !IsCode(err, ErrNameRequired.Code) {
 		t.Fatalf("delete err = %v", err)
 	}
-	if _, err := catalog.DownloadTable(ctx, 0); !IsCode(err, ErrIDRequired.Code) {
+	if _, err := catalog.DownloadTable(ctx, "", "table"); !IsCode(err, ErrDatabaseRequired.Code) {
 		t.Fatalf("download err = %v", err)
 	}
 	if _, err := catalog.TableExists(ctx, 0, "table"); !IsCode(err, ErrIDRequired.Code) {
@@ -5025,10 +5049,10 @@ func TestCatalogTableSimpleMethodsValidateRequiredArguments(t *testing.T) {
 	if _, err := catalog.TableExists(ctx, 20, ""); !IsCode(err, ErrNameRequired.Code) {
 		t.Fatalf("exists name err = %v", err)
 	}
-	if _, err := catalog.TableFullPath(ctx, 0); !IsCode(err, ErrIDRequired.Code) {
+	if _, err := catalog.TableFullPath(ctx, "db", ""); !IsCode(err, ErrNameRequired.Code) {
 		t.Fatalf("full path err = %v", err)
 	}
-	if err := catalog.TruncateTable(ctx, 0); !IsCode(err, ErrIDRequired.Code) {
+	if err := catalog.TruncateTable(ctx, "", "table"); !IsCode(err, ErrNameRequired.Code) {
 		t.Fatalf("truncate err = %v", err)
 	}
 	if _, err := catalog.TableOverview(ctx, 0); !IsCode(err, ErrIDRequired.Code) {
@@ -5097,25 +5121,13 @@ func TestCatalogTableComplexMethodsUseExplicitArguments(t *testing.T) {
 	); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := catalog.TableInfo(
-		context.Background(),
-		31,
-		WithTableLookupName("orders"),
-		WithTableLookupDatabaseID(20),
-	); err != nil {
+	if _, err := catalog.TableInfo(context.Background(), "sales", "orders"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := catalog.TableData(
-		context.Background(),
-		31,
-		WithTableDataPage(2),
-		WithTableDataPageSize(50),
-		WithTableDataName("orders"),
-		WithTableDataDatabaseID(20),
-	); err != nil {
+	if _, err := catalog.TableData(context.Background(), "sales", "orders", WithTableDataPage(2), WithTableDataPageSize(50)); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := catalog.PreviewTable(context.Background(), 31, WithTablePreviewLines(25)); err != nil {
+	if _, err := catalog.PreviewTable(context.Background(), "sales", "orders", WithTablePreviewLines(25)); err != nil {
 		t.Fatal(err)
 	}
 
@@ -5155,21 +5167,19 @@ func TestCatalogTableComplexMethodsUseExplicitArguments(t *testing.T) {
 		t.Fatalf("load option = %#v", loadOptions[0])
 	}
 	if requests[1].path != "/newmoi/catalog/table/info" ||
-		requests[1].body["id"] != float64(31) ||
-		requests[1].body["name"] != "orders" ||
-		requests[1].body["database_id"] != float64(20) {
+		requests[1].body["table_name"] != "orders" ||
+		requests[1].body["db_name"] != "sales" {
 		t.Fatalf("table info = %#v", requests[1])
 	}
 	if requests[2].path != "/newmoi/catalog/table/data" ||
-		requests[2].body["id"] != float64(31) ||
 		requests[2].body["page"] != float64(2) ||
 		requests[2].body["page_size"] != float64(50) ||
-		requests[2].body["name"] != "orders" ||
-		requests[2].body["database_id"] != float64(20) {
+		requests[2].body["table_name"] != "orders" ||
+		requests[2].body["db_name"] != "sales" {
 		t.Fatalf("table data = %#v", requests[2])
 	}
 	if requests[3].path != "/newmoi/catalog/table/preview" ||
-		requests[3].body["id"] != float64(31) ||
+		requests[3].body["db_name"] != "sales" || requests[3].body["table_name"] != "orders" ||
 		requests[3].body["preview_lines"] != float64(25) {
 		t.Fatalf("preview table = %#v", requests[3])
 	}
@@ -5262,11 +5272,11 @@ func TestWorkspaceCatalogTableHandleScopesDatabaseAndTable(t *testing.T) {
 	if table.ID() != 31 || table.Name() != "orders" || created == nil {
 		t.Fatalf("table = %#v created = %#v", table, created)
 	}
-	known, err := database.Table(31)
+	known, err := database.Table("orders")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if known.ID() != 31 {
+	if known.ID() != 0 || known.Name() != "orders" {
 		t.Fatalf("known table = %#v", known)
 	}
 	if exists, err := database.TableExists(context.Background(), "orders"); err != nil {
@@ -5334,12 +5344,14 @@ func TestWorkspaceCatalogTableHandleScopesDatabaseAndTable(t *testing.T) {
 	if requests[2].body["id"] != float64(20) {
 		t.Fatalf("overview body = %#v", requests[2].body)
 	}
-	if requests[4].body["id"] != float64(31) ||
-		requests[4].body["page"] != float64(2) ||
-		requests[4].body["page_size"] != float64(50) {
+	if requests[3].body["db_name"] != "raw" || requests[3].body["table_name"] != "orders" {
+		t.Fatalf("info body = %#v", requests[3].body)
+	}
+	if requests[4].body["db_name"] != "raw" || requests[4].body["table_name"] != "orders" ||
+		requests[4].body["page"] != float64(2) || requests[4].body["page_size"] != float64(50) {
 		t.Fatalf("data body = %#v", requests[4].body)
 	}
-	if requests[5].body["id"] != float64(31) || requests[5].body["preview_lines"] != float64(25) {
+	if requests[5].body["db_name"] != "raw" || requests[5].body["table_name"] != "orders" || requests[5].body["preview_lines"] != float64(25) {
 		t.Fatalf("preview body = %#v", requests[5].body)
 	}
 }
@@ -5356,8 +5368,8 @@ func TestWorkspaceCatalogTableHandleValidatesRequiredArguments(t *testing.T) {
 	database := &DatabaseHandle{catalog: &CatalogHandle{workspace: workspace, id: 10, name: "orders"}, id: 20, name: "raw"}
 	ctx := context.Background()
 	columns := []TableColumn{{Name: "id", Type: "INT"}}
-	if _, err := database.Table(0); !IsCode(err, ErrIDRequired.Code) {
-		t.Fatalf("table id err = %v", err)
+	if _, err := database.Table(""); !IsCode(err, ErrNameRequired.Code) {
+		t.Fatalf("table name err = %v", err)
 	}
 	if _, _, err := database.CreateTable(ctx, "", columns); !IsCode(err, ErrNameRequired.Code) {
 		t.Fatalf("create table name err = %v", err)
@@ -7631,6 +7643,10 @@ func TestWorkflowMethodsUseExplicitArguments(t *testing.T) {
 			data = map[string]any{"id": 7, "node_id": "node-7", "name": "Text Counter", "identifier": "text_counter", "description": "Count text length", "language": 1, "version": "v1", "enabled": true}
 		case "/newmoi/workflow/v2/custom-operators/7/test-run":
 			data = map[string]any{"test_run": map[string]any{"operator_id": 7, "node_id": "node-7", "version": "v1", "task_id": "task-1", "status": "completed", "wait_timeout_seconds": 30}}
+		case "/newmoi/workflow/v2/custom-operators/7/test-runs":
+			data = map[string]any{"test_runs": []any{}, "total": 0}
+		case "/newmoi/workflow/v2/custom-operators/7/test-runs/exec-1":
+			data = map[string]any{"test_run": map[string]any{"operator_id": 7, "execution_id": "exec-1", "status": "completed"}}
 		case "/newmoi/workflow/v2/custom-operators/7":
 			data = map[string]any{"id": 7, "node_id": "node-7", "name": "Counter", "identifier": "text_counter", "description": "new desc", "language": 1, "version": "v1", "enabled": true}
 		case "/newmoi/workflow-templates":
@@ -7687,6 +7703,20 @@ func TestWorkflowMethodsUseExplicitArguments(t *testing.T) {
 	if _, err := workflows.TestCustomOperator(ctx, "7", CustomOperatorTestInput{Input: map[string]any{"text": "hello"}, WaitTimeoutSeconds: &waitTimeout}); err != nil {
 		t.Fatal(err)
 	}
+	workspaceHandle, err := client.Workspace("ws-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	operatorHandle, err := workspaceHandle.CustomOperator("7")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := operatorHandle.TestRuns(ctx, WithQueryParam("version", "v1"), WithQueryParam("limit", "20")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := operatorHandle.TestRun(ctx, "exec-1"); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := workflows.UpdateCustomOperator(ctx, "7", WithCustomOperatorUpdateName("Counter"), WithCustomOperatorUpdateDescription("new desc"), WithCustomOperatorUpdateCode("def handle(workspace_id, sdk, input):\n    return input")); err != nil {
 		t.Fatal(err)
 	}
@@ -7697,7 +7727,7 @@ func TestWorkflowMethodsUseExplicitArguments(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if len(requests) != 10 {
+	if len(requests) != 12 {
 		t.Fatalf("request count = %d", len(requests))
 	}
 	if requests[0].method != http.MethodPost || requests[0].path != "/newmoi/workflow/v2/workflow-deployments" ||
@@ -7773,23 +7803,27 @@ func TestWorkflowMethodsUseExplicitArguments(t *testing.T) {
 		requests[6].body["wait_timeout_seconds"] != float64(30) {
 		t.Fatalf("test custom operator = %#v", requests[6])
 	}
-	if requests[7].path != "/newmoi/workflow/v2/custom-operators/7" ||
-		requests[7].body["name"] != "Counter" ||
-		requests[7].body["description"] != "new desc" {
-		t.Fatalf("update custom operator = %#v", requests[7])
+	if requests[7].path != "/newmoi/workflow/v2/custom-operators/7/test-runs" ||
+		requests[8].path != "/newmoi/workflow/v2/custom-operators/7/test-runs/exec-1" {
+		t.Fatalf("custom operator test history = %#v", requests[7:9])
 	}
-	if requests[8].path != "/newmoi/workflow-templates" ||
-		requests[8].body["name"] != "tpl" ||
-		requests[8].body["template_key"] != "tpl-key" ||
-		requests[8].body["runtime_fields"] != `{"fields":[]}` ||
-		requests[8].body["is_builtin"] != false {
-		t.Fatalf("create template = %#v", requests[8])
+	if requests[9].path != "/newmoi/workflow/v2/custom-operators/7" ||
+		requests[9].body["name"] != "Counter" ||
+		requests[9].body["description"] != "new desc" {
+		t.Fatalf("update custom operator = %#v", requests[9])
 	}
-	if requests[9].path != "/newmoi/workflow-templates/9" ||
-		requests[9].body["name"] != "tpl2" ||
-		requests[9].body["dsl_yaml"] != "workflow:\n  name: tpl2" ||
-		requests[9].body["description"] != "desc2" {
-		t.Fatalf("update template = %#v", requests[9])
+	if requests[10].path != "/newmoi/workflow-templates" ||
+		requests[10].body["name"] != "tpl" ||
+		requests[10].body["template_key"] != "tpl-key" ||
+		requests[10].body["runtime_fields"] != `{"fields":[]}` ||
+		requests[10].body["is_builtin"] != false {
+		t.Fatalf("create template = %#v", requests[10])
+	}
+	if requests[11].path != "/newmoi/workflow-templates/9" ||
+		requests[11].body["name"] != "tpl2" ||
+		requests[11].body["dsl_yaml"] != "workflow:\n  name: tpl2" ||
+		requests[11].body["description"] != "desc2" {
+		t.Fatalf("update template = %#v", requests[11])
 	}
 }
 
@@ -10467,7 +10501,7 @@ func TestWorkspaceDataShareHandleScopesPublishAndSubscription(t *testing.T) {
 		})
 		data := map[string]any{}
 		if r.Method == http.MethodGet && r.URL.EscapedPath() == "/newmoi/data-share/publishes" {
-			data = map[string]any{"list": []any{map[string]any{"id": "publish-1", "name": "orders-share", "source_database_id": "101", "mo_database_name": "orders", "table_scope": map[string]any{"mode": "selected", "object_ids": []any{"201"}}, "obj_display_name": "Orders", "obj_display_path": "Catalog/Orders", "targets": []any{map[string]any{"workspace_id": "ws-2", "workspace_name": "Target"}}, "permission": "owner", "remark": "daily", "created_by": "user-1", "created_at": "2026-06-01T00:00:00Z", "updated_at": "2026-06-01T00:00:00Z"}}, "total": 1, "page": 1, "page_size": 20}
+			data = map[string]any{"list": []any{map[string]any{"id": "publish-1", "name": "orders-share", "source_database_id": "101", "mo_database_name": "orders", "table_scope": map[string]any{"mode": "selected", "table_names": []any{"201"}}, "obj_display_name": "Orders", "obj_display_path": "Catalog/Orders", "targets": []any{map[string]any{"workspace_id": "ws-2", "workspace_name": "Target"}}, "permission": "owner", "remark": "daily", "created_by": "user-1", "created_at": "2026-06-01T00:00:00Z", "updated_at": "2026-06-01T00:00:00Z"}}, "total": 1, "page": 1, "page_size": 20}
 		} else if r.Method == http.MethodPost && r.URL.EscapedPath() == "/newmoi/data-share/workspace-names" {
 			data = map[string]any{"workspaces": []any{map[string]any{"id": "ws-2", "name": "Target"}}}
 		} else if r.Method == http.MethodPost && r.URL.EscapedPath() == "/newmoi/data-share/workspaces/resolve-names" {
@@ -10475,17 +10509,17 @@ func TestWorkspaceDataShareHandleScopesPublishAndSubscription(t *testing.T) {
 		} else if r.URL.EscapedPath() == "/newmoi/data-share/publishes/summary" {
 			data = map[string]any{"total": 2, "target_total": 5}
 		} else if r.URL.EscapedPath() == "/newmoi/data-share/source-databases/101/tables" {
-			data = map[string]any{"list": []any{map[string]any{"id": "201", "name": "orders"}}, "total": 1, "page": 1, "page_size": 20}
+			data = map[string]any{"list": []any{map[string]any{"name": "orders"}}, "total": 1, "page": 1, "page_size": 20}
 		} else if r.URL.EscapedPath() == "/newmoi/data-share/publishes/check-name" {
 			data = map[string]any{"available": true}
 		} else if r.Method == http.MethodPost && r.URL.EscapedPath() == "/newmoi/data-share/publishes" {
-			data = map[string]any{"id": "publish-1", "name": "orders-share", "source_database_id": "101", "mo_database_name": "orders", "table_scope": map[string]any{"mode": "selected", "object_ids": []any{"201"}}, "obj_display_name": "Orders", "obj_display_path": "Catalog/Orders", "targets": []any{map[string]any{"workspace_id": "ws-2", "workspace_name": "Target"}}, "permission": "owner", "remark": "daily", "created_by": "user-1", "created_at": "2026-06-01T00:00:00Z", "updated_at": "2026-06-01T00:00:00Z"}
+			data = map[string]any{"id": "publish-1", "name": "orders-share", "source_database_id": "101", "mo_database_name": "orders", "table_scope": map[string]any{"mode": "selected", "table_names": []any{"201"}}, "obj_display_name": "Orders", "obj_display_path": "Catalog/Orders", "targets": []any{map[string]any{"workspace_id": "ws-2", "workspace_name": "Target"}}, "permission": "owner", "remark": "daily", "created_by": "user-1", "created_at": "2026-06-01T00:00:00Z", "updated_at": "2026-06-01T00:00:00Z"}
 		} else if r.Method == http.MethodPut && r.URL.EscapedPath() == "/newmoi/data-share/publishes/publish-1" {
-			data = map[string]any{"id": "publish-1", "name": "orders-share", "source_database_id": "101", "mo_database_name": "orders", "table_scope": map[string]any{"mode": "selected", "object_ids": []any{"201", "202"}}, "targets": []any{map[string]any{"workspace_id": "ws-2"}, map[string]any{"workspace_id": "ws-3"}}, "permission": "owner", "remark": "expanded", "created_by": "user-1", "created_at": "2026-06-01T00:00:00Z", "updated_at": "2026-06-02T00:00:00Z"}
+			data = map[string]any{"id": "publish-1", "name": "orders-share", "source_database_id": "101", "mo_database_name": "orders", "table_scope": map[string]any{"mode": "selected", "table_names": []any{"201", "202"}}, "targets": []any{map[string]any{"workspace_id": "ws-2"}, map[string]any{"workspace_id": "ws-3"}}, "permission": "owner", "remark": "expanded", "created_by": "user-1", "created_at": "2026-06-01T00:00:00Z", "updated_at": "2026-06-02T00:00:00Z"}
 		} else if r.Method == http.MethodGet && r.URL.EscapedPath() == "/newmoi/data-share/subscriptions" {
-			data = map[string]any{"list": []any{map[string]any{"id": "sub-1", "pub_name": "orders-share", "source_database_id": "101", "mo_database_name": "orders", "table_scope": map[string]any{"mode": "selected", "object_ids": []any{"201"}}, "obj_display_name": "Orders", "obj_display_path": "Catalog/Orders", "source_workspace_id": "ws-source", "source_workspace_name": "Source", "publisher": "alice", "published_at": "2026-06-01T00:00:00Z", "status": "unsubscribed", "created_at": "2026-06-01T00:00:00Z"}}, "total": 1, "page": 1, "page_size": 20}
+			data = map[string]any{"list": []any{map[string]any{"id": "sub-1", "pub_name": "orders-share", "source_database_id": "101", "mo_database_name": "orders", "table_scope": map[string]any{"mode": "selected", "table_names": []any{"201"}}, "obj_display_name": "Orders", "obj_display_path": "Catalog/Orders", "source_workspace_id": "ws-source", "source_workspace_name": "Source", "publisher": "alice", "published_at": "2026-06-01T00:00:00Z", "status": "unsubscribed", "created_at": "2026-06-01T00:00:00Z"}}, "total": 1, "page": 1, "page_size": 20}
 		} else if r.Method == http.MethodPost && r.URL.EscapedPath() == "/newmoi/data-share/subscriptions/sub-1/subscribe" {
-			data = map[string]any{"id": "sub-1", "pub_name": "orders-share", "source_database_id": "101", "mo_database_name": "orders", "table_scope": map[string]any{"mode": "selected", "object_ids": []any{"201"}}, "source_workspace_id": "ws-source", "source_workspace_name": "Source", "publisher": "alice", "published_at": "2026-06-01T00:00:00Z", "status": "subscribed", "sub_name": "orders-copy", "target_database_id": "301", "subscribed_by": "user-1", "created_at": "2026-06-01T00:00:00Z"}
+			data = map[string]any{"id": "sub-1", "pub_name": "orders-share", "source_database_id": "101", "mo_database_name": "orders", "table_scope": map[string]any{"mode": "selected", "table_names": []any{"201"}}, "source_workspace_id": "ws-source", "source_workspace_name": "Source", "publisher": "alice", "published_at": "2026-06-01T00:00:00Z", "status": "subscribed", "sub_name": "orders-copy", "target_database_id": "301", "subscribed_by": "user-1", "created_at": "2026-06-01T00:00:00Z"}
 		}
 		_ = json.NewEncoder(w).Encode(map[string]any{
 			"code": "OK",
@@ -10536,7 +10570,7 @@ func TestWorkspaceDataShareHandleScopesPublishAndSubscription(t *testing.T) {
 	if err != nil {
 		t.Fatalf("source tables err = %v", err)
 	}
-	if sourceTables.GetTotal() != 1 || sourceTables.GetList()[0].GetId() != "201" || sourceTables.GetList()[0].GetName() != "orders" {
+	if sourceTables.GetTotal() != 1 || sourceTables.GetList()[0].GetName() != "orders" {
 		t.Fatalf("source tables = %#v", sourceTables)
 	}
 	checkedName, err := workspace.DataShare().CheckPublishName(ctx, WithQueryParam("name", "orders-share"))
@@ -10546,7 +10580,7 @@ func TestWorkspaceDataShareHandleScopesPublishAndSubscription(t *testing.T) {
 	if !checkedName.GetAvailable() {
 		t.Fatalf("check publish name = %#v", checkedName)
 	}
-	tableScope := &DataShareScope{Mode: "selected", ObjectIds: []string{"201"}}
+	tableScope := &DataShareScope{Mode: "selected", TableNames: []string{"201"}}
 	publish, created, err := workspace.CreateDataSharePublish(ctx, "orders-share", "101", tableScope, []string{"ws-2"}, WithDataShareRemark("daily"))
 	if err != nil {
 		t.Fatalf("create publish err = %v", err)
@@ -10557,7 +10591,7 @@ func TestWorkspaceDataShareHandleScopesPublishAndSubscription(t *testing.T) {
 	if created == nil {
 		t.Fatal("missing publish create result")
 	}
-	if created.GetId() != "publish-1" || created.GetName() != "orders-share" || created.GetSourceDatabaseId() != "101" || created.GetMoDatabaseName() != "orders" || created.GetTableScope().GetObjectIds()[0] != "201" || created.GetObjDisplayName() != "Orders" || created.GetObjDisplayPath() != "Catalog/Orders" || created.GetTargets()[0].GetWorkspaceId() != "ws-2" {
+	if created.GetId() != "publish-1" || created.GetName() != "orders-share" || created.GetSourceDatabaseId() != "101" || created.GetMoDatabaseName() != "orders" || created.GetTableScope().GetTableNames()[0] != "201" || created.GetObjDisplayName() != "Orders" || created.GetObjDisplayPath() != "Catalog/Orders" || created.GetTargets()[0].GetWorkspaceId() != "ws-2" {
 		t.Fatalf("created publish = %#v", created)
 	}
 	knownPublish, err := workspace.DataSharePublish("publish-1")
@@ -10567,7 +10601,7 @@ func TestWorkspaceDataShareHandleScopesPublishAndSubscription(t *testing.T) {
 	if knownPublish.ID() != "publish-1" {
 		t.Fatalf("known publish id = %q", knownPublish.ID())
 	}
-	updated, err := publish.Update(ctx, WithDataShareUpdateTableScope(&DataShareScope{Mode: "selected", ObjectIds: []string{"201", "202"}}), WithDataShareUpdateTargetWorkspaceIDs("ws-2", "ws-3"), WithDataShareUpdateRemark("expanded"))
+	updated, err := publish.Update(ctx, WithDataShareUpdateTableScope(&DataShareScope{Mode: "selected", TableNames: []string{"201", "202"}}), WithDataShareUpdateTargetWorkspaceIDs("ws-2", "ws-3"), WithDataShareUpdateRemark("expanded"))
 	if err != nil {
 		t.Fatalf("update publish err = %v", err)
 	}
@@ -10654,7 +10688,7 @@ func TestWorkspaceDataShareHandleScopesPublishAndSubscription(t *testing.T) {
 	if requests[6].body["name"] != "orders-share" || requests[6].body["source_database_id"] != "101" || requests[6].body["remark"] != "daily" {
 		t.Fatalf("create publish body = %#v", requests[6].body)
 	}
-	if scope, ok := requests[6].body["table_scope"].(map[string]any); !ok || scope["mode"] != "selected" || len(scope["object_ids"].([]any)) != 1 {
+	if scope, ok := requests[6].body["table_scope"].(map[string]any); !ok || scope["mode"] != "selected" || len(scope["table_names"].([]any)) != 1 {
 		t.Fatalf("create publish table scope = %#v", requests[6].body["table_scope"])
 	}
 	for _, oldField := range []string{"obj_id", "obj_name", "obj_type", "obj_path", "tables"} {
@@ -11388,5 +11422,147 @@ func TestConsumerMemoryInputsRejectInvalidMetadataBeforeRequest(t *testing.T) {
 	}
 	if err := (MemoryQuery{Query: "x", SubjectID: "subject-1", TopK: 101}).validate(); !IsCode(err, "ErrInvalidArgument") {
 		t.Fatalf("semantic retrieval validation err = %v", err)
+	}
+}
+
+func TestDataShareSourceTablesAndRemovedSelectorDiagnostic(t *testing.T) {
+	const migrationMessage = "Use table_scope.table_names."
+	client, err := New("http://sdk.example/newmoi", WithAPIKey("test-key"), WithHTTPClient(&http.Client{
+		Transport: roundTripFunc(func(request *http.Request) (*http.Response, error) {
+			var status int
+			var body string
+			switch {
+			case request.Method == http.MethodGet && request.URL.Path == "/newmoi/data-share/source-databases/19/tables":
+				status, body = http.StatusOK, `{"code":"OK","data":{"list":[{"name":"91"}],"total":1}}`
+			case request.Method == http.MethodPost && request.URL.Path == "/newmoi/data-share/publishes":
+				status, body = http.StatusBadRequest, fmt.Sprintf(`{"code":"ErrParamInvalid","msg":%q,"details":{"field":"table_scope.object_ids","reason":"deprecated","expected":"table_scope.table_names"},"data":null}`, migrationMessage)
+			default:
+				return nil, fmt.Errorf("unexpected request: %s %s", request.Method, request.URL.Path)
+			}
+			return &http.Response{StatusCode: status, Body: io.NopCloser(strings.NewReader(body)), Header: http.Header{"Content-Type": {"application/json"}}}, nil
+		}),
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = client.Close() })
+	share := client.DataShare("workspace")
+	tables, err := share.SourceTables(t.Context(), "19")
+	if err != nil || len(tables.GetList()) != 1 || tables.GetList()[0].GetName() != "91" {
+		t.Fatalf("source tables = %v, error = %v", tables, err)
+	}
+	_, err = share.CreatePublish(t.Context(), "test", "19", &DataShareScope{Mode: "selected", TableNames: []string{"91"}}, []string{"workspace-2"})
+	var productError *Error
+	if !errors.As(err, &productError) || productError.Status != http.StatusBadRequest ||
+		productError.Code != "ErrParamInvalid" || productError.Message != migrationMessage ||
+		productError.Details["reason"] != "deprecated" || productError.Details["field"] != "table_scope.object_ids" ||
+		productError.Details["expected"] != "table_scope.table_names" {
+		t.Fatalf("publication error = %#v", err)
+	}
+}
+
+func TestCatalogDownloadTableUsesExactNames(t *testing.T) {
+	client, err := New("http://sdk.example/newmoi", WithAPIKey("test-key"), WithHTTPClient(&http.Client{
+		Transport: roundTripFunc(func(request *http.Request) (*http.Response, error) {
+			var selector map[string]string
+			if err := json.NewDecoder(request.Body).Decode(&selector); err != nil {
+				return nil, err
+			}
+			if request.Method != http.MethodPost || request.URL.Path != "/newmoi/catalog/table/download" ||
+				!reflect.DeepEqual(selector, map[string]string{"db_name": "sales", "table_name": "91.daily"}) {
+				return nil, fmt.Errorf("unexpected table download: %s %s %v", request.Method, request.URL.Path, selector)
+			}
+			return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader("id\n1\n")), Header: http.Header{"Content-Type": {"text/csv"}}}, nil
+		}),
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = client.Close() })
+	stream, err := client.Catalog("workspace").DownloadTable(t.Context(), "sales", "91.daily")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err := io.ReadAll(stream.Body)
+	if err := errors.Join(err, stream.Body.Close()); err != nil {
+		t.Fatal(err)
+	}
+	if string(body) != "id\n1\n" {
+		t.Fatalf("download body = %q", body)
+	}
+}
+
+func TestCatalogNamedTableReadsSendCurrentSelectors(t *testing.T) {
+	paths := []string{"info", "data", "preview", "download", "full_path", "truncate", "delete"}
+	var index int
+	client, err := New("http://sdk.example/newmoi", WithAPIKey("test-key"), WithHTTPClient(&http.Client{
+		Transport: roundTripFunc(func(request *http.Request) (*http.Response, error) {
+			var body map[string]any
+			if err := json.NewDecoder(request.Body).Decode(&body); err != nil {
+				return nil, err
+			}
+			if index >= len(paths) || request.Method != http.MethodPost || request.URL.Path != "/newmoi/catalog/table/"+paths[index] ||
+				request.Header.Get("X-Workspace-ID") != "workspace" {
+				return nil, fmt.Errorf("unexpected Catalog request: %s %s", request.Method, request.URL.Path)
+			}
+			path := paths[index]
+			index++
+			want := map[string]any{"db_name": "sales", "table_name": "91.daily"}
+			if path == "info" {
+				want["include_relation_type"] = true
+			}
+			if !reflect.DeepEqual(body, want) {
+				return nil, fmt.Errorf("unexpected Catalog selector for %s: %v", path, body)
+			}
+			if path == "download" {
+				return &http.Response{StatusCode: http.StatusOK, Header: http.Header{"Content-Type": {"text/csv"}}, Body: io.NopCloser(strings.NewReader("id\n1\n"))}, nil
+			}
+			return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(`{"code":"OK","data":{}}`))}, nil
+		}),
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = client.Close() })
+	workspace, err := client.Workspace("workspace")
+	if err != nil {
+		t.Fatal(err)
+	}
+	database := &DatabaseHandle{catalog: &CatalogHandle{workspace: workspace, id: 10, name: "orders"}, id: 20, name: "sales"}
+	if _, err := database.Table(""); !IsCode(err, ErrNameRequired.Code) || index != 0 {
+		t.Fatalf("empty table name should fail before a request: %v", err)
+	}
+	table, err := database.Table("91.daily")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := table.Info(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := table.Data(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := table.Preview(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	stream, err := table.Download(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err := io.ReadAll(stream.Body)
+	if err := errors.Join(err, stream.Body.Close()); err != nil {
+		t.Fatal(err)
+	}
+	if string(body) != "id\n1\n" {
+		t.Fatalf("download body = %q", body)
+	}
+	if _, err := table.FullPath(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if err := table.Truncate(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if err := table.Delete(t.Context()); err != nil {
+		t.Fatal(err)
 	}
 }

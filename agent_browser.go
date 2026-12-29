@@ -19,7 +19,9 @@ const runtimeBrowserProtocol = "moi-browser.v1"
 
 // RuntimeBrowserFrame preserves the WebSocket frame type. Browser metadata is
 // text; image payloads are binary and must not be decoded as UTF-8.
-type RuntimeBrowserFrame struct {
+type RuntimeBrowserFrame webSocketFrame
+
+type webSocketFrame struct {
 	Text bool
 	Data []byte
 }
@@ -76,7 +78,7 @@ func (s *AgentService) ConnectRuntimeBrowser(ctx context.Context, taskID, token,
 	default:
 		return nil, &Error{Code: "ErrEndpointSchemeUnsupported", Message: "product endpoint must use http or https"}
 	}
-	endpoint.RawQuery = ""
+	endpoint.RawQuery = url.Values{"workspace_id": {s.workspaceID}}.Encode()
 	endpoint.ForceQuery = false
 	endpoint.Fragment = ""
 	config, err := websocket.NewConfig(endpoint.String(), origin)
@@ -109,11 +111,11 @@ func (session *RuntimeBrowser) WriteInput(ctx context.Context, input any) error 
 	})
 }
 
-var runtimeBrowserFrameCodec = websocket.Codec{
+var webSocketFrameCodec = websocket.Codec{
 	Unmarshal: func(data []byte, payloadType byte, value any) error {
-		frame, ok := value.(*RuntimeBrowserFrame)
+		frame, ok := value.(*webSocketFrame)
 		if !ok {
-			return fmt.Errorf("runtime browser receive target must be *RuntimeBrowserFrame")
+			return fmt.Errorf("WebSocket receive target must be *webSocketFrame")
 		}
 		switch payloadType {
 		case websocket.TextFrame:
@@ -121,7 +123,7 @@ var runtimeBrowserFrameCodec = websocket.Codec{
 		case websocket.BinaryFrame:
 			frame.Text = false
 		default:
-			return fmt.Errorf("unsupported runtime browser WebSocket frame type %d", payloadType)
+			return fmt.Errorf("unsupported WebSocket frame type %d", payloadType)
 		}
 		frame.Data = bytes.Clone(data)
 		return nil
@@ -134,7 +136,7 @@ func (session *RuntimeBrowser) Receive(ctx context.Context) (*RuntimeBrowserFram
 	defer session.readMu.Unlock()
 	var frame RuntimeBrowserFrame
 	if err := webSocketOperation(ctx, session.connection.SetReadDeadline, func() error {
-		return runtimeBrowserFrameCodec.Receive(session.connection, &frame)
+		return webSocketFrameCodec.Receive(session.connection, (*webSocketFrame)(&frame))
 	}); err != nil {
 		return nil, err
 	}
@@ -183,11 +185,12 @@ func (s *AgentService) connectBrowser(ctx context.Context, taskID string, compre
 	if err != nil {
 		return nil, err
 	}
+	query := endpoint.Query()
+	query.Set("workspace_id", s.workspaceID)
 	if readOnly {
-		query := endpoint.Query()
 		query.Set("mode", "view")
-		endpoint.RawQuery = query.Encode()
 	}
+	endpoint.RawQuery = query.Encode()
 	origin := endpoint.Scheme + "://" + endpoint.Host
 	if endpoint.Scheme == "https" {
 		endpoint.Scheme = "wss"

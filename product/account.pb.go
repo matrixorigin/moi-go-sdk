@@ -1579,6 +1579,7 @@ func (x *ServiceAccountWorkspace) GetRemoteVersion() string {
 type ServiceAccountWorkspaceList struct {
 	state         protoimpl.MessageState     `protogen:"open.v1"`
 	Items         []*ServiceAccountWorkspace `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	NextCursor    string                     `protobuf:"bytes,2,opt,name=next_cursor,json=nextCursor,proto3" json:"next_cursor,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1618,6 +1619,13 @@ func (x *ServiceAccountWorkspaceList) GetItems() []*ServiceAccountWorkspace {
 		return x.Items
 	}
 	return nil
+}
+
+func (x *ServiceAccountWorkspaceList) GetNextCursor() string {
+	if x != nil {
+		return x.NextCursor
+	}
+	return ""
 }
 
 type ServiceAccountRole struct {
@@ -1927,9 +1935,11 @@ const file_product_account_proto_rawDesc = "" +
 	"\x17ServiceAccountWorkspace\x12!\n" +
 	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12%\n" +
-	"\x0eremote_version\x18\x03 \x01(\tR\rremoteVersion\"d\n" +
+	"\x0eremote_version\x18\x03 \x01(\tR\rremoteVersion\"\x85\x01\n" +
 	"\x1bServiceAccountWorkspaceList\x12E\n" +
-	"\x05items\x18\x01 \x03(\v2/.matrixflow.sdk.product.ServiceAccountWorkspaceR\x05items\"P\n" +
+	"\x05items\x18\x01 \x03(\v2/.matrixflow.sdk.product.ServiceAccountWorkspaceR\x05items\x12\x1f\n" +
+	"\vnext_cursor\x18\x02 \x01(\tR\n" +
+	"nextCursor\"P\n" +
 	"\x12ServiceAccountRole\x12\x17\n" +
 	"\arole_id\x18\x01 \x01(\x03R\x06roleId\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\"\x81\x01\n" +

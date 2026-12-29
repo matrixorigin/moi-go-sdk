@@ -123,7 +123,7 @@ var (
 	ErrEmailRequired                   = &Error{Code: "ErrEmailRequired", Message: "email is required"}
 	ErrMobileRequired                  = &Error{Code: "ErrMobileRequired", Message: "mobile number is required"}
 	ErrInvitationContactRequired       = &Error{Code: "ErrInvitationContactRequired", Message: "exactly one invitation contact is required"}
-	ErrInvitationContactConflict       = &Error{Code: "ErrInvitationContactConflict", Message: "email, mobile number, and github login cannot be combined"}
+	ErrInvitationContactConflict       = &Error{Code: "ErrInvitationContactConflict", Message: "email, mobile number, GitHub login, and SSO account cannot be combined"}
 	ErrInvitationGitHubLoginInvalid    = &Error{Code: "ErrInvitationGitHubLoginInvalid", Message: "github login must be 1-39 letters, digits, or hyphens and cannot start or end with a hyphen"}
 	ErrInvitationMobileNumberInvalid   = &Error{Code: "ErrInvitationMobileNumberInvalid", Message: "invitation mobile number must be an 11-digit mainland China number"}
 	ErrInvitationAccountInvalid        = &Error{Code: "ErrInvitationAccountInvalid", Message: "invitation account must be a non-blank single-line value without padded or embedded whitespace"}

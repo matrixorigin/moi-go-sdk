@@ -26,6 +26,7 @@ const (
 
 // Client is the MOI product-level SDK client.
 type Client struct {
+	watermarks              watermarkStore
 	endpoint                string
 	apiKey                  atomic.Pointer[string]
 	token                   atomic.Pointer[string]
@@ -151,9 +152,7 @@ func (c *Client) Agents(workspaceID string) *AgentService {
 	return &AgentService{workspaceService{client: c, workspaceID: workspaceID}}
 }
 
-// Webapp returns the route-aligned escape hatch for the anonymous public
-// Agent Webapp protocol. Prefer typed AgentHandle helpers for publisher
-// user-facing workflows; never attach product credentials to public link calls.
+// Webapp reads public Agent publication pages without product credentials.
 func (c *Client) Webapp() *WebappService { return &WebappService{client: c} }
 
 // Runners manages workspace execution runners.
@@ -299,7 +298,7 @@ func (c *Client) doURLWithHeaders(ctx context.Context, method, endpointURL, work
 		req.Header[name] = values
 	}
 	c.applyWorkspaceScope(req.Header, workspaceID)
-	resp, err := c.httpClient.Do(req)
+	resp, err := c.doWithWatermark(c.httpClient, req)
 	if err != nil {
 		return productTransportError(ctx, err)
 	}
@@ -343,10 +342,6 @@ func (c *Client) doStreamWithAccept(ctx context.Context, method, path, workspace
 }
 
 func (c *Client) doStreamURL(ctx context.Context, method, endpointURL, workspaceID string, body any, accept string, noRedirect bool) (*StreamResponse, error) {
-	return c.doStreamURLWithAuthentication(ctx, method, endpointURL, workspaceID, body, accept, noRedirect, true)
-}
-
-func (c *Client) doStreamURLWithAuthentication(ctx context.Context, method, endpointURL, workspaceID string, body any, accept string, noRedirect bool, authenticate bool) (*StreamResponse, error) {
 	var bodyReader io.Reader
 	if body != nil {
 		data, err := json.Marshal(body)
@@ -367,9 +362,7 @@ func (c *Client) doStreamURLWithAuthentication(ctx context.Context, method, endp
 		}
 		return nil, fmt.Errorf("create product stream request: %w", err)
 	}
-	if authenticate {
-		c.applyAuth(req)
-	}
+	c.applyAuth(req)
 	if workspaceID != "" {
 		req.Header.Set(headerWorkspaceID, workspaceID)
 	}
@@ -386,16 +379,7 @@ func (c *Client) doStreamURLWithAuthentication(ctx context.Context, method, endp
 		modifier(req)
 	}
 	c.applyWorkspaceScope(req.Header, workspaceID)
-	if !authenticate {
-		clearPublicProductHeaders(req.Header)
-	}
-	httpClient := c.httpClient
-	if !authenticate && httpClient.Jar != nil {
-		httpClone := *httpClient
-		httpClone.Jar = nil
-		httpClient = &httpClone
-	}
-	resp, err := c.doStreamRequest(httpClient, req, cancel, noRedirect)
+	resp, err := c.doStreamRequest(c.httpClient, req, cancel, noRedirect)
 	if err != nil {
 		if cancel != nil {
 			cancel()
@@ -431,14 +415,14 @@ func (c *Client) doStreamRequest(httpClient *http.Client, req *http.Request, can
 		httpClient = &redirected
 	}
 	if c.timeout <= 0 {
-		return httpClient.Do(req)
+		return c.doWithWatermark(httpClient, req)
 	}
 	result := make(chan struct {
 		resp *http.Response
 		err  error
 	}, 1)
 	go func() {
-		resp, err := httpClient.Do(req)
+		resp, err := c.doWithWatermark(httpClient, req)
 		result <- struct {
 			resp *http.Response
 			err  error
@@ -484,7 +468,7 @@ func (c *Client) doRaw(ctx context.Context, method, path, workspaceID string, bo
 		modifier(req)
 	}
 	c.applyWorkspaceScope(req.Header, workspaceID)
-	resp, err := c.httpClient.Do(req)
+	resp, err := c.doWithWatermark(c.httpClient, req)
 	if err != nil {
 		return productTransportError(ctx, err)
 	}

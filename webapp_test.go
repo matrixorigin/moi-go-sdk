@@ -1,54 +1,68 @@
 package sdk
 
 import (
-	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
-	"reflect"
+	"slices"
+	"strings"
 	"testing"
 )
 
-func TestWebappForkConversationUsesPublicRoute(t *testing.T) {
-	var received map[string]any
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost || r.URL.EscapedPath() != "/newmoi/public/webapp/conversations/conversation%2F1/forks" {
-			t.Errorf("request=%s %s", r.Method, r.URL.EscapedPath())
+func TestWebappRouteMappings(t *testing.T) {
+	var routes []RouteMapping
+	for _, route := range RouteMappings() {
+		if strings.HasPrefix(route.SDKMethod, "Client.Webapp().") {
+			routes = append(routes, route)
 		}
-		if r.URL.Query().Get("webapp") != "agent-1" || r.URL.Query().Get("t") != "link token/+" || r.URL.Query().Get("s") != "session token/+" {
-			t.Errorf("query=%v", r.URL.Query())
-		}
-		if err := json.NewDecoder(r.Body).Decode(&received); err != nil {
-			t.Fatal(err)
-		}
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusCreated)
-		_, _ = w.Write([]byte(`{"code":0,"data":{"conversation_id":"conversation/2","title":"Forked answer","updated_at":"2026-11-10T01:02:03Z"}}`))
+	}
+	want := []RouteMapping{{
+		Language: "go", SDKMethod: "Client.Webapp().Current",
+		Method: http.MethodGet, Path: "/newmoi/workspaces/:id/publications/current", Kind: "read",
+	}}
+	if !slices.Equal(routes, want) {
+		t.Fatalf("Webapp routes = %+v, want %+v", routes, want)
+	}
+}
+
+func TestWebappCurrentRejectsInvalidLocator(t *testing.T) {
+	client, err := New("https://example.invalid", WithUnauthenticated(), WithRequestModifier(func(*http.Request) {
+		t.Fatal("invalid locator reached request preparation")
 	}))
-	t.Cleanup(server.Close)
-
-	client, err := New(server.URL+"/newmoi", WithAPIKey("unused-product-key"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = client.Close() })
+	defer client.Close()
+	const link = "Abcdefghijklmnopqrst_-"
+	for _, ws := range []string{"", "..", "ws/workspace", strings.Repeat("w", 65), "ws\n"} {
+		if _, err := client.Webapp().Current(t.Context(), ws, link); !errors.Is(err, ErrWorkspaceRequired) {
+			t.Errorf("workspace %q: %v", ws, err)
+		}
+	}
+	for _, bad := range []string{"", link[:21], link + "a", strings.Repeat("!", 22), link + "\n"} {
+		if _, err := client.Webapp().Current(t.Context(), "workspace-1", bad); !errors.Is(err, ErrIDRequired) {
+			t.Errorf("link %q: %v", bad, err)
+		}
+	}
+}
 
-	result, err := client.Webapp().ForkConversation(
-		t.Context(),
-		"conversation/1",
-		map[string]any{"request_id": "request-1", "source_message_id": "message-1", "title": "Forked answer"},
-		WithQueryParam("webapp", "agent-1"),
-		WithQueryParam("t", "link token/+"),
-		WithQueryParam("s", "session token/+"),
-	)
+func TestWebappCurrentDoesNotFollowRedirect(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/elsewhere" {
+			t.Error("publication redirect was followed")
+			return
+		}
+		http.Redirect(w, r, "/elsewhere", http.StatusFound)
+	}))
+	defer server.Close()
+	client, err := New(server.URL+"/newmoi", WithUnauthenticated())
 	if err != nil {
 		t.Fatal(err)
 	}
-	expectedRequest := map[string]any{"request_id": "request-1", "source_message_id": "message-1", "title": "Forked answer"}
-	if !reflect.DeepEqual(received, expectedRequest) {
-		t.Fatalf("body=%v", received)
-	}
-	value, ok := result.AsMap()
-	if !ok || value["conversation_id"] != "conversation/2" || value["title"] != "Forked answer" {
-		t.Fatalf("result=%v", result)
+	defer client.Close()
+	_, err = client.Webapp().Current(t.Context(), "workspace-1", "Abcdefghijklmnopqrst_-")
+	var failure *Error
+	if !errors.As(err, &failure) || failure.Status != http.StatusFound || failure.Code != CodeErrResponseInvalid {
+		t.Fatalf("unexpected redirect result: %v", err)
 	}
 }

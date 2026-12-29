@@ -18,6 +18,13 @@ func TestAddedRoutesPreserveWireContracts(t *testing.T) {
 			case "PUT /newmoi/workspaces/workspace/llm/backends/1/endpoints/2/status":
 				w.WriteHeader(http.StatusNoContent)
 			case "GET /api/v1/service-accounts/workspaces":
+				if r.URL.RawQuery == "" {
+					io.WriteString(w, `{"items":[],"next_cursor":"d3MtMQ"}`)
+					return
+				}
+				if r.URL.Query().Get("cursor") != "d3MtMQ" {
+					t.Errorf("unexpected page: %s", r.URL)
+				}
 				io.WriteString(w, `{"items":[{"workspace_id":"workspace","display_name":"Workspace","remote_version":"v1"}]}`)
 			case "POST /api/v1/mcp/http":
 				io.WriteString(w, `{"jsonrpc":"2.0","id":"rpc","result":{"tools":[]}}`)
@@ -37,7 +44,11 @@ func TestAddedRoutesPreserveWireContracts(t *testing.T) {
 		if err := client.Models("workspace").SetWorkspaceLLMEndpointStatus(t.Context(), 1, 2, 1); err != nil {
 			t.Fatal(err)
 		}
-		list, err := client.System().ServiceAccountWorkspaces(t.Context())
+		page, err := client.System().ServiceAccountWorkspaces(t.Context(), "")
+		if err != nil || page.GetNextCursor() != "d3MtMQ" {
+			t.Fatalf("first page=%v err=%v", page, err)
+		}
+		list, err := client.System().ServiceAccountWorkspaces(t.Context(), page.GetNextCursor())
 		if err != nil || len(list.GetItems()) != 1 || list.GetItems()[0].GetRemoteVersion() != "v1" {
 			t.Fatalf("provisioner=%v err=%v", list, err)
 		}

@@ -1044,8 +1044,6 @@ type SemanticModelSource struct {
 	KbResourceId            string                 `protobuf:"bytes,7,opt,name=kb_resource_id,proto3" json:"kb_resource_id,omitempty"`
 	SourceFileId            string                 `protobuf:"bytes,8,opt,name=source_file_id,proto3" json:"source_file_id,omitempty"`
 	KbFileId                string                 `protobuf:"bytes,9,opt,name=kb_file_id,proto3" json:"kb_file_id,omitempty"`
-	SourceTableId           int64                  `protobuf:"varint,10,opt,name=source_table_id,proto3" json:"source_table_id,omitempty"`
-	KbTableId               int64                  `protobuf:"varint,11,opt,name=kb_table_id,proto3" json:"kb_table_id,omitempty"`
 	DisplayName             string                 `protobuf:"bytes,12,opt,name=display_name,proto3" json:"display_name,omitempty"`
 	Path                    []string               `protobuf:"bytes,13,rep,name=path,proto3" json:"path,omitempty"`
 	SourcePath              string                 `protobuf:"bytes,14,opt,name=source_path,proto3" json:"source_path,omitempty"`
@@ -1065,7 +1063,6 @@ type SemanticModelSource struct {
 	UpdatedAt               int64                  `protobuf:"varint,30,opt,name=updated_at,proto3" json:"updated_at,omitempty"`
 	Error                   string                 `protobuf:"bytes,31,opt,name=error,proto3" json:"error,omitempty"`
 	GovernanceStatus        string                 `protobuf:"bytes,32,opt,name=governance_status,proto3" json:"governance_status,omitempty"`
-	LegacyOrigin            string                 `protobuf:"bytes,33,opt,name=legacy_origin,proto3" json:"legacy_origin,omitempty"`
 	unknownFields           protoimpl.UnknownFields
 	sizeCache               protoimpl.SizeCache
 }
@@ -1161,20 +1158,6 @@ func (x *SemanticModelSource) GetKbFileId() string {
 		return x.KbFileId
 	}
 	return ""
-}
-
-func (x *SemanticModelSource) GetSourceTableId() int64 {
-	if x != nil {
-		return x.SourceTableId
-	}
-	return 0
-}
-
-func (x *SemanticModelSource) GetKbTableId() int64 {
-	if x != nil {
-		return x.KbTableId
-	}
-	return 0
 }
 
 func (x *SemanticModelSource) GetDisplayName() string {
@@ -1310,13 +1293,6 @@ func (x *SemanticModelSource) GetGovernanceStatus() string {
 	return ""
 }
 
-func (x *SemanticModelSource) GetLegacyOrigin() string {
-	if x != nil {
-		return x.LegacyOrigin
-	}
-	return ""
-}
-
 type KnowledgeBaseSourceJobRun struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	JobId               string                 `protobuf:"bytes,1,opt,name=job_id,proto3" json:"job_id,omitempty"`
@@ -1329,8 +1305,8 @@ type KnowledgeBaseSourceJobRun struct {
 	WorkflowExecutionId string                 `protobuf:"bytes,8,opt,name=workflow_execution_id,proto3" json:"workflow_execution_id,omitempty"`
 	SourceFileId        string                 `protobuf:"bytes,9,opt,name=source_file_id,proto3" json:"source_file_id,omitempty"`
 	KbFileId            string                 `protobuf:"bytes,10,opt,name=kb_file_id,proto3" json:"kb_file_id,omitempty"`
-	SourceTableId       int64                  `protobuf:"varint,11,opt,name=source_table_id,proto3" json:"source_table_id,omitempty"`
-	KbTableId           int64                  `protobuf:"varint,12,opt,name=kb_table_id,proto3" json:"kb_table_id,omitempty"`
+	DbName              string                 `protobuf:"bytes,18,opt,name=db_name,proto3" json:"db_name,omitempty"`
+	TableName           string                 `protobuf:"bytes,19,opt,name=table_name,proto3" json:"table_name,omitempty"`
 	RetryCount          int64                  `protobuf:"varint,13,opt,name=retry_count,proto3" json:"retry_count,omitempty"`
 	NextRetryAt         int64                  `protobuf:"varint,14,opt,name=next_retry_at,proto3" json:"next_retry_at,omitempty"`
 	Error               string                 `protobuf:"bytes,15,opt,name=error,proto3" json:"error,omitempty"`
@@ -1440,18 +1416,18 @@ func (x *KnowledgeBaseSourceJobRun) GetKbFileId() string {
 	return ""
 }
 
-func (x *KnowledgeBaseSourceJobRun) GetSourceTableId() int64 {
+func (x *KnowledgeBaseSourceJobRun) GetDbName() string {
 	if x != nil {
-		return x.SourceTableId
+		return x.DbName
 	}
-	return 0
+	return ""
 }
 
-func (x *KnowledgeBaseSourceJobRun) GetKbTableId() int64 {
+func (x *KnowledgeBaseSourceJobRun) GetTableName() string {
 	if x != nil {
-		return x.KbTableId
+		return x.TableName
 	}
-	return 0
+	return ""
 }
 
 func (x *KnowledgeBaseSourceJobRun) GetRetryCount() int64 {
@@ -1496,8 +1472,8 @@ type KnowledgeBaseSourceJobView struct {
 	JobStatus         string                 `protobuf:"bytes,3,opt,name=job_status,proto3" json:"job_status,omitempty"`
 	SourceFileId      string                 `protobuf:"bytes,4,opt,name=source_file_id,proto3" json:"source_file_id,omitempty"`
 	KbFileId          string                 `protobuf:"bytes,5,opt,name=kb_file_id,proto3" json:"kb_file_id,omitempty"`
-	SourceTableId     int64                  `protobuf:"varint,6,opt,name=source_table_id,proto3" json:"source_table_id,omitempty"`
-	KbTableId         int64                  `protobuf:"varint,7,opt,name=kb_table_id,proto3" json:"kb_table_id,omitempty"`
+	DbName            string                 `protobuf:"bytes,12,opt,name=db_name,proto3" json:"db_name,omitempty"`
+	TableName         string                 `protobuf:"bytes,13,opt,name=table_name,proto3" json:"table_name,omitempty"`
 	Error             string                 `protobuf:"bytes,8,opt,name=error,proto3" json:"error,omitempty"`
 	UpdatedAt         int64                  `protobuf:"varint,9,opt,name=updated_at,proto3" json:"updated_at,omitempty"`
 	ReconcileRequired bool                   `protobuf:"varint,10,opt,name=reconcile_required,proto3" json:"reconcile_required,omitempty"`
@@ -1571,18 +1547,18 @@ func (x *KnowledgeBaseSourceJobView) GetKbFileId() string {
 	return ""
 }
 
-func (x *KnowledgeBaseSourceJobView) GetSourceTableId() int64 {
+func (x *KnowledgeBaseSourceJobView) GetDbName() string {
 	if x != nil {
-		return x.SourceTableId
+		return x.DbName
 	}
-	return 0
+	return ""
 }
 
-func (x *KnowledgeBaseSourceJobView) GetKbTableId() int64 {
+func (x *KnowledgeBaseSourceJobView) GetTableName() string {
 	if x != nil {
-		return x.KbTableId
+		return x.TableName
 	}
-	return 0
+	return ""
 }
 
 func (x *KnowledgeBaseSourceJobView) GetError() string {
@@ -1734,14 +1710,14 @@ func (x *SemanticModelEmptyResult) GetDataDomain() *KnowledgeBaseDataDomain {
 }
 
 type SemanticModelAppendSourcesResult struct {
-	state                   protoimpl.MessageState       `protogen:"open.v1"`
-	DataDomain              *KnowledgeBaseDataDomain     `protobuf:"bytes,1,opt,name=data_domain,proto3" json:"data_domain,omitempty"`
-	Sources                 []*SemanticModelSource       `protobuf:"bytes,2,rep,name=sources,proto3" json:"sources,omitempty"`
-	Jobs                    []*KnowledgeBaseSourceJobRun `protobuf:"bytes,3,rep,name=jobs,proto3" json:"jobs,omitempty"`
-	SkippedExistingFileIds  []string                     `protobuf:"bytes,4,rep,name=skipped_existing_file_ids,proto3" json:"skipped_existing_file_ids,omitempty"`
-	SkippedExistingTableIds []int64                      `protobuf:"varint,5,rep,packed,name=skipped_existing_table_ids,proto3" json:"skipped_existing_table_ids,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	state                  protoimpl.MessageState       `protogen:"open.v1"`
+	DataDomain             *KnowledgeBaseDataDomain     `protobuf:"bytes,1,opt,name=data_domain,proto3" json:"data_domain,omitempty"`
+	Sources                []*SemanticModelSource       `protobuf:"bytes,2,rep,name=sources,proto3" json:"sources,omitempty"`
+	Jobs                   []*KnowledgeBaseSourceJobRun `protobuf:"bytes,3,rep,name=jobs,proto3" json:"jobs,omitempty"`
+	SkippedExistingFileIds []string                     `protobuf:"bytes,4,rep,name=skipped_existing_file_ids,proto3" json:"skipped_existing_file_ids,omitempty"`
+	SkippedExistingTables  []*KnowledgeTableName        `protobuf:"bytes,6,rep,name=skipped_existing_tables,proto3" json:"skipped_existing_tables,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *SemanticModelAppendSourcesResult) Reset() {
@@ -1802,23 +1778,24 @@ func (x *SemanticModelAppendSourcesResult) GetSkippedExistingFileIds() []string 
 	return nil
 }
 
-func (x *SemanticModelAppendSourcesResult) GetSkippedExistingTableIds() []int64 {
+func (x *SemanticModelAppendSourcesResult) GetSkippedExistingTables() []*KnowledgeTableName {
 	if x != nil {
-		return x.SkippedExistingTableIds
+		return x.SkippedExistingTables
 	}
 	return nil
 }
 
 type SemanticModelSourceListResult struct {
-	state                  protoimpl.MessageState `protogen:"open.v1"`
-	Items                  []*SemanticModelSource `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
-	Total                  int32                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
-	LegacyBackfillRequired bool                   `protobuf:"varint,3,opt,name=legacy_backfill_required,proto3" json:"legacy_backfill_required,omitempty"`
-	Page                   int32                  `protobuf:"varint,4,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize               int32                  `protobuf:"varint,5,opt,name=page_size,proto3" json:"page_size,omitempty"`
-	DisplayStatus          string                 `protobuf:"bytes,6,opt,name=display_status,proto3" json:"display_status,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*SemanticModelSource `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	Total         int32                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	Page          int32                  `protobuf:"varint,4,opt,name=page,proto3" json:"page,omitempty"`
+	PageSize      int32                  `protobuf:"varint,5,opt,name=page_size,proto3" json:"page_size,omitempty"`
+	DisplayStatus string                 `protobuf:"bytes,6,opt,name=display_status,proto3" json:"display_status,omitempty"`
+	FileCount     int32                  `protobuf:"varint,7,opt,name=file_count,proto3" json:"file_count,omitempty"`
+	TableCount    int32                  `protobuf:"varint,8,opt,name=table_count,proto3" json:"table_count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SemanticModelSourceListResult) Reset() {
@@ -1865,13 +1842,6 @@ func (x *SemanticModelSourceListResult) GetTotal() int32 {
 	return 0
 }
 
-func (x *SemanticModelSourceListResult) GetLegacyBackfillRequired() bool {
-	if x != nil {
-		return x.LegacyBackfillRequired
-	}
-	return false
-}
-
 func (x *SemanticModelSourceListResult) GetPage() int32 {
 	if x != nil {
 		return x.Page
@@ -1891,6 +1861,20 @@ func (x *SemanticModelSourceListResult) GetDisplayStatus() string {
 		return x.DisplayStatus
 	}
 	return ""
+}
+
+func (x *SemanticModelSourceListResult) GetFileCount() int32 {
+	if x != nil {
+		return x.FileCount
+	}
+	return 0
+}
+
+func (x *SemanticModelSourceListResult) GetTableCount() int32 {
+	if x != nil {
+		return x.TableCount
+	}
+	return 0
 }
 
 type SemanticModelSourceSelectionPreviewResult struct {
@@ -2013,17 +1997,69 @@ func (x *SemanticModelSourceJobListResult) GetReconcileRequired() bool {
 	return false
 }
 
+type KnowledgeTableName struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	DbName        string                 `protobuf:"bytes,1,opt,name=db_name,proto3" json:"db_name,omitempty"`
+	TableName     string                 `protobuf:"bytes,2,opt,name=table_name,proto3" json:"table_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KnowledgeTableName) Reset() {
+	*x = KnowledgeTableName{}
+	mi := &file_product_semantic_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KnowledgeTableName) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KnowledgeTableName) ProtoMessage() {}
+
+func (x *KnowledgeTableName) ProtoReflect() protoreflect.Message {
+	mi := &file_product_semantic_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KnowledgeTableName.ProtoReflect.Descriptor instead.
+func (*KnowledgeTableName) Descriptor() ([]byte, []int) {
+	return file_product_semantic_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *KnowledgeTableName) GetDbName() string {
+	if x != nil {
+		return x.DbName
+	}
+	return ""
+}
+
+func (x *KnowledgeTableName) GetTableName() string {
+	if x != nil {
+		return x.TableName
+	}
+	return ""
+}
+
 type SemanticModelSourceExistenceResult struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	FileIds       []string               `protobuf:"bytes,1,rep,name=file_ids,proto3" json:"file_ids,omitempty"`
-	TableIds      []int64                `protobuf:"varint,2,rep,packed,name=table_ids,proto3" json:"table_ids,omitempty"`
+	Tables        []*KnowledgeTableName  `protobuf:"bytes,3,rep,name=tables,proto3" json:"tables,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SemanticModelSourceExistenceResult) Reset() {
 	*x = SemanticModelSourceExistenceResult{}
-	mi := &file_product_semantic_proto_msgTypes[23]
+	mi := &file_product_semantic_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2035,7 +2071,7 @@ func (x *SemanticModelSourceExistenceResult) String() string {
 func (*SemanticModelSourceExistenceResult) ProtoMessage() {}
 
 func (x *SemanticModelSourceExistenceResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[23]
+	mi := &file_product_semantic_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2048,7 +2084,7 @@ func (x *SemanticModelSourceExistenceResult) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use SemanticModelSourceExistenceResult.ProtoReflect.Descriptor instead.
 func (*SemanticModelSourceExistenceResult) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{23}
+	return file_product_semantic_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *SemanticModelSourceExistenceResult) GetFileIds() []string {
@@ -2058,9 +2094,9 @@ func (x *SemanticModelSourceExistenceResult) GetFileIds() []string {
 	return nil
 }
 
-func (x *SemanticModelSourceExistenceResult) GetTableIds() []int64 {
+func (x *SemanticModelSourceExistenceResult) GetTables() []*KnowledgeTableName {
 	if x != nil {
-		return x.TableIds
+		return x.Tables
 	}
 	return nil
 }
@@ -2076,7 +2112,7 @@ type SemanticModelSourcePreview struct {
 
 func (x *SemanticModelSourcePreview) Reset() {
 	*x = SemanticModelSourcePreview{}
-	mi := &file_product_semantic_proto_msgTypes[24]
+	mi := &file_product_semantic_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2088,7 +2124,7 @@ func (x *SemanticModelSourcePreview) String() string {
 func (*SemanticModelSourcePreview) ProtoMessage() {}
 
 func (x *SemanticModelSourcePreview) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[24]
+	mi := &file_product_semantic_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2101,7 +2137,7 @@ func (x *SemanticModelSourcePreview) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SemanticModelSourcePreview.ProtoReflect.Descriptor instead.
 func (*SemanticModelSourcePreview) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{24}
+	return file_product_semantic_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *SemanticModelSourcePreview) GetAvailable() bool {
@@ -2139,7 +2175,7 @@ type SemanticModelSourceFileInfo struct {
 
 func (x *SemanticModelSourceFileInfo) Reset() {
 	*x = SemanticModelSourceFileInfo{}
-	mi := &file_product_semantic_proto_msgTypes[25]
+	mi := &file_product_semantic_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2151,7 +2187,7 @@ func (x *SemanticModelSourceFileInfo) String() string {
 func (*SemanticModelSourceFileInfo) ProtoMessage() {}
 
 func (x *SemanticModelSourceFileInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[25]
+	mi := &file_product_semantic_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2164,7 +2200,7 @@ func (x *SemanticModelSourceFileInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SemanticModelSourceFileInfo.ProtoReflect.Descriptor instead.
 func (*SemanticModelSourceFileInfo) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{25}
+	return file_product_semantic_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *SemanticModelSourceFileInfo) GetTags() []string {
@@ -2221,7 +2257,7 @@ type SemanticModelSegmentStatus struct {
 
 func (x *SemanticModelSegmentStatus) Reset() {
 	*x = SemanticModelSegmentStatus{}
-	mi := &file_product_semantic_proto_msgTypes[26]
+	mi := &file_product_semantic_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2233,7 +2269,7 @@ func (x *SemanticModelSegmentStatus) String() string {
 func (*SemanticModelSegmentStatus) ProtoMessage() {}
 
 func (x *SemanticModelSegmentStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[26]
+	mi := &file_product_semantic_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2246,7 +2282,7 @@ func (x *SemanticModelSegmentStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SemanticModelSegmentStatus.ProtoReflect.Descriptor instead.
 func (*SemanticModelSegmentStatus) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{26}
+	return file_product_semantic_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *SemanticModelSegmentStatus) GetAvailable() bool {
@@ -2304,7 +2340,7 @@ type SemanticModelSegment struct {
 
 func (x *SemanticModelSegment) Reset() {
 	*x = SemanticModelSegment{}
-	mi := &file_product_semantic_proto_msgTypes[27]
+	mi := &file_product_semantic_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2316,7 +2352,7 @@ func (x *SemanticModelSegment) String() string {
 func (*SemanticModelSegment) ProtoMessage() {}
 
 func (x *SemanticModelSegment) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[27]
+	mi := &file_product_semantic_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2329,7 +2365,7 @@ func (x *SemanticModelSegment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SemanticModelSegment.ProtoReflect.Descriptor instead.
 func (*SemanticModelSegment) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{27}
+	return file_product_semantic_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *SemanticModelSegment) GetSegmentId() string {
@@ -2489,7 +2525,7 @@ type SemanticModelDocumentSegment struct {
 
 func (x *SemanticModelDocumentSegment) Reset() {
 	*x = SemanticModelDocumentSegment{}
-	mi := &file_product_semantic_proto_msgTypes[28]
+	mi := &file_product_semantic_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2501,7 +2537,7 @@ func (x *SemanticModelDocumentSegment) String() string {
 func (*SemanticModelDocumentSegment) ProtoMessage() {}
 
 func (x *SemanticModelDocumentSegment) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[28]
+	mi := &file_product_semantic_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2514,7 +2550,7 @@ func (x *SemanticModelDocumentSegment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SemanticModelDocumentSegment.ProtoReflect.Descriptor instead.
 func (*SemanticModelDocumentSegment) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{28}
+	return file_product_semantic_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *SemanticModelDocumentSegment) GetSegmentId() string {
@@ -2643,7 +2679,7 @@ type SemanticModelSourceDocument struct {
 
 func (x *SemanticModelSourceDocument) Reset() {
 	*x = SemanticModelSourceDocument{}
-	mi := &file_product_semantic_proto_msgTypes[29]
+	mi := &file_product_semantic_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2655,7 +2691,7 @@ func (x *SemanticModelSourceDocument) String() string {
 func (*SemanticModelSourceDocument) ProtoMessage() {}
 
 func (x *SemanticModelSourceDocument) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[29]
+	mi := &file_product_semantic_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2668,7 +2704,7 @@ func (x *SemanticModelSourceDocument) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SemanticModelSourceDocument.ProtoReflect.Descriptor instead.
 func (*SemanticModelSourceDocument) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{29}
+	return file_product_semantic_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *SemanticModelSourceDocument) GetSource() *SemanticModelSource {
@@ -2722,7 +2758,7 @@ type SemanticModelSegmentMutationResult struct {
 
 func (x *SemanticModelSegmentMutationResult) Reset() {
 	*x = SemanticModelSegmentMutationResult{}
-	mi := &file_product_semantic_proto_msgTypes[30]
+	mi := &file_product_semantic_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2734,7 +2770,7 @@ func (x *SemanticModelSegmentMutationResult) String() string {
 func (*SemanticModelSegmentMutationResult) ProtoMessage() {}
 
 func (x *SemanticModelSegmentMutationResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[30]
+	mi := &file_product_semantic_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2747,7 +2783,7 @@ func (x *SemanticModelSegmentMutationResult) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use SemanticModelSegmentMutationResult.ProtoReflect.Descriptor instead.
 func (*SemanticModelSegmentMutationResult) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{30}
+	return file_product_semantic_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *SemanticModelSegmentMutationResult) GetDocument() *SemanticModelSourceDocument {
@@ -2766,7 +2802,7 @@ type SemanticModelSourceGovernanceResult struct {
 
 func (x *SemanticModelSourceGovernanceResult) Reset() {
 	*x = SemanticModelSourceGovernanceResult{}
-	mi := &file_product_semantic_proto_msgTypes[31]
+	mi := &file_product_semantic_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2778,7 +2814,7 @@ func (x *SemanticModelSourceGovernanceResult) String() string {
 func (*SemanticModelSourceGovernanceResult) ProtoMessage() {}
 
 func (x *SemanticModelSourceGovernanceResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[31]
+	mi := &file_product_semantic_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2791,7 +2827,7 @@ func (x *SemanticModelSourceGovernanceResult) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use SemanticModelSourceGovernanceResult.ProtoReflect.Descriptor instead.
 func (*SemanticModelSourceGovernanceResult) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{31}
+	return file_product_semantic_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *SemanticModelSourceGovernanceResult) GetSource() *SemanticModelSource {
@@ -2814,7 +2850,7 @@ type SemanticModelImportEntry struct {
 
 func (x *SemanticModelImportEntry) Reset() {
 	*x = SemanticModelImportEntry{}
-	mi := &file_product_semantic_proto_msgTypes[32]
+	mi := &file_product_semantic_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2826,7 +2862,7 @@ func (x *SemanticModelImportEntry) String() string {
 func (*SemanticModelImportEntry) ProtoMessage() {}
 
 func (x *SemanticModelImportEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[32]
+	mi := &file_product_semantic_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2839,7 +2875,7 @@ func (x *SemanticModelImportEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SemanticModelImportEntry.ProtoReflect.Descriptor instead.
 func (*SemanticModelImportEntry) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{32}
+	return file_product_semantic_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *SemanticModelImportEntry) GetDomain() string {
@@ -2890,7 +2926,7 @@ type SemanticModelImportRequest struct {
 
 func (x *SemanticModelImportRequest) Reset() {
 	*x = SemanticModelImportRequest{}
-	mi := &file_product_semantic_proto_msgTypes[33]
+	mi := &file_product_semantic_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2902,7 +2938,7 @@ func (x *SemanticModelImportRequest) String() string {
 func (*SemanticModelImportRequest) ProtoMessage() {}
 
 func (x *SemanticModelImportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[33]
+	mi := &file_product_semantic_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2915,7 +2951,7 @@ func (x *SemanticModelImportRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SemanticModelImportRequest.ProtoReflect.Descriptor instead.
 func (*SemanticModelImportRequest) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{33}
+	return file_product_semantic_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *SemanticModelImportRequest) GetName() string {
@@ -2967,7 +3003,7 @@ type KnowledgeFindFilesRequest struct {
 
 func (x *KnowledgeFindFilesRequest) Reset() {
 	*x = KnowledgeFindFilesRequest{}
-	mi := &file_product_semantic_proto_msgTypes[34]
+	mi := &file_product_semantic_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2979,7 +3015,7 @@ func (x *KnowledgeFindFilesRequest) String() string {
 func (*KnowledgeFindFilesRequest) ProtoMessage() {}
 
 func (x *KnowledgeFindFilesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[34]
+	mi := &file_product_semantic_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2992,7 +3028,7 @@ func (x *KnowledgeFindFilesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnowledgeFindFilesRequest.ProtoReflect.Descriptor instead.
 func (*KnowledgeFindFilesRequest) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{34}
+	return file_product_semantic_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *KnowledgeFindFilesRequest) GetRequestId() string {
@@ -3037,7 +3073,7 @@ type KnowledgeSourcePage struct {
 
 func (x *KnowledgeSourcePage) Reset() {
 	*x = KnowledgeSourcePage{}
-	mi := &file_product_semantic_proto_msgTypes[35]
+	mi := &file_product_semantic_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3049,7 +3085,7 @@ func (x *KnowledgeSourcePage) String() string {
 func (*KnowledgeSourcePage) ProtoMessage() {}
 
 func (x *KnowledgeSourcePage) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[35]
+	mi := &file_product_semantic_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3062,7 +3098,7 @@ func (x *KnowledgeSourcePage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnowledgeSourcePage.ProtoReflect.Descriptor instead.
 func (*KnowledgeSourcePage) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{35}
+	return file_product_semantic_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *KnowledgeSourcePage) GetSemanticModelId() int64 {
@@ -3119,7 +3155,7 @@ type KnowledgeSearchRequest struct {
 
 func (x *KnowledgeSearchRequest) Reset() {
 	*x = KnowledgeSearchRequest{}
-	mi := &file_product_semantic_proto_msgTypes[36]
+	mi := &file_product_semantic_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3131,7 +3167,7 @@ func (x *KnowledgeSearchRequest) String() string {
 func (*KnowledgeSearchRequest) ProtoMessage() {}
 
 func (x *KnowledgeSearchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[36]
+	mi := &file_product_semantic_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3144,7 +3180,7 @@ func (x *KnowledgeSearchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnowledgeSearchRequest.ProtoReflect.Descriptor instead.
 func (*KnowledgeSearchRequest) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{36}
+	return file_product_semantic_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *KnowledgeSearchRequest) GetRequestId() string {
@@ -3250,7 +3286,7 @@ type KnowledgeReadDocumentRequest struct {
 
 func (x *KnowledgeReadDocumentRequest) Reset() {
 	*x = KnowledgeReadDocumentRequest{}
-	mi := &file_product_semantic_proto_msgTypes[37]
+	mi := &file_product_semantic_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3262,7 +3298,7 @@ func (x *KnowledgeReadDocumentRequest) String() string {
 func (*KnowledgeReadDocumentRequest) ProtoMessage() {}
 
 func (x *KnowledgeReadDocumentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[37]
+	mi := &file_product_semantic_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3275,7 +3311,7 @@ func (x *KnowledgeReadDocumentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnowledgeReadDocumentRequest.ProtoReflect.Descriptor instead.
 func (*KnowledgeReadDocumentRequest) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{37}
+	return file_product_semantic_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *KnowledgeReadDocumentRequest) GetRequestId() string {
@@ -3319,7 +3355,7 @@ type KnowledgeSearchDocumentRequest struct {
 
 func (x *KnowledgeSearchDocumentRequest) Reset() {
 	*x = KnowledgeSearchDocumentRequest{}
-	mi := &file_product_semantic_proto_msgTypes[38]
+	mi := &file_product_semantic_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3331,7 +3367,7 @@ func (x *KnowledgeSearchDocumentRequest) String() string {
 func (*KnowledgeSearchDocumentRequest) ProtoMessage() {}
 
 func (x *KnowledgeSearchDocumentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[38]
+	mi := &file_product_semantic_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3344,7 +3380,7 @@ func (x *KnowledgeSearchDocumentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnowledgeSearchDocumentRequest.ProtoReflect.Descriptor instead.
 func (*KnowledgeSearchDocumentRequest) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{38}
+	return file_product_semantic_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *KnowledgeSearchDocumentRequest) GetRequestId() string {
@@ -3396,7 +3432,7 @@ type KnowledgeSearchImagesRequest struct {
 
 func (x *KnowledgeSearchImagesRequest) Reset() {
 	*x = KnowledgeSearchImagesRequest{}
-	mi := &file_product_semantic_proto_msgTypes[39]
+	mi := &file_product_semantic_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3408,7 +3444,7 @@ func (x *KnowledgeSearchImagesRequest) String() string {
 func (*KnowledgeSearchImagesRequest) ProtoMessage() {}
 
 func (x *KnowledgeSearchImagesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[39]
+	mi := &file_product_semantic_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3421,7 +3457,7 @@ func (x *KnowledgeSearchImagesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnowledgeSearchImagesRequest.ProtoReflect.Descriptor instead.
 func (*KnowledgeSearchImagesRequest) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{39}
+	return file_product_semantic_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *KnowledgeSearchImagesRequest) GetRequestId() string {
@@ -3489,7 +3525,7 @@ type KnowledgeReadEvidenceRequest struct {
 
 func (x *KnowledgeReadEvidenceRequest) Reset() {
 	*x = KnowledgeReadEvidenceRequest{}
-	mi := &file_product_semantic_proto_msgTypes[40]
+	mi := &file_product_semantic_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3501,7 +3537,7 @@ func (x *KnowledgeReadEvidenceRequest) String() string {
 func (*KnowledgeReadEvidenceRequest) ProtoMessage() {}
 
 func (x *KnowledgeReadEvidenceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[40]
+	mi := &file_product_semantic_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3514,7 +3550,7 @@ func (x *KnowledgeReadEvidenceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnowledgeReadEvidenceRequest.ProtoReflect.Descriptor instead.
 func (*KnowledgeReadEvidenceRequest) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{40}
+	return file_product_semantic_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *KnowledgeReadEvidenceRequest) GetRequestId() string {
@@ -3600,7 +3636,7 @@ type KnowledgeLocalEvidenceRead struct {
 
 func (x *KnowledgeLocalEvidenceRead) Reset() {
 	*x = KnowledgeLocalEvidenceRead{}
-	mi := &file_product_semantic_proto_msgTypes[41]
+	mi := &file_product_semantic_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3612,7 +3648,7 @@ func (x *KnowledgeLocalEvidenceRead) String() string {
 func (*KnowledgeLocalEvidenceRead) ProtoMessage() {}
 
 func (x *KnowledgeLocalEvidenceRead) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[41]
+	mi := &file_product_semantic_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3625,7 +3661,7 @@ func (x *KnowledgeLocalEvidenceRead) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnowledgeLocalEvidenceRead.ProtoReflect.Descriptor instead.
 func (*KnowledgeLocalEvidenceRead) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{41}
+	return file_product_semantic_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *KnowledgeLocalEvidenceRead) GetArtifactId() string {
@@ -3677,7 +3713,7 @@ type KnowledgeDescribeTablesRequest struct {
 
 func (x *KnowledgeDescribeTablesRequest) Reset() {
 	*x = KnowledgeDescribeTablesRequest{}
-	mi := &file_product_semantic_proto_msgTypes[42]
+	mi := &file_product_semantic_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3689,7 +3725,7 @@ func (x *KnowledgeDescribeTablesRequest) String() string {
 func (*KnowledgeDescribeTablesRequest) ProtoMessage() {}
 
 func (x *KnowledgeDescribeTablesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[42]
+	mi := &file_product_semantic_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3702,7 +3738,7 @@ func (x *KnowledgeDescribeTablesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnowledgeDescribeTablesRequest.ProtoReflect.Descriptor instead.
 func (*KnowledgeDescribeTablesRequest) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{42}
+	return file_product_semantic_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *KnowledgeDescribeTablesRequest) GetRequestId() string {
@@ -3760,7 +3796,7 @@ type KnowledgeQueryRequest struct {
 
 func (x *KnowledgeQueryRequest) Reset() {
 	*x = KnowledgeQueryRequest{}
-	mi := &file_product_semantic_proto_msgTypes[43]
+	mi := &file_product_semantic_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3772,7 +3808,7 @@ func (x *KnowledgeQueryRequest) String() string {
 func (*KnowledgeQueryRequest) ProtoMessage() {}
 
 func (x *KnowledgeQueryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[43]
+	mi := &file_product_semantic_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3785,7 +3821,7 @@ func (x *KnowledgeQueryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnowledgeQueryRequest.ProtoReflect.Descriptor instead.
 func (*KnowledgeQueryRequest) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{43}
+	return file_product_semantic_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *KnowledgeQueryRequest) GetRequestId() string {
@@ -3836,7 +3872,7 @@ type KnowledgeCiteRequest struct {
 
 func (x *KnowledgeCiteRequest) Reset() {
 	*x = KnowledgeCiteRequest{}
-	mi := &file_product_semantic_proto_msgTypes[44]
+	mi := &file_product_semantic_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3848,7 +3884,7 @@ func (x *KnowledgeCiteRequest) String() string {
 func (*KnowledgeCiteRequest) ProtoMessage() {}
 
 func (x *KnowledgeCiteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[44]
+	mi := &file_product_semantic_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3861,7 +3897,7 @@ func (x *KnowledgeCiteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnowledgeCiteRequest.ProtoReflect.Descriptor instead.
 func (*KnowledgeCiteRequest) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{44}
+	return file_product_semantic_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *KnowledgeCiteRequest) GetRequestId() string {
@@ -3900,7 +3936,7 @@ type KnowledgeRuntimeResult struct {
 
 func (x *KnowledgeRuntimeResult) Reset() {
 	*x = KnowledgeRuntimeResult{}
-	mi := &file_product_semantic_proto_msgTypes[45]
+	mi := &file_product_semantic_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3912,7 +3948,7 @@ func (x *KnowledgeRuntimeResult) String() string {
 func (*KnowledgeRuntimeResult) ProtoMessage() {}
 
 func (x *KnowledgeRuntimeResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[45]
+	mi := &file_product_semantic_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3925,7 +3961,7 @@ func (x *KnowledgeRuntimeResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnowledgeRuntimeResult.ProtoReflect.Descriptor instead.
 func (*KnowledgeRuntimeResult) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{45}
+	return file_product_semantic_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *KnowledgeRuntimeResult) GetCallId() string {
@@ -3974,7 +4010,7 @@ type KnowledgeEmbeddingSetting struct {
 
 func (x *KnowledgeEmbeddingSetting) Reset() {
 	*x = KnowledgeEmbeddingSetting{}
-	mi := &file_product_semantic_proto_msgTypes[46]
+	mi := &file_product_semantic_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3986,7 +4022,7 @@ func (x *KnowledgeEmbeddingSetting) String() string {
 func (*KnowledgeEmbeddingSetting) ProtoMessage() {}
 
 func (x *KnowledgeEmbeddingSetting) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[46]
+	mi := &file_product_semantic_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3999,7 +4035,7 @@ func (x *KnowledgeEmbeddingSetting) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnowledgeEmbeddingSetting.ProtoReflect.Descriptor instead.
 func (*KnowledgeEmbeddingSetting) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{46}
+	return file_product_semantic_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *KnowledgeEmbeddingSetting) GetModel() string {
@@ -4033,7 +4069,7 @@ type KnowledgeEmbeddingSettings struct {
 
 func (x *KnowledgeEmbeddingSettings) Reset() {
 	*x = KnowledgeEmbeddingSettings{}
-	mi := &file_product_semantic_proto_msgTypes[47]
+	mi := &file_product_semantic_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4045,7 +4081,7 @@ func (x *KnowledgeEmbeddingSettings) String() string {
 func (*KnowledgeEmbeddingSettings) ProtoMessage() {}
 
 func (x *KnowledgeEmbeddingSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[47]
+	mi := &file_product_semantic_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4058,7 +4094,7 @@ func (x *KnowledgeEmbeddingSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnowledgeEmbeddingSettings.ProtoReflect.Descriptor instead.
 func (*KnowledgeEmbeddingSettings) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{47}
+	return file_product_semantic_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *KnowledgeEmbeddingSettings) GetText() *KnowledgeEmbeddingSetting {
@@ -4086,7 +4122,7 @@ type KnowledgeEmbeddingUpdateRequest struct {
 
 func (x *KnowledgeEmbeddingUpdateRequest) Reset() {
 	*x = KnowledgeEmbeddingUpdateRequest{}
-	mi := &file_product_semantic_proto_msgTypes[48]
+	mi := &file_product_semantic_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4098,7 +4134,7 @@ func (x *KnowledgeEmbeddingUpdateRequest) String() string {
 func (*KnowledgeEmbeddingUpdateRequest) ProtoMessage() {}
 
 func (x *KnowledgeEmbeddingUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[48]
+	mi := &file_product_semantic_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4111,7 +4147,7 @@ func (x *KnowledgeEmbeddingUpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnowledgeEmbeddingUpdateRequest.ProtoReflect.Descriptor instead.
 func (*KnowledgeEmbeddingUpdateRequest) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{48}
+	return file_product_semantic_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *KnowledgeEmbeddingUpdateRequest) GetText() *KnowledgeEmbeddingSetting {
@@ -4144,7 +4180,7 @@ type KnowledgeEmbeddingUpdateResult struct {
 
 func (x *KnowledgeEmbeddingUpdateResult) Reset() {
 	*x = KnowledgeEmbeddingUpdateResult{}
-	mi := &file_product_semantic_proto_msgTypes[49]
+	mi := &file_product_semantic_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4156,7 +4192,7 @@ func (x *KnowledgeEmbeddingUpdateResult) String() string {
 func (*KnowledgeEmbeddingUpdateResult) ProtoMessage() {}
 
 func (x *KnowledgeEmbeddingUpdateResult) ProtoReflect() protoreflect.Message {
-	mi := &file_product_semantic_proto_msgTypes[49]
+	mi := &file_product_semantic_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4169,7 +4205,7 @@ func (x *KnowledgeEmbeddingUpdateResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnowledgeEmbeddingUpdateResult.ProtoReflect.Descriptor instead.
 func (*KnowledgeEmbeddingUpdateResult) Descriptor() ([]byte, []int) {
-	return file_product_semantic_proto_rawDescGZIP(), []int{49}
+	return file_product_semantic_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *KnowledgeEmbeddingUpdateResult) GetExecutionId() string {
@@ -4273,7 +4309,7 @@ const file_product_semantic_proto_rawDesc = "" +
 	"\x13processed_volume_id\x18\x05 \x01(\x03R\x13processed_volume_id\x12$\n" +
 	"\rensure_status\x18\x06 \x01(\tR\rensure_status\x12,\n" +
 	"\x11last_ensure_error\x18\a \x01(\tR\x11last_ensure_error\x12(\n" +
-	"\x0flast_checked_at\x18\b \x01(\x03R\x0flast_checked_at\"\xde\b\n" +
+	"\x0flast_checked_at\x18\b \x01(\x03R\x0flast_checked_at\"\xab\b\n" +
 	"\x13SemanticModelSource\x12\x16\n" +
 	"\x06row_id\x18\x01 \x01(\tR\x06row_id\x12\x1c\n" +
 	"\tsource_id\x18\x02 \x01(\tR\tsource_id\x12 \n" +
@@ -4285,10 +4321,7 @@ const file_product_semantic_proto_rawDesc = "" +
 	"\x0esource_file_id\x18\b \x01(\tR\x0esource_file_id\x12\x1e\n" +
 	"\n" +
 	"kb_file_id\x18\t \x01(\tR\n" +
-	"kb_file_id\x12(\n" +
-	"\x0fsource_table_id\x18\n" +
-	" \x01(\x03R\x0fsource_table_id\x12 \n" +
-	"\vkb_table_id\x18\v \x01(\x03R\vkb_table_id\x12\"\n" +
+	"kb_file_id\x12\"\n" +
 	"\fdisplay_name\x18\f \x01(\tR\fdisplay_name\x12\x12\n" +
 	"\x04path\x18\r \x03(\tR\x04path\x12 \n" +
 	"\vsource_path\x18\x0e \x01(\tR\vsource_path\x12\x18\n" +
@@ -4319,8 +4352,8 @@ const file_product_semantic_proto_rawDesc = "" +
 	"updated_at\x18\x1e \x01(\x03R\n" +
 	"updated_at\x12\x14\n" +
 	"\x05error\x18\x1f \x01(\tR\x05error\x12,\n" +
-	"\x11governance_status\x18  \x01(\tR\x11governance_status\x12$\n" +
-	"\rlegacy_origin\x18! \x01(\tR\rlegacy_originJ\x04\b\x1a\x10\x1bJ\x04\b\x1b\x10\x1cR\x12segment_version_idR\rindex_version\"\xdf\x04\n" +
+	"\x11governance_status\x18  \x01(\tR\x11governance_statusJ\x04\b\n" +
+	"\x10\vJ\x04\b\v\x10\fJ\x04\b\x1a\x10\x1bJ\x04\b\x1b\x10\x1cJ\x04\b!\x10\"R\x0fsource_table_idR\vkb_table_idR\x12segment_version_idR\rindex_versionR\rlegacy_origin\"\xf7\x04\n" +
 	"\x19KnowledgeBaseSourceJobRun\x12\x16\n" +
 	"\x06job_id\x18\x01 \x01(\tR\x06job_id\x12\x1c\n" +
 	"\tsource_id\x18\x02 \x01(\tR\tsource_id\x12\x1a\n" +
@@ -4336,9 +4369,11 @@ const file_product_semantic_proto_rawDesc = "" +
 	"\n" +
 	"kb_file_id\x18\n" +
 	" \x01(\tR\n" +
-	"kb_file_id\x12(\n" +
-	"\x0fsource_table_id\x18\v \x01(\x03R\x0fsource_table_id\x12 \n" +
-	"\vkb_table_id\x18\f \x01(\x03R\vkb_table_id\x12 \n" +
+	"kb_file_id\x12\x18\n" +
+	"\adb_name\x18\x12 \x01(\tR\adb_name\x12\x1e\n" +
+	"\n" +
+	"table_name\x18\x13 \x01(\tR\n" +
+	"table_name\x12 \n" +
 	"\vretry_count\x18\r \x01(\x03R\vretry_count\x12$\n" +
 	"\rnext_retry_at\x18\x0e \x01(\x03R\rnext_retry_at\x12\x14\n" +
 	"\x05error\x18\x0f \x01(\tR\x05error\x12\x1e\n" +
@@ -4347,7 +4382,7 @@ const file_product_semantic_proto_rawDesc = "" +
 	"created_at\x12\x1e\n" +
 	"\n" +
 	"updated_at\x18\x11 \x01(\x03R\n" +
-	"updated_at\"\x8c\x03\n" +
+	"updated_atJ\x04\b\v\x10\fJ\x04\b\f\x10\rR\x0fsource_table_idR\vkb_table_id\"\xa4\x03\n" +
 	"\x1aKnowledgeBaseSourceJobView\x12\x16\n" +
 	"\x06job_id\x18\x01 \x01(\tR\x06job_id\x12\x1c\n" +
 	"\tsource_id\x18\x02 \x01(\tR\tsource_id\x12\x1e\n" +
@@ -4357,9 +4392,11 @@ const file_product_semantic_proto_rawDesc = "" +
 	"\x0esource_file_id\x18\x04 \x01(\tR\x0esource_file_id\x12\x1e\n" +
 	"\n" +
 	"kb_file_id\x18\x05 \x01(\tR\n" +
-	"kb_file_id\x12(\n" +
-	"\x0fsource_table_id\x18\x06 \x01(\x03R\x0fsource_table_id\x12 \n" +
-	"\vkb_table_id\x18\a \x01(\x03R\vkb_table_id\x12\x14\n" +
+	"kb_file_id\x12\x18\n" +
+	"\adb_name\x18\f \x01(\tR\adb_name\x12\x1e\n" +
+	"\n" +
+	"table_name\x18\r \x01(\tR\n" +
+	"table_name\x12\x14\n" +
 	"\x05error\x18\b \x01(\tR\x05error\x12\x1e\n" +
 	"\n" +
 	"updated_at\x18\t \x01(\x03R\n" +
@@ -4368,7 +4405,7 @@ const file_product_semantic_proto_rawDesc = "" +
 	" \x01(\bR\x12reconcile_required\x12\x1e\n" +
 	"\n" +
 	"created_at\x18\v \x01(\x03R\n" +
-	"created_at\"\xc2\x02\n" +
+	"created_atJ\x04\b\x06\x10\aJ\x04\b\a\x10\bR\x0fsource_table_idR\vkb_table_id\"\xc2\x02\n" +
 	"\x1eSemanticModelWithSourcesResult\x12?\n" +
 	"\x05model\x18\x01 \x01(\v2).matrixflow.sdk.product.SemanticModelInfoR\x05model\x12Q\n" +
 	"\vdata_domain\x18\x02 \x01(\v2/.matrixflow.sdk.product.KnowledgeBaseDataDomainR\vdata_domain\x12E\n" +
@@ -4376,20 +4413,23 @@ const file_product_semantic_proto_rawDesc = "" +
 	"\x04jobs\x18\x04 \x03(\v21.matrixflow.sdk.product.KnowledgeBaseSourceJobRunR\x04jobs\"\xae\x01\n" +
 	"\x18SemanticModelEmptyResult\x12?\n" +
 	"\x05model\x18\x01 \x01(\v2).matrixflow.sdk.product.SemanticModelInfoR\x05model\x12Q\n" +
-	"\vdata_domain\x18\x02 \x01(\v2/.matrixflow.sdk.product.KnowledgeBaseDataDomainR\vdata_domain\"\x81\x03\n" +
+	"\vdata_domain\x18\x02 \x01(\v2/.matrixflow.sdk.product.KnowledgeBaseDataDomainR\vdata_domain\"\xc9\x03\n" +
 	" SemanticModelAppendSourcesResult\x12Q\n" +
 	"\vdata_domain\x18\x01 \x01(\v2/.matrixflow.sdk.product.KnowledgeBaseDataDomainR\vdata_domain\x12E\n" +
 	"\asources\x18\x02 \x03(\v2+.matrixflow.sdk.product.SemanticModelSourceR\asources\x12E\n" +
 	"\x04jobs\x18\x03 \x03(\v21.matrixflow.sdk.product.KnowledgeBaseSourceJobRunR\x04jobs\x12<\n" +
-	"\x19skipped_existing_file_ids\x18\x04 \x03(\tR\x19skipped_existing_file_ids\x12>\n" +
-	"\x1askipped_existing_table_ids\x18\x05 \x03(\x03R\x1askipped_existing_table_ids\"\x8e\x02\n" +
+	"\x19skipped_existing_file_ids\x18\x04 \x03(\tR\x19skipped_existing_file_ids\x12d\n" +
+	"\x17skipped_existing_tables\x18\x06 \x03(\v2*.matrixflow.sdk.product.KnowledgeTableNameR\x17skipped_existing_tablesJ\x04\b\x05\x10\x06R\x1askipped_existing_table_ids\"\xb4\x02\n" +
 	"\x1dSemanticModelSourceListResult\x12A\n" +
 	"\x05items\x18\x01 \x03(\v2+.matrixflow.sdk.product.SemanticModelSourceR\x05items\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x05R\x05total\x12:\n" +
-	"\x18legacy_backfill_required\x18\x03 \x01(\bR\x18legacy_backfill_required\x12\x12\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\x12\x12\n" +
 	"\x04page\x18\x04 \x01(\x05R\x04page\x12\x1c\n" +
 	"\tpage_size\x18\x05 \x01(\x05R\tpage_size\x12&\n" +
-	"\x0edisplay_status\x18\x06 \x01(\tR\x0edisplay_status\"\x8f\x01\n" +
+	"\x0edisplay_status\x18\x06 \x01(\tR\x0edisplay_status\x12\x1e\n" +
+	"\n" +
+	"file_count\x18\a \x01(\x05R\n" +
+	"file_count\x12 \n" +
+	"\vtable_count\x18\b \x01(\x05R\vtable_countJ\x04\b\x03\x10\x04R\x18legacy_backfill_required\"\x8f\x01\n" +
 	")SemanticModelSourceSelectionPreviewResult\x12\x1e\n" +
 	"\n" +
 	"file_count\x18\x01 \x01(\x05R\n" +
@@ -4399,10 +4439,15 @@ const file_product_semantic_proto_rawDesc = "" +
 	" SemanticModelSourceJobListResult\x12H\n" +
 	"\x05items\x18\x01 \x03(\v22.matrixflow.sdk.product.KnowledgeBaseSourceJobViewR\x05items\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x05R\x05total\x12.\n" +
-	"\x12reconcile_required\x18\x03 \x01(\bR\x12reconcile_required\"^\n" +
+	"\x12reconcile_required\x18\x03 \x01(\bR\x12reconcile_required\"N\n" +
+	"\x12KnowledgeTableName\x12\x18\n" +
+	"\adb_name\x18\x01 \x01(\tR\adb_name\x12\x1e\n" +
+	"\n" +
+	"table_name\x18\x02 \x01(\tR\n" +
+	"table_name\"\x95\x01\n" +
 	"\"SemanticModelSourceExistenceResult\x12\x1a\n" +
-	"\bfile_ids\x18\x01 \x03(\tR\bfile_ids\x12\x1c\n" +
-	"\ttable_ids\x18\x02 \x03(\x03R\ttable_ids\"l\n" +
+	"\bfile_ids\x18\x01 \x03(\tR\bfile_ids\x12B\n" +
+	"\x06tables\x18\x03 \x03(\v2*.matrixflow.sdk.product.KnowledgeTableNameR\x06tablesJ\x04\b\x02\x10\x03R\ttable_ids\"l\n" +
 	"\x1aSemanticModelSourcePreview\x12\x1c\n" +
 	"\tavailable\x18\x01 \x01(\bR\tavailable\x12\x18\n" +
 	"\acontent\x18\x02 \x01(\tR\acontent\x12\x16\n" +
@@ -4640,7 +4685,7 @@ func file_product_semantic_proto_rawDescGZIP() []byte {
 	return file_product_semantic_proto_rawDescData
 }
 
-var file_product_semantic_proto_msgTypes = make([]protoimpl.MessageInfo, 50)
+var file_product_semantic_proto_msgTypes = make([]protoimpl.MessageInfo, 51)
 var file_product_semantic_proto_goTypes = []any{
 	(*SemanticModelSourceCounts)(nil),                 // 0: matrixflow.sdk.product.SemanticModelSourceCounts
 	(*SemanticModelInfo)(nil),                         // 1: matrixflow.sdk.product.SemanticModelInfo
@@ -4665,44 +4710,45 @@ var file_product_semantic_proto_goTypes = []any{
 	(*SemanticModelSourceListResult)(nil),             // 20: matrixflow.sdk.product.SemanticModelSourceListResult
 	(*SemanticModelSourceSelectionPreviewResult)(nil), // 21: matrixflow.sdk.product.SemanticModelSourceSelectionPreviewResult
 	(*SemanticModelSourceJobListResult)(nil),          // 22: matrixflow.sdk.product.SemanticModelSourceJobListResult
-	(*SemanticModelSourceExistenceResult)(nil),        // 23: matrixflow.sdk.product.SemanticModelSourceExistenceResult
-	(*SemanticModelSourcePreview)(nil),                // 24: matrixflow.sdk.product.SemanticModelSourcePreview
-	(*SemanticModelSourceFileInfo)(nil),               // 25: matrixflow.sdk.product.SemanticModelSourceFileInfo
-	(*SemanticModelSegmentStatus)(nil),                // 26: matrixflow.sdk.product.SemanticModelSegmentStatus
-	(*SemanticModelSegment)(nil),                      // 27: matrixflow.sdk.product.SemanticModelSegment
-	(*SemanticModelDocumentSegment)(nil),              // 28: matrixflow.sdk.product.SemanticModelDocumentSegment
-	(*SemanticModelSourceDocument)(nil),               // 29: matrixflow.sdk.product.SemanticModelSourceDocument
-	(*SemanticModelSegmentMutationResult)(nil),        // 30: matrixflow.sdk.product.SemanticModelSegmentMutationResult
-	(*SemanticModelSourceGovernanceResult)(nil),       // 31: matrixflow.sdk.product.SemanticModelSourceGovernanceResult
-	(*SemanticModelImportEntry)(nil),                  // 32: matrixflow.sdk.product.SemanticModelImportEntry
-	(*SemanticModelImportRequest)(nil),                // 33: matrixflow.sdk.product.SemanticModelImportRequest
-	(*KnowledgeFindFilesRequest)(nil),                 // 34: matrixflow.sdk.product.KnowledgeFindFilesRequest
-	(*KnowledgeSourcePage)(nil),                       // 35: matrixflow.sdk.product.KnowledgeSourcePage
-	(*KnowledgeSearchRequest)(nil),                    // 36: matrixflow.sdk.product.KnowledgeSearchRequest
-	(*KnowledgeReadDocumentRequest)(nil),              // 37: matrixflow.sdk.product.KnowledgeReadDocumentRequest
-	(*KnowledgeSearchDocumentRequest)(nil),            // 38: matrixflow.sdk.product.KnowledgeSearchDocumentRequest
-	(*KnowledgeSearchImagesRequest)(nil),              // 39: matrixflow.sdk.product.KnowledgeSearchImagesRequest
-	(*KnowledgeReadEvidenceRequest)(nil),              // 40: matrixflow.sdk.product.KnowledgeReadEvidenceRequest
-	(*KnowledgeLocalEvidenceRead)(nil),                // 41: matrixflow.sdk.product.KnowledgeLocalEvidenceRead
-	(*KnowledgeDescribeTablesRequest)(nil),            // 42: matrixflow.sdk.product.KnowledgeDescribeTablesRequest
-	(*KnowledgeQueryRequest)(nil),                     // 43: matrixflow.sdk.product.KnowledgeQueryRequest
-	(*KnowledgeCiteRequest)(nil),                      // 44: matrixflow.sdk.product.KnowledgeCiteRequest
-	(*KnowledgeRuntimeResult)(nil),                    // 45: matrixflow.sdk.product.KnowledgeRuntimeResult
-	(*KnowledgeEmbeddingSetting)(nil),                 // 46: matrixflow.sdk.product.KnowledgeEmbeddingSetting
-	(*KnowledgeEmbeddingSettings)(nil),                // 47: matrixflow.sdk.product.KnowledgeEmbeddingSettings
-	(*KnowledgeEmbeddingUpdateRequest)(nil),           // 48: matrixflow.sdk.product.KnowledgeEmbeddingUpdateRequest
-	(*KnowledgeEmbeddingUpdateResult)(nil),            // 49: matrixflow.sdk.product.KnowledgeEmbeddingUpdateResult
-	(*structpb.Value)(nil),                            // 50: google.protobuf.Value
-	(*structpb.Struct)(nil),                           // 51: google.protobuf.Struct
+	(*KnowledgeTableName)(nil),                        // 23: matrixflow.sdk.product.KnowledgeTableName
+	(*SemanticModelSourceExistenceResult)(nil),        // 24: matrixflow.sdk.product.SemanticModelSourceExistenceResult
+	(*SemanticModelSourcePreview)(nil),                // 25: matrixflow.sdk.product.SemanticModelSourcePreview
+	(*SemanticModelSourceFileInfo)(nil),               // 26: matrixflow.sdk.product.SemanticModelSourceFileInfo
+	(*SemanticModelSegmentStatus)(nil),                // 27: matrixflow.sdk.product.SemanticModelSegmentStatus
+	(*SemanticModelSegment)(nil),                      // 28: matrixflow.sdk.product.SemanticModelSegment
+	(*SemanticModelDocumentSegment)(nil),              // 29: matrixflow.sdk.product.SemanticModelDocumentSegment
+	(*SemanticModelSourceDocument)(nil),               // 30: matrixflow.sdk.product.SemanticModelSourceDocument
+	(*SemanticModelSegmentMutationResult)(nil),        // 31: matrixflow.sdk.product.SemanticModelSegmentMutationResult
+	(*SemanticModelSourceGovernanceResult)(nil),       // 32: matrixflow.sdk.product.SemanticModelSourceGovernanceResult
+	(*SemanticModelImportEntry)(nil),                  // 33: matrixflow.sdk.product.SemanticModelImportEntry
+	(*SemanticModelImportRequest)(nil),                // 34: matrixflow.sdk.product.SemanticModelImportRequest
+	(*KnowledgeFindFilesRequest)(nil),                 // 35: matrixflow.sdk.product.KnowledgeFindFilesRequest
+	(*KnowledgeSourcePage)(nil),                       // 36: matrixflow.sdk.product.KnowledgeSourcePage
+	(*KnowledgeSearchRequest)(nil),                    // 37: matrixflow.sdk.product.KnowledgeSearchRequest
+	(*KnowledgeReadDocumentRequest)(nil),              // 38: matrixflow.sdk.product.KnowledgeReadDocumentRequest
+	(*KnowledgeSearchDocumentRequest)(nil),            // 39: matrixflow.sdk.product.KnowledgeSearchDocumentRequest
+	(*KnowledgeSearchImagesRequest)(nil),              // 40: matrixflow.sdk.product.KnowledgeSearchImagesRequest
+	(*KnowledgeReadEvidenceRequest)(nil),              // 41: matrixflow.sdk.product.KnowledgeReadEvidenceRequest
+	(*KnowledgeLocalEvidenceRead)(nil),                // 42: matrixflow.sdk.product.KnowledgeLocalEvidenceRead
+	(*KnowledgeDescribeTablesRequest)(nil),            // 43: matrixflow.sdk.product.KnowledgeDescribeTablesRequest
+	(*KnowledgeQueryRequest)(nil),                     // 44: matrixflow.sdk.product.KnowledgeQueryRequest
+	(*KnowledgeCiteRequest)(nil),                      // 45: matrixflow.sdk.product.KnowledgeCiteRequest
+	(*KnowledgeRuntimeResult)(nil),                    // 46: matrixflow.sdk.product.KnowledgeRuntimeResult
+	(*KnowledgeEmbeddingSetting)(nil),                 // 47: matrixflow.sdk.product.KnowledgeEmbeddingSetting
+	(*KnowledgeEmbeddingSettings)(nil),                // 48: matrixflow.sdk.product.KnowledgeEmbeddingSettings
+	(*KnowledgeEmbeddingUpdateRequest)(nil),           // 49: matrixflow.sdk.product.KnowledgeEmbeddingUpdateRequest
+	(*KnowledgeEmbeddingUpdateResult)(nil),            // 50: matrixflow.sdk.product.KnowledgeEmbeddingUpdateResult
+	(*structpb.Value)(nil),                            // 51: google.protobuf.Value
+	(*structpb.Struct)(nil),                           // 52: google.protobuf.Struct
 }
 var file_product_semantic_proto_depIdxs = []int32{
-	50, // 0: matrixflow.sdk.product.SemanticModelInfo.tables:type_name -> google.protobuf.Value
-	50, // 1: matrixflow.sdk.product.SemanticModelInfo.files:type_name -> google.protobuf.Value
+	51, // 0: matrixflow.sdk.product.SemanticModelInfo.tables:type_name -> google.protobuf.Value
+	51, // 1: matrixflow.sdk.product.SemanticModelInfo.files:type_name -> google.protobuf.Value
 	0,  // 2: matrixflow.sdk.product.SemanticModelInfo.source_counts:type_name -> matrixflow.sdk.product.SemanticModelSourceCounts
 	1,  // 3: matrixflow.sdk.product.SemanticModelListResult.items:type_name -> matrixflow.sdk.product.SemanticModelInfo
 	3,  // 4: matrixflow.sdk.product.KnowledgeReferencingAgentsPage.items:type_name -> matrixflow.sdk.product.KnowledgeReferencingAgent
 	5,  // 5: matrixflow.sdk.product.SemanticModelTagListResult.items:type_name -> matrixflow.sdk.product.SemanticModelTagStat
-	50, // 6: matrixflow.sdk.product.SemanticEntry.spec:type_name -> google.protobuf.Value
+	51, // 6: matrixflow.sdk.product.SemanticEntry.spec:type_name -> google.protobuf.Value
 	7,  // 7: matrixflow.sdk.product.SemanticEntryListResult.items:type_name -> matrixflow.sdk.product.SemanticEntry
 	1,  // 8: matrixflow.sdk.product.SemanticExportResult.model:type_name -> matrixflow.sdk.product.SemanticModelInfo
 	7,  // 9: matrixflow.sdk.product.SemanticExportResult.entries:type_name -> matrixflow.sdk.product.SemanticEntry
@@ -4715,38 +4761,40 @@ var file_product_semantic_proto_depIdxs = []int32{
 	13, // 16: matrixflow.sdk.product.SemanticModelAppendSourcesResult.data_domain:type_name -> matrixflow.sdk.product.KnowledgeBaseDataDomain
 	14, // 17: matrixflow.sdk.product.SemanticModelAppendSourcesResult.sources:type_name -> matrixflow.sdk.product.SemanticModelSource
 	15, // 18: matrixflow.sdk.product.SemanticModelAppendSourcesResult.jobs:type_name -> matrixflow.sdk.product.KnowledgeBaseSourceJobRun
-	14, // 19: matrixflow.sdk.product.SemanticModelSourceListResult.items:type_name -> matrixflow.sdk.product.SemanticModelSource
-	16, // 20: matrixflow.sdk.product.SemanticModelSourceJobListResult.items:type_name -> matrixflow.sdk.product.KnowledgeBaseSourceJobView
-	50, // 21: matrixflow.sdk.product.SemanticModelSegment.bbox:type_name -> google.protobuf.Value
-	50, // 22: matrixflow.sdk.product.SemanticModelSegment.metadata:type_name -> google.protobuf.Value
-	50, // 23: matrixflow.sdk.product.SemanticModelDocumentSegment.metadata:type_name -> google.protobuf.Value
-	14, // 24: matrixflow.sdk.product.SemanticModelSourceDocument.source:type_name -> matrixflow.sdk.product.SemanticModelSource
-	24, // 25: matrixflow.sdk.product.SemanticModelSourceDocument.preview:type_name -> matrixflow.sdk.product.SemanticModelSourcePreview
-	25, // 26: matrixflow.sdk.product.SemanticModelSourceDocument.file_info:type_name -> matrixflow.sdk.product.SemanticModelSourceFileInfo
-	26, // 27: matrixflow.sdk.product.SemanticModelSourceDocument.segment_status:type_name -> matrixflow.sdk.product.SemanticModelSegmentStatus
-	28, // 28: matrixflow.sdk.product.SemanticModelSourceDocument.segments:type_name -> matrixflow.sdk.product.SemanticModelDocumentSegment
-	29, // 29: matrixflow.sdk.product.SemanticModelSegmentMutationResult.document:type_name -> matrixflow.sdk.product.SemanticModelSourceDocument
-	14, // 30: matrixflow.sdk.product.SemanticModelSourceGovernanceResult.source:type_name -> matrixflow.sdk.product.SemanticModelSource
-	50, // 31: matrixflow.sdk.product.SemanticModelImportEntry.spec:type_name -> google.protobuf.Value
-	50, // 32: matrixflow.sdk.product.SemanticModelImportRequest.tables:type_name -> google.protobuf.Value
-	50, // 33: matrixflow.sdk.product.SemanticModelImportRequest.files:type_name -> google.protobuf.Value
-	32, // 34: matrixflow.sdk.product.SemanticModelImportRequest.entries:type_name -> matrixflow.sdk.product.SemanticModelImportEntry
-	35, // 35: matrixflow.sdk.product.KnowledgeSearchRequest.source_page:type_name -> matrixflow.sdk.product.KnowledgeSourcePage
-	50, // 36: matrixflow.sdk.product.KnowledgeReadEvidenceRequest.cursor:type_name -> google.protobuf.Value
-	41, // 37: matrixflow.sdk.product.KnowledgeReadEvidenceRequest.local_reads:type_name -> matrixflow.sdk.product.KnowledgeLocalEvidenceRead
-	51, // 38: matrixflow.sdk.product.KnowledgeCiteRequest.sources:type_name -> google.protobuf.Struct
-	51, // 39: matrixflow.sdk.product.KnowledgeRuntimeResult.output:type_name -> google.protobuf.Struct
-	51, // 40: matrixflow.sdk.product.KnowledgeRuntimeResult.artifacts:type_name -> google.protobuf.Struct
-	51, // 41: matrixflow.sdk.product.KnowledgeRuntimeResult.metadata:type_name -> google.protobuf.Struct
-	46, // 42: matrixflow.sdk.product.KnowledgeEmbeddingSettings.text:type_name -> matrixflow.sdk.product.KnowledgeEmbeddingSetting
-	46, // 43: matrixflow.sdk.product.KnowledgeEmbeddingSettings.image:type_name -> matrixflow.sdk.product.KnowledgeEmbeddingSetting
-	46, // 44: matrixflow.sdk.product.KnowledgeEmbeddingUpdateRequest.text:type_name -> matrixflow.sdk.product.KnowledgeEmbeddingSetting
-	46, // 45: matrixflow.sdk.product.KnowledgeEmbeddingUpdateRequest.image:type_name -> matrixflow.sdk.product.KnowledgeEmbeddingSetting
-	46, // [46:46] is the sub-list for method output_type
-	46, // [46:46] is the sub-list for method input_type
-	46, // [46:46] is the sub-list for extension type_name
-	46, // [46:46] is the sub-list for extension extendee
-	0,  // [0:46] is the sub-list for field type_name
+	23, // 19: matrixflow.sdk.product.SemanticModelAppendSourcesResult.skipped_existing_tables:type_name -> matrixflow.sdk.product.KnowledgeTableName
+	14, // 20: matrixflow.sdk.product.SemanticModelSourceListResult.items:type_name -> matrixflow.sdk.product.SemanticModelSource
+	16, // 21: matrixflow.sdk.product.SemanticModelSourceJobListResult.items:type_name -> matrixflow.sdk.product.KnowledgeBaseSourceJobView
+	23, // 22: matrixflow.sdk.product.SemanticModelSourceExistenceResult.tables:type_name -> matrixflow.sdk.product.KnowledgeTableName
+	51, // 23: matrixflow.sdk.product.SemanticModelSegment.bbox:type_name -> google.protobuf.Value
+	51, // 24: matrixflow.sdk.product.SemanticModelSegment.metadata:type_name -> google.protobuf.Value
+	51, // 25: matrixflow.sdk.product.SemanticModelDocumentSegment.metadata:type_name -> google.protobuf.Value
+	14, // 26: matrixflow.sdk.product.SemanticModelSourceDocument.source:type_name -> matrixflow.sdk.product.SemanticModelSource
+	25, // 27: matrixflow.sdk.product.SemanticModelSourceDocument.preview:type_name -> matrixflow.sdk.product.SemanticModelSourcePreview
+	26, // 28: matrixflow.sdk.product.SemanticModelSourceDocument.file_info:type_name -> matrixflow.sdk.product.SemanticModelSourceFileInfo
+	27, // 29: matrixflow.sdk.product.SemanticModelSourceDocument.segment_status:type_name -> matrixflow.sdk.product.SemanticModelSegmentStatus
+	29, // 30: matrixflow.sdk.product.SemanticModelSourceDocument.segments:type_name -> matrixflow.sdk.product.SemanticModelDocumentSegment
+	30, // 31: matrixflow.sdk.product.SemanticModelSegmentMutationResult.document:type_name -> matrixflow.sdk.product.SemanticModelSourceDocument
+	14, // 32: matrixflow.sdk.product.SemanticModelSourceGovernanceResult.source:type_name -> matrixflow.sdk.product.SemanticModelSource
+	51, // 33: matrixflow.sdk.product.SemanticModelImportEntry.spec:type_name -> google.protobuf.Value
+	51, // 34: matrixflow.sdk.product.SemanticModelImportRequest.tables:type_name -> google.protobuf.Value
+	51, // 35: matrixflow.sdk.product.SemanticModelImportRequest.files:type_name -> google.protobuf.Value
+	33, // 36: matrixflow.sdk.product.SemanticModelImportRequest.entries:type_name -> matrixflow.sdk.product.SemanticModelImportEntry
+	36, // 37: matrixflow.sdk.product.KnowledgeSearchRequest.source_page:type_name -> matrixflow.sdk.product.KnowledgeSourcePage
+	51, // 38: matrixflow.sdk.product.KnowledgeReadEvidenceRequest.cursor:type_name -> google.protobuf.Value
+	42, // 39: matrixflow.sdk.product.KnowledgeReadEvidenceRequest.local_reads:type_name -> matrixflow.sdk.product.KnowledgeLocalEvidenceRead
+	52, // 40: matrixflow.sdk.product.KnowledgeCiteRequest.sources:type_name -> google.protobuf.Struct
+	52, // 41: matrixflow.sdk.product.KnowledgeRuntimeResult.output:type_name -> google.protobuf.Struct
+	52, // 42: matrixflow.sdk.product.KnowledgeRuntimeResult.artifacts:type_name -> google.protobuf.Struct
+	52, // 43: matrixflow.sdk.product.KnowledgeRuntimeResult.metadata:type_name -> google.protobuf.Struct
+	47, // 44: matrixflow.sdk.product.KnowledgeEmbeddingSettings.text:type_name -> matrixflow.sdk.product.KnowledgeEmbeddingSetting
+	47, // 45: matrixflow.sdk.product.KnowledgeEmbeddingSettings.image:type_name -> matrixflow.sdk.product.KnowledgeEmbeddingSetting
+	47, // 46: matrixflow.sdk.product.KnowledgeEmbeddingUpdateRequest.text:type_name -> matrixflow.sdk.product.KnowledgeEmbeddingSetting
+	47, // 47: matrixflow.sdk.product.KnowledgeEmbeddingUpdateRequest.image:type_name -> matrixflow.sdk.product.KnowledgeEmbeddingSetting
+	48, // [48:48] is the sub-list for method output_type
+	48, // [48:48] is the sub-list for method input_type
+	48, // [48:48] is the sub-list for extension type_name
+	48, // [48:48] is the sub-list for extension extendee
+	0,  // [0:48] is the sub-list for field type_name
 }
 
 func init() { file_product_semantic_proto_init() }
@@ -4754,17 +4802,17 @@ func file_product_semantic_proto_init() {
 	if File_product_semantic_proto != nil {
 		return
 	}
-	file_product_semantic_proto_msgTypes[28].OneofWrappers = []any{}
-	file_product_semantic_proto_msgTypes[36].OneofWrappers = []any{}
-	file_product_semantic_proto_msgTypes[40].OneofWrappers = []any{}
+	file_product_semantic_proto_msgTypes[29].OneofWrappers = []any{}
+	file_product_semantic_proto_msgTypes[37].OneofWrappers = []any{}
 	file_product_semantic_proto_msgTypes[41].OneofWrappers = []any{}
+	file_product_semantic_proto_msgTypes[42].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_product_semantic_proto_rawDesc), len(file_product_semantic_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   50,
+			NumMessages:   51,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

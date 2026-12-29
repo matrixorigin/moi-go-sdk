@@ -3085,9 +3085,8 @@ func (x *CatalogGarbageCollectionResult) GetMessage() string {
 
 type WorkspaceTableColumnsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	DatabaseId    int64                  `protobuf:"varint,1,opt,name=database_id,json=databaseId,proto3" json:"database_id,omitempty"`
-	TableId       int64                  `protobuf:"varint,2,opt,name=table_id,json=tableId,proto3" json:"table_id,omitempty"`
 	TableName     string                 `protobuf:"bytes,3,opt,name=table_name,json=tableName,proto3" json:"table_name,omitempty"`
+	DbName        string                 `protobuf:"bytes,4,opt,name=db_name,json=dbName,proto3" json:"db_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3122,23 +3121,16 @@ func (*WorkspaceTableColumnsRequest) Descriptor() ([]byte, []int) {
 	return file_product_catalog_common_proto_rawDescGZIP(), []int{43}
 }
 
-func (x *WorkspaceTableColumnsRequest) GetDatabaseId() int64 {
-	if x != nil {
-		return x.DatabaseId
-	}
-	return 0
-}
-
-func (x *WorkspaceTableColumnsRequest) GetTableId() int64 {
-	if x != nil {
-		return x.TableId
-	}
-	return 0
-}
-
 func (x *WorkspaceTableColumnsRequest) GetTableName() string {
 	if x != nil {
 		return x.TableName
+	}
+	return ""
+}
+
+func (x *WorkspaceTableColumnsRequest) GetDbName() string {
+	if x != nil {
+		return x.DbName
 	}
 	return ""
 }
@@ -3305,6 +3297,50 @@ func (x *CatalogExternalSource) GetCompression() string {
 		return x.Compression
 	}
 	return ""
+}
+
+type VolumePathsResult struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Paths         map[int64]string       `protobuf:"bytes,1,rep,name=paths,proto3" json:"paths,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VolumePathsResult) Reset() {
+	*x = VolumePathsResult{}
+	mi := &file_product_catalog_common_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VolumePathsResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VolumePathsResult) ProtoMessage() {}
+
+func (x *VolumePathsResult) ProtoReflect() protoreflect.Message {
+	mi := &file_product_catalog_common_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VolumePathsResult.ProtoReflect.Descriptor instead.
+func (*VolumePathsResult) Descriptor() ([]byte, []int) {
+	return file_product_catalog_common_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *VolumePathsResult) GetPaths() map[int64]string {
+	if x != nil {
+		return x.Paths
+	}
+	return nil
 }
 
 var File_product_catalog_common_proto protoreflect.FileDescriptor
@@ -3614,12 +3650,10 @@ const file_product_catalog_common_proto_rawDesc = "" +
 	"\x14orphan_files_cleaned\x18\x01 \x01(\x03R\x12orphanFilesCleaned\x126\n" +
 	"\x17deleted_volumes_cleaned\x18\x02 \x01(\x03R\x15deletedVolumesCleaned\x12\x18\n" +
 	"\amessage\x18\x03 \x01(\tR\amessage\"y\n" +
-	"\x1cWorkspaceTableColumnsRequest\x12\x1f\n" +
-	"\vdatabase_id\x18\x01 \x01(\x03R\n" +
-	"databaseId\x12\x19\n" +
-	"\btable_id\x18\x02 \x01(\x03R\atableId\x12\x1d\n" +
+	"\x1cWorkspaceTableColumnsRequest\x12\x1d\n" +
 	"\n" +
-	"table_name\x18\x03 \x01(\tR\ttableName\"q\n" +
+	"table_name\x18\x03 \x01(\tR\ttableName\x12\x17\n" +
+	"\adb_name\x18\x04 \x01(\tR\x06dbNameJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03R\vdatabase_idR\btable_id\"q\n" +
 	"\x1aWorkspaceTableOverviewItem\x12\x17\n" +
 	"\adb_name\x18\x01 \x01(\tR\x06dbName\x12\x1d\n" +
 	"\n" +
@@ -3630,7 +3664,13 @@ const file_product_catalog_common_proto_rawDesc = "" +
 	"\x15CatalogExternalSource\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x16\n" +
 	"\x06format\x18\x02 \x01(\tR\x06format\x12 \n" +
-	"\vcompression\x18\x03 \x01(\tR\vcompressionB/Z-github.com/matrixorigin/moi-go-sdk/v5/productb\x06proto3"
+	"\vcompression\x18\x03 \x01(\tR\vcompression\"\x99\x01\n" +
+	"\x11VolumePathsResult\x12J\n" +
+	"\x05paths\x18\x01 \x03(\v24.matrixflow.sdk.product.VolumePathsResult.PathsEntryR\x05paths\x1a8\n" +
+	"\n" +
+	"PathsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\x03R\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B/Z-github.com/matrixorigin/moi-go-sdk/v5/productb\x06proto3"
 
 var (
 	file_product_catalog_common_proto_rawDescOnce sync.Once
@@ -3644,7 +3684,7 @@ func file_product_catalog_common_proto_rawDescGZIP() []byte {
 	return file_product_catalog_common_proto_rawDescData
 }
 
-var file_product_catalog_common_proto_msgTypes = make([]protoimpl.MessageInfo, 47)
+var file_product_catalog_common_proto_msgTypes = make([]protoimpl.MessageInfo, 49)
 var file_product_catalog_common_proto_goTypes = []any{
 	(*RefItem)(nil),                         // 0: matrixflow.sdk.product.RefItem
 	(*RefListResult)(nil),                   // 1: matrixflow.sdk.product.RefListResult
@@ -3693,16 +3733,18 @@ var file_product_catalog_common_proto_goTypes = []any{
 	(*WorkspaceTableOverviewItem)(nil),      // 44: matrixflow.sdk.product.WorkspaceTableOverviewItem
 	(*WorkspaceTableOverviewResult)(nil),    // 45: matrixflow.sdk.product.WorkspaceTableOverviewResult
 	(*CatalogExternalSource)(nil),           // 46: matrixflow.sdk.product.CatalogExternalSource
-	(*structpb.ListValue)(nil),              // 47: google.protobuf.ListValue
-	(*structpb.Value)(nil),                  // 48: google.protobuf.Value
+	(*VolumePathsResult)(nil),               // 47: matrixflow.sdk.product.VolumePathsResult
+	nil,                                     // 48: matrixflow.sdk.product.VolumePathsResult.PathsEntry
+	(*structpb.ListValue)(nil),              // 49: google.protobuf.ListValue
+	(*structpb.Value)(nil),                  // 50: google.protobuf.Value
 }
 var file_product_catalog_common_proto_depIdxs = []int32{
 	0,  // 0: matrixflow.sdk.product.RefListResult.list:type_name -> matrixflow.sdk.product.RefItem
 	3,  // 1: matrixflow.sdk.product.DataTagListResult.tag_list:type_name -> matrixflow.sdk.product.DataTag
-	47, // 2: matrixflow.sdk.product.CatalogNL2SQLRunResult.rows:type_name -> google.protobuf.ListValue
+	49, // 2: matrixflow.sdk.product.CatalogNL2SQLRunResult.rows:type_name -> google.protobuf.ListValue
 	10, // 3: matrixflow.sdk.product.CatalogTreeNode.node_list:type_name -> matrixflow.sdk.product.CatalogTreeNode
 	12, // 4: matrixflow.sdk.product.CatalogTreeNode.trigger_binding:type_name -> matrixflow.sdk.product.CatalogTreeTriggerBinding
-	48, // 5: matrixflow.sdk.product.CatalogTreeNode.id:type_name -> google.protobuf.Value
+	50, // 5: matrixflow.sdk.product.CatalogTreeNode.id:type_name -> google.protobuf.Value
 	10, // 6: matrixflow.sdk.product.CatalogTreeResult.tree:type_name -> matrixflow.sdk.product.CatalogTreeNode
 	13, // 7: matrixflow.sdk.product.CatalogListResult.list:type_name -> matrixflow.sdk.product.CatalogDTO
 	16, // 8: matrixflow.sdk.product.CatalogInfoResult.catalog:type_name -> matrixflow.sdk.product.CatalogInfo
@@ -3715,17 +3757,18 @@ var file_product_catalog_common_proto_depIdxs = []int32{
 	30, // 15: matrixflow.sdk.product.CatalogTableInfoResult.stats:type_name -> matrixflow.sdk.product.CatalogTableStatistic
 	46, // 16: matrixflow.sdk.product.CatalogTableInfoResult.external_source:type_name -> matrixflow.sdk.product.CatalogExternalSource
 	31, // 17: matrixflow.sdk.product.CatalogMultiTableInfoResult.tables:type_name -> matrixflow.sdk.product.CatalogTableInfoResult
-	47, // 18: matrixflow.sdk.product.CatalogTableDataResult.data:type_name -> google.protobuf.ListValue
+	49, // 18: matrixflow.sdk.product.CatalogTableDataResult.data:type_name -> google.protobuf.ListValue
 	33, // 19: matrixflow.sdk.product.CatalogTableDataResult.columns:type_name -> matrixflow.sdk.product.CatalogTableDataColumn
 	35, // 20: matrixflow.sdk.product.CatalogTableOverviewResult.tables:type_name -> matrixflow.sdk.product.CatalogTableOverviewItem
 	37, // 21: matrixflow.sdk.product.DataDashboardTableSearchResult.items:type_name -> matrixflow.sdk.product.DataDashboardTableSearchItem
 	39, // 22: matrixflow.sdk.product.CatalogAllowedActionsResult.items:type_name -> matrixflow.sdk.product.CatalogResourceAllowedActions
 	44, // 23: matrixflow.sdk.product.WorkspaceTableOverviewResult.tables:type_name -> matrixflow.sdk.product.WorkspaceTableOverviewItem
-	24, // [24:24] is the sub-list for method output_type
-	24, // [24:24] is the sub-list for method input_type
-	24, // [24:24] is the sub-list for extension type_name
-	24, // [24:24] is the sub-list for extension extendee
-	0,  // [0:24] is the sub-list for field type_name
+	48, // 24: matrixflow.sdk.product.VolumePathsResult.paths:type_name -> matrixflow.sdk.product.VolumePathsResult.PathsEntry
+	25, // [25:25] is the sub-list for method output_type
+	25, // [25:25] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_product_catalog_common_proto_init() }
@@ -3743,7 +3786,7 @@ func file_product_catalog_common_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_product_catalog_common_proto_rawDesc), len(file_product_catalog_common_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   47,
+			NumMessages:   49,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

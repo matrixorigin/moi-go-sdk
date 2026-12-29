@@ -41,7 +41,8 @@ type workspaceMemberContractInput struct {
 	DefaultRoleID      int                             `json:"default_role_id"`
 	SSOAccount         string                          `json:"sso_account"`
 	RoleIDs            []int                           `json:"role_ids"`
-	AutoAccept         bool                            `json:"auto_accept"`
+	GitHubLogin        string                          `json:"github_login"`
+	AutoAccept         *bool                           `json:"auto_accept"`
 	TagID              int                             `json:"tag_id"`
 	Tags               []workspaceMemberContractTag    `json:"tags"`
 	Page               int                             `json:"page"`
@@ -186,8 +187,14 @@ func TestWorkspaceMemberSharedHTTPContracts(t *testing.T) {
 				if input.RoleIDs != nil {
 					options = append(options, WithUserRoleIDs(input.RoleIDs...))
 				}
-				if input.AutoAccept {
-					options = append(options, WithUserAutoAccept(true))
+				if input.SSOAccount != "" {
+					options = append(options, WithUserSSOAccount(input.SSOAccount))
+				}
+				if input.GitHubLogin != "" {
+					options = append(options, WithUserGithubLogin(input.GitHubLogin))
+				}
+				if input.AutoAccept != nil {
+					options = append(options, WithUserAutoAccept(*input.AutoAccept))
 				}
 				for _, tag := range input.Tags {
 					options = append(options, WithCreateUserTag(tag.ID, tag.Value))

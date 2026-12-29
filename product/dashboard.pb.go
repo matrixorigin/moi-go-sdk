@@ -197,7 +197,8 @@ func (x *TaskExecutionOverviewResult) GetUntil() string {
 
 type DataDashboardSourceInput struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	TableId       int64                  `protobuf:"varint,1,opt,name=table_id,proto3" json:"table_id,omitempty"`
+	DatabaseName  string                 `protobuf:"bytes,2,opt,name=database_name,proto3" json:"database_name,omitempty"`
+	TableName     string                 `protobuf:"bytes,3,opt,name=table_name,proto3" json:"table_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -232,11 +233,18 @@ func (*DataDashboardSourceInput) Descriptor() ([]byte, []int) {
 	return file_product_dashboard_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *DataDashboardSourceInput) GetTableId() int64 {
+func (x *DataDashboardSourceInput) GetDatabaseName() string {
 	if x != nil {
-		return x.TableId
+		return x.DatabaseName
 	}
-	return 0
+	return ""
+}
+
+func (x *DataDashboardSourceInput) GetTableName() string {
+	if x != nil {
+		return x.TableName
+	}
+	return ""
 }
 
 type DataDashboardMutationRequest struct {
@@ -2169,9 +2177,12 @@ const file_product_dashboard_proto_rawDesc = "" +
 	"\x05total\x18\x05 \x01(\x03R\x05total\x12 \n" +
 	"\vwindow_days\x18\x06 \x01(\x05R\vwindow_days\x12\x14\n" +
 	"\x05since\x18\a \x01(\tR\x05since\x12\x14\n" +
-	"\x05until\x18\b \x01(\tR\x05until\"6\n" +
-	"\x18DataDashboardSourceInput\x12\x1a\n" +
-	"\btable_id\x18\x01 \x01(\x03R\btable_id\"\xa0\x01\n" +
+	"\x05until\x18\b \x01(\tR\x05until\"p\n" +
+	"\x18DataDashboardSourceInput\x12$\n" +
+	"\rdatabase_name\x18\x02 \x01(\tR\rdatabase_name\x12\x1e\n" +
+	"\n" +
+	"table_name\x18\x03 \x01(\tR\n" +
+	"table_nameJ\x04\b\x01\x10\x02R\btable_id\"\xa0\x01\n" +
 	"\x1cDataDashboardMutationRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x12J\n" +

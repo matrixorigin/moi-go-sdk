@@ -38,9 +38,12 @@ func (s *CatalogService) FolderReferences(ctx context.Context, id int64) (*RefLi
 	return result, err
 }
 
-func (s *CatalogService) TableReferences(ctx context.Context, id int64) (*RefListResult, error) {
+func (s *CatalogService) TableReferences(ctx context.Context, database, table string) (*RefListResult, error) {
+	if database == "" || table == "" {
+		return nil, ErrNameRequired
+	}
 	result := &RefListResult{}
-	err := s.do(ctx, http.MethodPost, "/catalog/table/ref_list", map[string]int64{"id": id}, result)
+	err := s.do(ctx, http.MethodPost, "/catalog/table/ref_list", map[string]string{"db_name": database, "table_name": table}, result)
 	return result, err
 }
 

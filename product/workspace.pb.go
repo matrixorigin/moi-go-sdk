@@ -675,11 +675,14 @@ func (x *WorkspaceMemberInviteResult) GetId() string {
 // Only an existing active UC identity is required; no canonical user ID is
 // included because the search deliberately creates no identity or membership.
 type WorkspaceMemberResolveResult struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Account       string                 `protobuf:"bytes,1,opt,name=account,proto3" json:"account,omitempty"`
-	DisplayName   string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Account     string                 `protobuf:"bytes,1,opt,name=account,proto3" json:"account,omitempty"`
+	DisplayName string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	// Read-only invitation dialog state in the current workspace: "none",
+	// "pending" (active pending/accepting invitation), or "member".
+	InvitationState string `protobuf:"bytes,3,opt,name=invitation_state,json=invitationState,proto3" json:"invitation_state,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *WorkspaceMemberResolveResult) Reset() {
@@ -722,6 +725,13 @@ func (x *WorkspaceMemberResolveResult) GetAccount() string {
 func (x *WorkspaceMemberResolveResult) GetDisplayName() string {
 	if x != nil {
 		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *WorkspaceMemberResolveResult) GetInvitationState() string {
+	if x != nil {
+		return x.InvitationState
 	}
 	return ""
 }
@@ -829,11 +839,13 @@ type CurrentWorkspaceMember struct {
 	Status   string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
 	Reserved bool                   `protobuf:"varint,4,opt,name=reserved,proto3" json:"reserved,omitempty"`
 	// UC account contact attributes; empty when the account does not provide them.
-	Email         string `protobuf:"bytes,5,opt,name=email,proto3" json:"email,omitempty"`
-	MobileNumber  string `protobuf:"bytes,6,opt,name=mobile_number,json=mobileNumber,proto3" json:"mobile_number,omitempty"`
-	EmailVerified bool   `protobuf:"varint,7,opt,name=email_verified,json=emailVerified,proto3" json:"email_verified,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Email              string                       `protobuf:"bytes,5,opt,name=email,proto3" json:"email,omitempty"`
+	MobileNumber       string                       `protobuf:"bytes,6,opt,name=mobile_number,json=mobileNumber,proto3" json:"mobile_number,omitempty"`
+	EmailVerified      bool                         `protobuf:"varint,7,opt,name=email_verified,json=emailVerified,proto3" json:"email_verified,omitempty"`
+	PhoneVerified      bool                         `protobuf:"varint,8,opt,name=phone_verified,json=phoneVerified,proto3" json:"phone_verified,omitempty"`
+	ExternalIdentities []*PrincipalExternalIdentity `protobuf:"bytes,9,rep,name=external_identities,json=externalIdentities,proto3" json:"external_identities,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *CurrentWorkspaceMember) Reset() {
@@ -913,6 +925,20 @@ func (x *CurrentWorkspaceMember) GetEmailVerified() bool {
 		return x.EmailVerified
 	}
 	return false
+}
+
+func (x *CurrentWorkspaceMember) GetPhoneVerified() bool {
+	if x != nil {
+		return x.PhoneVerified
+	}
+	return false
+}
+
+func (x *CurrentWorkspaceMember) GetExternalIdentities() []*PrincipalExternalIdentity {
+	if x != nil {
+		return x.ExternalIdentities
+	}
+	return nil
 }
 
 type WorkspaceIAMRoleOption struct {
@@ -1361,15 +1387,16 @@ func (x *WorkspaceIAMBootstrapPrincipalContext) GetRoleContextStatus() string {
 }
 
 type CurrentWorkspacePrincipalResult struct {
-	state              protoimpl.MessageState                 `protogen:"open.v1"`
-	User               string                                 `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
-	Role               string                                 `protobuf:"bytes,2,opt,name=role,proto3" json:"role,omitempty"`
-	IsAdmin            bool                                   `protobuf:"varint,3,opt,name=is_admin,json=isAdmin,proto3" json:"is_admin,omitempty"`
-	UserInfo           *CurrentWorkspaceMember                `protobuf:"bytes,4,opt,name=user_info,json=userInfo,proto3" json:"user_info,omitempty"`
-	IamContext         *WorkspaceIAMBootstrapPrincipalContext `protobuf:"bytes,5,opt,name=iam_context,json=iamContext,proto3" json:"iam_context,omitempty"`
-	IamSnapshotVersion string                                 `protobuf:"bytes,7,opt,name=iam_snapshot_version,json=iamSnapshotVersion,proto3" json:"iam_snapshot_version,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	state                protoimpl.MessageState                 `protogen:"open.v1"`
+	User                 string                                 `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	Role                 string                                 `protobuf:"bytes,2,opt,name=role,proto3" json:"role,omitempty"`
+	IsAdmin              bool                                   `protobuf:"varint,3,opt,name=is_admin,json=isAdmin,proto3" json:"is_admin,omitempty"`
+	UserInfo             *CurrentWorkspaceMember                `protobuf:"bytes,4,opt,name=user_info,json=userInfo,proto3" json:"user_info,omitempty"`
+	IamContext           *WorkspaceIAMBootstrapPrincipalContext `protobuf:"bytes,5,opt,name=iam_context,json=iamContext,proto3" json:"iam_context,omitempty"`
+	IamSnapshotVersion   string                                 `protobuf:"bytes,7,opt,name=iam_snapshot_version,json=iamSnapshotVersion,proto3" json:"iam_snapshot_version,omitempty"`
+	InvitationAutoAccept bool                                   `protobuf:"varint,8,opt,name=invitation_auto_accept,json=invitationAutoAccept,proto3" json:"invitation_auto_accept,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *CurrentWorkspacePrincipalResult) Reset() {
@@ -1442,6 +1469,13 @@ func (x *CurrentWorkspacePrincipalResult) GetIamSnapshotVersion() string {
 		return x.IamSnapshotVersion
 	}
 	return ""
+}
+
+func (x *CurrentWorkspacePrincipalResult) GetInvitationAutoAccept() bool {
+	if x != nil {
+		return x.InvitationAutoAccept
+	}
+	return false
 }
 
 type WorkspaceCreationJob struct {
@@ -1741,6 +1775,58 @@ func (x *WorkspaceIAMCapabilityDecisions) GetUnsupportedCapabilityIds() []string
 	return nil
 }
 
+type PrincipalExternalIdentity struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Provider        string                 `protobuf:"bytes,1,opt,name=provider,proto3" json:"provider,omitempty"`
+	ProviderSubject string                 `protobuf:"bytes,2,opt,name=provider_subject,json=providerSubject,proto3" json:"provider_subject,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *PrincipalExternalIdentity) Reset() {
+	*x = PrincipalExternalIdentity{}
+	mi := &file_product_workspace_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrincipalExternalIdentity) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrincipalExternalIdentity) ProtoMessage() {}
+
+func (x *PrincipalExternalIdentity) ProtoReflect() protoreflect.Message {
+	mi := &file_product_workspace_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrincipalExternalIdentity.ProtoReflect.Descriptor instead.
+func (*PrincipalExternalIdentity) Descriptor() ([]byte, []int) {
+	return file_product_workspace_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *PrincipalExternalIdentity) GetProvider() string {
+	if x != nil {
+		return x.Provider
+	}
+	return ""
+}
+
+func (x *PrincipalExternalIdentity) GetProviderSubject() string {
+	if x != nil {
+		return x.ProviderSubject
+	}
+	return ""
+}
+
 var File_product_workspace_proto protoreflect.FileDescriptor
 
 const file_product_workspace_proto_rawDesc = "" +
@@ -1806,15 +1892,16 @@ const file_product_workspace_proto_rawDesc = "" +
 	"\fgithub_login\x18\v \x01(\tR\fgithub_login\x12K\n" +
 	"\bdeletion\x18\r \x01(\v2/.matrixflow.sdk.product.WorkspaceMemberDeletionR\bdeletionJ\x04\b\f\x10\rR\x0fallowed_actions\"-\n" +
 	"\x1bWorkspaceMemberInviteResult\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"[\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"\x86\x01\n" +
 	"\x1cWorkspaceMemberResolveResult\x12\x18\n" +
 	"\aaccount\x18\x01 \x01(\tR\aaccount\x12!\n" +
-	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\"=\n" +
+	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12)\n" +
+	"\x10invitation_state\x18\x03 \x01(\tR\x0finvitationState\"=\n" +
 	"\x1fWorkspaceInvitationAcceptResult\x12\x1a\n" +
 	"\baccepted\x18\x01 \x01(\bR\baccepted\"w\n" +
 	"\x19WorkspaceMemberListResult\x12\x14\n" +
 	"\x05total\x18\x01 \x01(\x05R\x05total\x12D\n" +
-	"\tuser_list\x18\x02 \x03(\v2'.matrixflow.sdk.product.WorkspaceMemberR\buserList\"\xd2\x01\n" +
+	"\tuser_list\x18\x02 \x03(\v2'.matrixflow.sdk.product.WorkspaceMemberR\buserList\"\xdd\x02\n" +
 	"\x16CurrentWorkspaceMember\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
@@ -1822,7 +1909,9 @@ const file_product_workspace_proto_rawDesc = "" +
 	"\breserved\x18\x04 \x01(\bR\breserved\x12\x14\n" +
 	"\x05email\x18\x05 \x01(\tR\x05email\x12#\n" +
 	"\rmobile_number\x18\x06 \x01(\tR\fmobileNumber\x12%\n" +
-	"\x0eemail_verified\x18\a \x01(\bR\remailVerified\"\x8e\x02\n" +
+	"\x0eemail_verified\x18\a \x01(\bR\remailVerified\x12%\n" +
+	"\x0ephone_verified\x18\b \x01(\bR\rphoneVerified\x12b\n" +
+	"\x13external_identities\x18\t \x03(\v21.matrixflow.sdk.product.PrincipalExternalIdentityR\x12externalIdentities\"\x8e\x02\n" +
 	"\x16WorkspaceIAMRoleOption\x12\x17\n" +
 	"\arole_id\x18\x01 \x01(\tR\x06roleId\x12\x1b\n" +
 	"\trole_name\x18\x02 \x01(\tR\broleName\x12'\n" +
@@ -1868,7 +1957,7 @@ const file_product_workspace_proto_rawDesc = "" +
 	"\x10explicit_role_id\x18\x04 \x01(\tR\x0eexplicitRoleId\x12*\n" +
 	"\x11effective_role_id\x18\x05 \x01(\tR\x0feffectiveRoleId\x12.\n" +
 	"\x13role_context_status\x18\x06 \x01(\tR\x11roleContextStatusJ\x04\b\x01\x10\x04J\x04\b\a\x10\vR\x05rolesR\x0fdefault_role_idR\x14default_role_versionR\x0eschema_versionR\x12capability_versionR\n" +
-	"request_idR\btrace_id\"\xdb\x02\n" +
+	"request_idR\btrace_id\"\x91\x03\n" +
 	"\x1fCurrentWorkspacePrincipalResult\x12\x12\n" +
 	"\x04user\x18\x01 \x01(\tR\x04user\x12\x12\n" +
 	"\x04role\x18\x02 \x01(\tR\x04role\x12\x19\n" +
@@ -1876,7 +1965,8 @@ const file_product_workspace_proto_rawDesc = "" +
 	"\tuser_info\x18\x04 \x01(\v2..matrixflow.sdk.product.CurrentWorkspaceMemberR\buserInfo\x12^\n" +
 	"\viam_context\x18\x05 \x01(\v2=.matrixflow.sdk.product.WorkspaceIAMBootstrapPrincipalContextR\n" +
 	"iamContext\x120\n" +
-	"\x14iam_snapshot_version\x18\a \x01(\tR\x12iamSnapshotVersionJ\x04\b\x06\x10\aR\x10iam_capabilities\"\x94\x02\n" +
+	"\x14iam_snapshot_version\x18\a \x01(\tR\x12iamSnapshotVersion\x124\n" +
+	"\x16invitation_auto_accept\x18\b \x01(\bR\x14invitationAutoAcceptJ\x04\b\x06\x10\aR\x10iam_capabilities\"\x94\x02\n" +
 	"\x14WorkspaceCreationJob\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
@@ -1905,7 +1995,10 @@ const file_product_workspace_proto_rawDesc = "" +
 	"request_id\x18\x03 \x01(\tR\trequestId\x12\x19\n" +
 	"\btrace_id\x18\x04 \x01(\tR\atraceId\x12L\n" +
 	"\x05items\x18\x05 \x03(\v26.matrixflow.sdk.product.WorkspaceIAMCapabilityDecisionR\x05items\x12<\n" +
-	"\x1aunsupported_capability_ids\x18\x06 \x03(\tR\x18unsupportedCapabilityIdsB/Z-github.com/matrixorigin/moi-go-sdk/v5/productb\x06proto3"
+	"\x1aunsupported_capability_ids\x18\x06 \x03(\tR\x18unsupportedCapabilityIds\"b\n" +
+	"\x19PrincipalExternalIdentity\x12\x1a\n" +
+	"\bprovider\x18\x01 \x01(\tR\bprovider\x12)\n" +
+	"\x10provider_subject\x18\x02 \x01(\tR\x0fproviderSubjectB/Z-github.com/matrixorigin/moi-go-sdk/v5/productb\x06proto3"
 
 var (
 	file_product_workspace_proto_rawDescOnce sync.Once
@@ -1919,7 +2012,7 @@ func file_product_workspace_proto_rawDescGZIP() []byte {
 	return file_product_workspace_proto_rawDescData
 }
 
-var file_product_workspace_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
+var file_product_workspace_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
 var file_product_workspace_proto_goTypes = []any{
 	(*Workspace)(nil),                             // 0: matrixflow.sdk.product.Workspace
 	(*WorkspaceListResult)(nil),                   // 1: matrixflow.sdk.product.WorkspaceListResult
@@ -1944,6 +2037,7 @@ var file_product_workspace_proto_goTypes = []any{
 	(*WorkspaceCreationsResult)(nil),              // 20: matrixflow.sdk.product.WorkspaceCreationsResult
 	(*WorkspaceIAMCapabilityDecision)(nil),        // 21: matrixflow.sdk.product.WorkspaceIAMCapabilityDecision
 	(*WorkspaceIAMCapabilityDecisions)(nil),       // 22: matrixflow.sdk.product.WorkspaceIAMCapabilityDecisions
+	(*PrincipalExternalIdentity)(nil),             // 23: matrixflow.sdk.product.PrincipalExternalIdentity
 }
 var file_product_workspace_proto_depIdxs = []int32{
 	0,  // 0: matrixflow.sdk.product.WorkspaceListResult.workspaces:type_name -> matrixflow.sdk.product.Workspace
@@ -1951,17 +2045,18 @@ var file_product_workspace_proto_depIdxs = []int32{
 	5,  // 2: matrixflow.sdk.product.WorkspaceMember.tag_list:type_name -> matrixflow.sdk.product.WorkspaceMemberTag
 	6,  // 3: matrixflow.sdk.product.WorkspaceMember.deletion:type_name -> matrixflow.sdk.product.WorkspaceMemberDeletion
 	7,  // 4: matrixflow.sdk.product.WorkspaceMemberListResult.user_list:type_name -> matrixflow.sdk.product.WorkspaceMember
-	13, // 5: matrixflow.sdk.product.WorkspaceIAMPrincipalContext.roles:type_name -> matrixflow.sdk.product.WorkspaceIAMRoleOption
-	15, // 6: matrixflow.sdk.product.WorkspaceIAMCapabilities.items:type_name -> matrixflow.sdk.product.WorkspaceIAMCapability
-	12, // 7: matrixflow.sdk.product.CurrentWorkspacePrincipalResult.user_info:type_name -> matrixflow.sdk.product.CurrentWorkspaceMember
-	17, // 8: matrixflow.sdk.product.CurrentWorkspacePrincipalResult.iam_context:type_name -> matrixflow.sdk.product.WorkspaceIAMBootstrapPrincipalContext
-	19, // 9: matrixflow.sdk.product.WorkspaceCreationsResult.creations:type_name -> matrixflow.sdk.product.WorkspaceCreationJob
-	21, // 10: matrixflow.sdk.product.WorkspaceIAMCapabilityDecisions.items:type_name -> matrixflow.sdk.product.WorkspaceIAMCapabilityDecision
-	11, // [11:11] is the sub-list for method output_type
-	11, // [11:11] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	23, // 5: matrixflow.sdk.product.CurrentWorkspaceMember.external_identities:type_name -> matrixflow.sdk.product.PrincipalExternalIdentity
+	13, // 6: matrixflow.sdk.product.WorkspaceIAMPrincipalContext.roles:type_name -> matrixflow.sdk.product.WorkspaceIAMRoleOption
+	15, // 7: matrixflow.sdk.product.WorkspaceIAMCapabilities.items:type_name -> matrixflow.sdk.product.WorkspaceIAMCapability
+	12, // 8: matrixflow.sdk.product.CurrentWorkspacePrincipalResult.user_info:type_name -> matrixflow.sdk.product.CurrentWorkspaceMember
+	17, // 9: matrixflow.sdk.product.CurrentWorkspacePrincipalResult.iam_context:type_name -> matrixflow.sdk.product.WorkspaceIAMBootstrapPrincipalContext
+	19, // 10: matrixflow.sdk.product.WorkspaceCreationsResult.creations:type_name -> matrixflow.sdk.product.WorkspaceCreationJob
+	21, // 11: matrixflow.sdk.product.WorkspaceIAMCapabilityDecisions.items:type_name -> matrixflow.sdk.product.WorkspaceIAMCapabilityDecision
+	12, // [12:12] is the sub-list for method output_type
+	12, // [12:12] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_product_workspace_proto_init() }
@@ -1975,7 +2070,7 @@ func file_product_workspace_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_product_workspace_proto_rawDesc), len(file_product_workspace_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   23,
+			NumMessages:   24,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -578,6 +578,7 @@ type IngressConnection struct {
 	CreatedAt          string                 `protobuf:"bytes,19,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt          string                 `protobuf:"bytes,20,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	CallbackPath       string                 `protobuf:"bytes,21,opt,name=callback_path,json=callbackPath,proto3" json:"callback_path,omitempty"`
+	LastErrorMessage   string                 `protobuf:"bytes,22,opt,name=last_error_message,json=lastErrorMessage,proto3" json:"last_error_message,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -755,6 +756,13 @@ func (x *IngressConnection) GetUpdatedAt() string {
 func (x *IngressConnection) GetCallbackPath() string {
 	if x != nil {
 		return x.CallbackPath
+	}
+	return ""
+}
+
+func (x *IngressConnection) GetLastErrorMessage() string {
+	if x != nil {
+		return x.LastErrorMessage
 	}
 	return ""
 }
@@ -2042,8 +2050,11 @@ type AgentSandbox struct {
 	// with older servers that do not emit it.
 	LifecycleAvailable *bool  `protobuf:"varint,17,opt,name=lifecycle_available,proto3,oneof" json:"lifecycle_available,omitempty"`
 	SpecId             string `protobuf:"bytes,18,opt,name=spec_id,proto3" json:"spec_id,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// True only for a ready managed Runner with an isolated launcher and
+	// server-side web terminals enabled. Absence does not imply support.
+	WebTerminalAvailable *bool `protobuf:"varint,19,opt,name=web_terminal_available,proto3,oneof" json:"web_terminal_available,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *AgentSandbox) Reset() {
@@ -2200,6 +2211,13 @@ func (x *AgentSandbox) GetSpecId() string {
 		return x.SpecId
 	}
 	return ""
+}
+
+func (x *AgentSandbox) GetWebTerminalAvailable() bool {
+	if x != nil && x.WebTerminalAvailable != nil {
+		return *x.WebTerminalAvailable
+	}
+	return false
 }
 
 type SandboxAdminWorkspace struct {
@@ -4340,7 +4358,7 @@ const file_product_agent_proto_rawDesc = "" +
 	"\x0eAgentTargetRef\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12!\n" +
 	"\fworkspace_id\x18\x02 \x01(\tR\vworkspaceId\x12\x0e\n" +
-	"\x02id\x18\x03 \x01(\tR\x02id\"\xc8\x06\n" +
+	"\x02id\x18\x03 \x01(\tR\x02id\"\xf6\x06\n" +
 	"\x11IngressConnection\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12!\n" +
 	"\fworkspace_id\x18\x02 \x01(\tR\vworkspaceId\x12>\n" +
@@ -4366,7 +4384,8 @@ const file_product_agent_proto_rawDesc = "" +
 	"created_at\x18\x13 \x01(\tR\tcreatedAt\x12\x1d\n" +
 	"\n" +
 	"updated_at\x18\x14 \x01(\tR\tupdatedAt\x12#\n" +
-	"\rcallback_path\x18\x15 \x01(\tR\fcallbackPath\"\xb8\x01\n" +
+	"\rcallback_path\x18\x15 \x01(\tR\fcallbackPath\x12,\n" +
+	"\x12last_error_message\x18\x16 \x01(\tR\x10lastErrorMessage\"\xb8\x01\n" +
 	"\x14WeComQRBindingResult\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12#\n" +
 	"\rsession_token\x18\x02 \x01(\tR\fsessionToken\x12\x15\n" +
@@ -4476,7 +4495,7 @@ const file_product_agent_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"A\n" +
 	"\x15SandboxEgressEndpoint\x12\x12\n" +
 	"\x04host\x18\x01 \x01(\tR\x04host\x12\x14\n" +
-	"\x05ports\x18\x02 \x03(\rR\x05ports\"\xed\x05\n" +
+	"\x05ports\x18\x02 \x03(\rR\x05ports\"\xc5\x06\n" +
 	"\fAgentSandbox\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\"\n" +
 	"\fworkspace_id\x18\x02 \x01(\tR\fworkspace_id\x12\x18\n" +
@@ -4500,9 +4519,11 @@ const file_product_agent_proto_rawDesc = "" +
 	"\x10update_available\x18\x0f \x01(\bH\x00R\x10update_available\x88\x01\x01\x12K\n" +
 	"\tworkspace\x18\x10 \x01(\v2-.matrixflow.sdk.product.SandboxAdminWorkspaceR\tworkspace\x125\n" +
 	"\x13lifecycle_available\x18\x11 \x01(\bH\x01R\x13lifecycle_available\x88\x01\x01\x12\x18\n" +
-	"\aspec_id\x18\x12 \x01(\tR\aspec_idB\x13\n" +
+	"\aspec_id\x18\x12 \x01(\tR\aspec_id\x12;\n" +
+	"\x16web_terminal_available\x18\x13 \x01(\bH\x02R\x16web_terminal_available\x88\x01\x01B\x13\n" +
 	"\x11_update_availableB\x16\n" +
-	"\x14_lifecycle_available\"{\n" +
+	"\x14_lifecycle_availableB\x19\n" +
+	"\x17_web_terminal_available\"{\n" +
 	"\x15SandboxAdminWorkspace\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +

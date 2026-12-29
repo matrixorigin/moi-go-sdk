@@ -24,5 +24,5 @@ func (s *WorkspaceService) Update(ctx context.Context, workspaceID, name string)
 	if err != nil {
 		return err
 	}
-	return s.client.do(ctx, http.MethodPatch, "/workspaces/"+id, "", map[string]any{"name": name}, nil)
+	return s.client.do(ctx, http.MethodPatch, "/workspaces/"+id, workspaceID, map[string]any{"name": name}, nil)
 }

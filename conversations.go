@@ -4,7 +4,6 @@ import (
 	"context"
 	product "github.com/matrixorigin/moi-go-sdk/v5/product"
 	"net/http"
-	"net/url"
 	"strconv"
 )
 
@@ -240,7 +239,11 @@ func (s *ConversationService) DeleteTag(ctx context.Context, source string, name
 	if err != nil {
 		return err
 	}
-	return s.do(ctx, http.MethodDelete, prefix+"/tags/"+url.PathEscape(source)+"/"+url.PathEscape(name)+"", nil, nil)
+	tagPath, err := conversationTagPath(source, name)
+	if err != nil {
+		return err
+	}
+	return s.do(ctx, http.MethodDelete, prefix+"/tags"+tagPath, nil, nil)
 }
 
 func (s *ConversationService) ListSessionTags(ctx context.Context, sessionID int64) (*ConversationTagList, error) {
@@ -266,7 +269,11 @@ func (s *ConversationService) RemoveSessionTag(ctx context.Context, sessionID in
 	if err != nil {
 		return err
 	}
-	return s.do(ctx, http.MethodDelete, prefix+"/sessions/"+strconv.FormatInt(sessionID, 10)+"/tags"+"/"+url.PathEscape(source)+"/"+url.PathEscape(name), nil, nil)
+	tagPath, err := conversationTagPath(source, name)
+	if err != nil {
+		return err
+	}
+	return s.do(ctx, http.MethodDelete, prefix+"/sessions/"+strconv.FormatInt(sessionID, 10)+"/tags"+tagPath, nil, nil)
 }
 
 func (s *ConversationService) ListMessageTags(ctx context.Context, messageID int64) (*ConversationTagList, error) {
@@ -292,7 +299,11 @@ func (s *ConversationService) RemoveMessageTag(ctx context.Context, messageID in
 	if err != nil {
 		return err
 	}
-	return s.do(ctx, http.MethodDelete, prefix+"/messages/"+strconv.FormatInt(messageID, 10)+"/tags"+"/"+url.PathEscape(source)+"/"+url.PathEscape(name), nil, nil)
+	tagPath, err := conversationTagPath(source, name)
+	if err != nil {
+		return err
+	}
+	return s.do(ctx, http.MethodDelete, prefix+"/messages/"+strconv.FormatInt(messageID, 10)+"/tags"+tagPath, nil, nil)
 }
 
 func (s *ConversationService) ModifyResponse(ctx context.Context, sessionID, messageID int64, content string) error {
@@ -309,4 +320,18 @@ func (s *ConversationService) AppendModifiedResponse(ctx context.Context, sessio
 		return err
 	}
 	return s.do(ctx, http.MethodPost, prefix+"/sessions/"+strconv.FormatInt(sessionID, 10)+"/messages/"+strconv.FormatInt(messageID, 10)+"/append-modified-response", map[string]string{"append_content": content}, nil)
+}
+
+// conversationTagPath escapes a tag source and name as two required path
+// segments, matching the Python SDK's _path_id validation.
+func conversationTagPath(source, name string) (string, error) {
+	sourcePath, err := pathID(source)
+	if err != nil {
+		return "", err
+	}
+	namePath, err := pathID(name)
+	if err != nil {
+		return "", err
+	}
+	return "/" + sourcePath + "/" + namePath, nil
 }
